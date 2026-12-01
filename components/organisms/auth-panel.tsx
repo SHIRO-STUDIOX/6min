@@ -1,10 +1,18 @@
 "use client";
 import { safeReturn as validatedReturn } from "@/lib/domain/navigation";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Card, TextField, Label, InputGroup } from "@heroui/react";
-import { PhoneLogin } from "./phone-login";
+import {
+  Button,
+  InputGroup,
+  InputOTP,
+  Label,
+  REGEXP_ONLY_DIGITS,
+  Spinner,
+  TextField,
+} from "@heroui/react";
+import { PhoneLogin, toEnglishDigits } from "./phone-login";
 import { api } from "@/lib/client/api";
 import { errorMessage } from "@/lib/client/messages";
 import {
@@ -31,7 +39,6 @@ export function AuthPanel({
 }) {
   const router = useRouter();
   const [mode, setMode] = useState<"otp" | "password" | "recover">("otp");
-  const [provider, setProvider] = useState(preview ? "preview" : "loading");
   const [challenge, setChallenge] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -40,12 +47,6 @@ export function AuthPanel({
   const [authenticated, setAuthenticated] = useState(false);
   const [consent, setConsent] = useState<Preview | null>(null);
   const grant = useRef<string | null>(null);
-  useEffect(() => {
-    if (!preview)
-      void api<{ mode: string }>("/auth/mode")
-        .then((value) => setProvider(value.mode))
-        .catch(() => setProvider("unavailable"));
-  }, [preview]);
   const work = async (action: () => Promise<void>) => {
     setBusy(true);
     setError("");
@@ -101,20 +102,10 @@ export function AuthPanel({
   };
 
   return (
-    <Card className="w-full max-w-md p-5 gap-4">
-      <Card.Header>
-        <Card.Title>ورود به شیش</Card.Title>
-      </Card.Header>
-      <Card.Content className="flex flex-col gap-4">
-        {provider === "mock" && (
-          <p role="status">
-            فقط محیط توسعه: پیامک واقعی ارسال نمی‌شود. کد نمایشی: ۰۰۰۰۰۰
-          </p>
-        )}
-        {preview && <p>پیش‌نمایش Sandbox؛ هیچ ورود یا پیامی انجام نمی‌شود.</p>}
+    <div className="w-full max-w-xs flex flex-col items-center gap-4">
         {consent ? (
-          <div className="flex flex-col gap-3">
-            <p>
+          <div className="w-full flex flex-col gap-3">
+            <p className="text-sm text-foreground leading-relaxed">
               ادغام پیشرفت مهمان با حساب؟ {consent.attemptCount} تلاش ثبت‌شده؛
               سابقه حساب و داده مهمان حفظ می‌شوند.
             </p>
@@ -129,8 +120,10 @@ export function AuthPanel({
             </Button>
           </div>
         ) : authenticated ? (
-          <div className="flex flex-col gap-3">
-            <p>ورود انجام شد؛ انتقال داده مهمان هنوز تکمیل نشده است.</p>
+          <div className="w-full flex flex-col gap-3">
+            <p className="text-sm text-foreground leading-relaxed">
+              ورود انجام شد؛ انتقال داده مهمان هنوز تکمیل نشده است.
+            </p>
             <Button isDisabled={busy} onPress={() => void work(afterLogin)}>
               تلاش دوباره برای انتقال
             </Button>
@@ -166,7 +159,7 @@ export function AuthPanel({
                 }
               });
             }}
-            className="flex flex-col gap-3"
+            className="w-full flex flex-col gap-3"
           >
             <TextField
               name="newPassword"
@@ -174,7 +167,9 @@ export function AuthPanel({
               isRequired
               minLength={12}
             >
-              <Label>رمز جدید (حداقل ۱۲ نویسه)</Label>
+              <Label className="text-sm font-medium text-foreground">
+                رمز جدید (حداقل ۱۲ نویسه)
+              </Label>
               <InputGroup>
                 <InputGroup.Input autoComplete="new-password" />
               </InputGroup>
@@ -187,7 +182,7 @@ export function AuthPanel({
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              if (preview) return;
+              if (preview || code.length < 4) return;
               void work(async () => {
                 const result = await api<{ recoveryGrant: string | null }>(
                   "/auth/otp/verify",
@@ -201,31 +196,76 @@ export function AuthPanel({
                 } else await afterLogin();
               });
             }}
-            className="flex flex-col gap-3"
+            className="w-full flex flex-col items-center gap-6"
           >
-            <TextField value={code} onChange={setCode} isRequired>
-              <Label>کد تأیید</Label>
-              <InputGroup>
-                <InputGroup.Input
+            <div className="flex flex-col items-center gap-1.5 text-center">
+              <h1 className="text-xl font-semibold text-foreground">
+                میخوام ثبت نامت کنم :)
+              </h1>
+              <p className="text-sm text-muted leading-relaxed">
+                کد 4 رقمی رو فرستادم روی شماره ات، واردش کن
+              </p>
+            </div>
+
+            <div className="flex flex-col items-center gap-2 w-full">
+              <Label htmlFor="otp-input" className="sr-only">
+                کد تأیید
+              </Label>
+              <div dir="ltr" className="flex justify-center w-full">
+                <InputOTP
+                  id="otp-input"
+                  maxLength={4}
+                  value={code}
+                  onChange={setCode}
+                  pattern={REGEXP_ONLY_DIGITS}
                   inputMode="numeric"
                   autoComplete="one-time-code"
-                  dir="ltr"
-                  maxLength={6}
-                />
-              </InputGroup>
-            </TextField>
-            <Button type="submit" isDisabled={busy}>
-              تأیید کد
-            </Button>
-            <Button
-              variant="secondary"
-              onPress={() => {
-                setChallenge("");
-                setCode("");
-              }}
-            >
-              بازگشت به شماره موبایل
-            </Button>
+                  autoFocus
+                  isDisabled={busy}
+                  isInvalid={Boolean(error)}
+                  pasteTransformer={toEnglishDigits}
+                  variant="secondary"
+                  className="font-tabular w-fit mx-auto justify-center"
+                >
+                  <InputOTP.Group>
+                    <InputOTP.Slot index={0} />
+                    <InputOTP.Slot index={1} />
+                    <InputOTP.Slot index={2} />
+                    <InputOTP.Slot index={3} />
+                  </InputOTP.Group>
+                </InputOTP>
+              </div>
+            </div>
+
+            <div className="w-full flex flex-col gap-2.5">
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                fullWidth
+                isPending={busy}
+                isDisabled={code.length < 4}
+              >
+                {({ isPending }) => (
+                  <>
+                    {isPending && <Spinner size="sm" color="current" />}
+                    <span>{isPending ? "در حال بررسی..." : "تأیید کد"}</span>
+                  </>
+                )}
+              </Button>
+              <Button
+                variant="secondary"
+                fullWidth
+                isDisabled={busy}
+                onPress={() => {
+                  setChallenge("");
+                  setCode("");
+                  setError("");
+                }}
+              >
+                بازگشت به شماره موبایل
+              </Button>
+            </div>
           </form>
         ) : mode === "password" ? (
           <form
@@ -242,16 +282,20 @@ export function AuthPanel({
                 await afterLogin();
               });
             }}
-            className="flex flex-col gap-3"
+            className="w-full flex flex-col gap-3"
           >
             <TextField name="phone" isRequired>
-              <Label>شماره موبایل</Label>
+              <Label className="text-sm font-medium text-foreground">
+                شماره موبایل
+              </Label>
               <InputGroup>
                 <InputGroup.Input autoComplete="tel" dir="ltr" />
               </InputGroup>
             </TextField>
             <TextField name="password" type="password" isRequired>
-              <Label>رمز عبور</Label>
+              <Label className="text-sm font-medium text-foreground">
+                رمز عبور
+              </Label>
               <InputGroup>
                 <InputGroup.Input autoComplete="current-password" />
               </InputGroup>
@@ -263,8 +307,9 @@ export function AuthPanel({
         ) : (
           <PhoneLogin
             key={mode}
-            title={mode === "recover" ? "بازیابی رمز" : "ورود با کد"}
+            title={mode === "recover" ? "بازیابی رمز" : "خوش برگشتی !"}
             isLoading={busy}
+            showTerms={false}
             onSubmit={(phone) => {
               if (preview) return;
               void work(async () => {
@@ -278,21 +323,11 @@ export function AuthPanel({
             }}
           />
         )}
-        {!consent && !challenge && !resetting && (
-          <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" onPress={() => setMode("otp")}>
-              ورود با کد
-            </Button>
-            <Button variant="secondary" onPress={() => setMode("password")}>
-              ورود با رمز
-            </Button>
-            <Button variant="secondary" onPress={() => setMode("recover")}>
-              فراموشی رمز
-            </Button>
-          </div>
+        {error && (
+          <p role="alert" className="text-xs font-medium text-danger text-center">
+            {errorMessage(error)}
+          </p>
         )}
-        {error && <p role="alert">{errorMessage(error)}</p>}
-      </Card.Content>
-    </Card>
+    </div>
   );
 }

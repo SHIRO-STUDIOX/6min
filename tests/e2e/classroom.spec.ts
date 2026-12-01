@@ -19,7 +19,7 @@ test("S8 header has exactly four More actions, modal disables dock and exiting c
     (
       await post("/auth/otp/verify", {
         challengeId: issued.challengeId,
-        code: "000000",
+        code: "0000",
       })
     ).status(),
   ).toBe(200);

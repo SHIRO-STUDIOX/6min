@@ -140,17 +140,19 @@ export function SandboxProvider({ children }: { children: React.ReactNode }) {
   // Filter & Favorites
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [activeCategory, setActiveCategory] = useState<ComponentCategory>("all");
-  const [favorites, setFavorites] = useState<string[]>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const saved = localStorage.getItem("heroui_sandbox_favs");
-        return saved ? JSON.parse(saved) : ["floating-header"];
-      } catch {
-        return ["floating-header"];
+  const [favorites, setFavorites] = useState<string[]>(["floating-header"]);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("heroui_sandbox_favs");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          setFavorites(parsed);
+        }
       }
-    }
-    return ["floating-header"];
-  });
+    } catch {}
+  }, []);
 
   const toggleFavorite = useCallback((id: string) => {
     setFavorites((prev) => {

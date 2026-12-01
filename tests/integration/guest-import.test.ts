@@ -76,7 +76,7 @@ async function account(guestId: string | null) {
   const phone = "+999" + randomInt(100000000, 999999999);
   const challenge = await requestOtp({ phone, purpose: "login" }, randomUUID());
   const login = await verifyOtp(
-    { challengeId: challenge.challengeId, code: "000000" },
+    { challengeId: challenge.challengeId, code: "0000" },
     guestId,
   );
   return authenticatedSession(

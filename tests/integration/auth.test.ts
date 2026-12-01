@@ -26,7 +26,7 @@ async function signup(number = phone()) {
     randomUUID(),
   );
   const result = await verifyOtp(
-    { challengeId: challenge.challengeId, code: "000000" },
+    { challengeId: challenge.challengeId, code: "0000" },
     null,
   );
   return {
@@ -66,12 +66,12 @@ it("OTP has generic response, hashed storage, cooldown, expiry and one-time use"
     ).rows[0].attempts,
   ).toBe(1);
   const valid = await verifyOtp(
-    { challengeId: challenge.challengeId, code: "000000" },
+    { challengeId: challenge.challengeId, code: "0000" },
     null,
   );
   expect(valid.newAccount).toBe(true);
   await expect(
-    verifyOtp({ challengeId: challenge.challengeId, code: "000000" }, null),
+    verifyOtp({ challengeId: challenge.challengeId, code: "0000" }, null),
   ).rejects.toMatchObject({ status: 401 });
   const expired = await requestOtp(
     { phone: phone(), purpose: "login" },
@@ -82,7 +82,7 @@ it("OTP has generic response, hashed storage, cooldown, expiry and one-time use"
     [expired.challengeId],
   );
   await expect(
-    verifyOtp({ challengeId: expired.challengeId, code: "000000" }, null),
+    verifyOtp({ challengeId: expired.challengeId, code: "0000" }, null),
   ).rejects.toMatchObject({ status: 401 });
 });
 it("locks a challenge after five wrong codes with no account creation", async () => {
@@ -96,7 +96,7 @@ it("locks a challenge after five wrong codes with no account creation", async ()
       verifyOtp({ challengeId: challenge.challengeId, code: "111111" }, null),
     ).rejects.toMatchObject({ status: 401 });
   await expect(
-    verifyOtp({ challengeId: challenge.challengeId, code: "000000" }, null),
+    verifyOtp({ challengeId: challenge.challengeId, code: "0000" }, null),
   ).rejects.toMatchObject({ status: 401 });
   expect(
     (
@@ -127,7 +127,7 @@ it("password login/recovery changes credentials, revokes sessions and consumes t
     randomUUID(),
   );
   const recovery = await verifyOtp(
-    { challengeId: challenge.challengeId, code: "000000" },
+    { challengeId: challenge.challengeId, code: "0000" },
     null,
   );
   expect(recovery.token).toBeNull();

@@ -11,7 +11,7 @@ it("expected principal only rejects stale identities and never authenticates or 
     randomUUID(),
   );
   const auth = await verifyOtp(
-    { challengeId: issued.challengeId, code: "000000" },
+    { challengeId: issued.challengeId, code: "0000" },
     null,
   );
   const cookie = `shish_session=${auth.token}`;

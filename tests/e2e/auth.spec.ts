@@ -39,7 +39,7 @@ test("S7 interrupted import retains authenticated session and retries without a 
   await page
     .getByRole("button", { name: "دریافت کد تأیید", exact: true })
     .click();
-  await page.getByLabel("کد تأیید", { exact: true }).fill("000000");
+  await page.getByLabel("کد تأیید", { exact: true }).fill("0000");
   await page.getByRole("button", { name: "تأیید کد", exact: true }).click();
   await expect(
     page.getByRole("alert").filter({ hasText: "داده" }),
@@ -69,7 +69,7 @@ test("S7 existing-account consent can be declined without mutation, then explici
     (
       await post("/auth/otp/verify", {
         challengeId: challenge.challengeId,
-        code: "000000",
+        code: "0000",
       })
     ).status(),
   ).toBe(200);
@@ -161,7 +161,7 @@ test("S7 phone form reuses existing UI, mock OTP creates a session, refresh rota
   await page
     .getByRole("button", { name: "دریافت کد تأیید", exact: true })
     .click();
-  await page.getByLabel("کد تأیید", { exact: true }).fill("000000");
+  await page.getByLabel("کد تأیید", { exact: true }).fill("0000");
   await page.getByRole("button", { name: "تأیید کد", exact: true }).click();
   await expect(page).toHaveURL((url) => url.pathname === "/sandbox");
   const me = await page.request.get("/api/v1/me");
@@ -206,7 +206,7 @@ test("S7 actual HTTP password and OTP recovery rejects old password and reused r
     (
       await post("/auth/otp/verify", {
         challengeId: issued.challengeId,
-        code: "000000",
+        code: "0000",
       })
     ).status(),
   ).toBe(200);
@@ -238,7 +238,7 @@ test("S7 actual HTTP password and OTP recovery rejects old password and reused r
   ).data;
   const verified = await post("/auth/otp/verify", {
     challengeId: challenge.challengeId,
-    code: "000000",
+    code: "0000",
   });
   expect(verified.status()).toBe(200);
   const grant = (await verified.json()).data.recoveryGrant;
@@ -291,7 +291,7 @@ test("S7 new-account UI automatically imports owned server watch history", async
   await page
     .getByRole("button", { name: "دریافت کد تأیید", exact: true })
     .click();
-  await page.getByLabel("کد تأیید", { exact: true }).fill("000000");
+  await page.getByLabel("کد تأیید", { exact: true }).fill("0000");
   await page.getByRole("button", { name: "تأیید کد", exact: true }).click();
   await expect(page).toHaveURL((url) => url.pathname === "/sandbox");
   const progress = (

@@ -55,7 +55,7 @@ test("S9 profile persists name and private avatar; malformed upload preserves it
     (
       await post("/auth/otp/verify", {
         challengeId: issued.challengeId,
-        code: "000000",
+        code: "0000",
       })
     ).status(),
   ).toBe(200);

@@ -56,7 +56,7 @@ export async function requestOtp(input: unknown, device: string) {
 }
 
 const verifySchema = z
-  .object({ challengeId: z.string().uuid(), code: z.string().regex(/^\d{6}$/) })
+  .object({ challengeId: z.string().uuid(), code: z.string().regex(/^\d{4}$/) })
   .strict();
 export async function verifyOtp(input: unknown, guestId: string | null) {
   smsProvider();

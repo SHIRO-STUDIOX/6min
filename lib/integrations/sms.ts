@@ -15,7 +15,7 @@ export function smsProvider(): SmsProvider {
     throw new ContentError("SMS_PROVIDER_UNAVAILABLE", 503);
   return {
     mode: "mock",
-    challengeCode: () => "000000",
+    challengeCode: () => "0000",
     async sendOtp() {
       if (process.env.SHISH_MOCK_SMS_FAILURE === "1")
         throw new ContentError("SMS_PROVIDER_UNAVAILABLE", 503);

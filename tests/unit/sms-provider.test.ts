@@ -17,7 +17,7 @@ it("keeps demo sending network-free and can surface a provider outage", async ()
   await expect(
     provider.sendOtp({
       phone: "+999123456789",
-      code: "000000",
+      code: "0000",
       purpose: "login",
     }),
   ).resolves.toBeUndefined();
@@ -25,7 +25,7 @@ it("keeps demo sending network-free and can surface a provider outage", async ()
   await expect(
     provider.sendOtp({
       phone: "+999123456789",
-      code: "000000",
+      code: "0000",
       purpose: "login",
     }),
   ).rejects.toMatchObject({ status: 503 });

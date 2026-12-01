@@ -29,7 +29,7 @@ async function signup(page: Page) {
     (
       await post(page, "/auth/otp/verify", {
         challengeId: data.challengeId,
-        code: "000000",
+        code: "0000",
       })
     ).status(),
   ).toBe(200);
