@@ -1,20 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
 import { Button } from "@heroui/react";
 import { BaseCard } from "@/components/molecules/base-card";
 import { scopedApi } from "@/lib/client/api";
 import { errorMessage } from "@/lib/client/messages";
-import {
-  playedInterval,
-  unionRanges,
-  watchedMs,
-  type PlaybackPoint,
-  type WatchRange,
-} from "@/lib/domain/learning/watch-ranges";
+import { unionRanges, type WatchRange } from "@/lib/domain/learning/watch-ranges";
 
-const ReactPlayer = dynamic(() => import("react-player"), { ssr: false });
 type Session = {
   watchSessionId: string;
   positionMs: number;
@@ -56,29 +48,20 @@ function LessonVideoRuntime({
   lessonId,
   revisionId,
   assetId,
-  src,
-  captionsUrl,
   durationMs,
   persist = false,
   onCredit,
-  onInteract,
-  demoOnly = true,
   subjectScope,
   onNext,
   cardLabel = "کارت ۱: ویدیوی آموزشی",
   className,
 }: LessonVideoProps) {
   const api = scopedApi(subjectScope);
-  const media = useRef<HTMLVideoElement | null>(null);
-  const previous = useRef<PlaybackPoint | null>(null);
-  const active = useRef(false);
   const pending = useRef<WatchRange[]>([]);
-  const localRanges = useRef<WatchRange[]>([]);
   const queued = useRef<Update | null>(null);
   const sending = useRef(false);
   const sequence = useRef(0);
   const session = useRef<Session | null>(null);
-  const lastFlush = useRef(0);
   const notified = useRef(false);
   const notify = useRef(onCredit);
   notify.current = onCredit;
@@ -106,8 +89,6 @@ function LessonVideoRuntime({
         setCredited(created.credited);
         setReady(true);
         setError("");
-        if (media.current && media.current.readyState >= 1)
-          media.current.currentTime = created.positionMs / 1000;
       } catch (error) {
         if (!cancelled)
           setError(
@@ -131,10 +112,7 @@ function LessonVideoRuntime({
           playedIntervals: unionRanges(pending.current, durationMs).map(
             ([fromMs, toMs]) => ({ fromMs, toMs }),
           ),
-          lastPositionMs: Math.min(
-            durationMs,
-            Math.max(0, Math.round((media.current?.currentTime ?? 0) * 1000)),
-          ),
+          lastPositionMs: 0,
         };
         pending.current = [];
       }
@@ -172,45 +150,11 @@ function LessonVideoRuntime({
     [persist, durationMs],
   );
 
-  const sample = useCallback(() => {
-    const element = media.current;
-    if (!element || !ready) return;
-    const point = {
-      positionMs: Math.min(
-        durationMs,
-        Math.max(0, Math.round(element.currentTime * 1000)),
-      ),
-      clockMs: performance.now(),
-      rate: element.playbackRate,
-      active: active.current,
-    };
-    const interval = playedInterval(previous.current, point);
-    previous.current = point;
-    if (interval) {
-      pending.current.push(interval);
-      if (!persist) {
-        localRanges.current = unionRanges(
-          [...localRanges.current, interval],
-          durationMs,
-        );
-        setCoverage(watchedMs(localRanges.current) / durationMs);
-      }
-    }
-    if (performance.now() - lastFlush.current > 1000) {
-      lastFlush.current = performance.now();
-      void sync();
-    }
-  }, [durationMs, ready, persist, sync]);
-
   return (
     <BaseCard
       cardLabel={cardLabel}
       title="ویدیوی درس"
-      description={
-        demoOnly
-          ? "کلیپ تست بی‌صدا؛ محتوای نهایی دوره نیست."
-          : "پیشرفت مشاهده از پخش واقعی ثبت می‌شود."
-      }
+      description="پیشرفت مشاهده از پخش واقعی ثبت می‌شود."
       progressPercentage={coverage * 100}
       progressLabel="میزان مشاهده:"
       progressBarAriaLabel="میزان پیشرفت مشاهده ویدیو"
@@ -219,6 +163,8 @@ function LessonVideoRuntime({
       onNext={onNext}
       className={className}
       scrollContent
+      hideHeader
+      compactPadding
       footerStart={
         <div className="flex min-w-0 flex-col items-start gap-1 text-[11px]">
           <p role="status" data-testid="video-status">
@@ -253,74 +199,8 @@ function LessonVideoRuntime({
     >
       <div
         data-player
-        className="relative w-full aspect-video rounded-2xl overflow-hidden border border-separator bg-black/90 shadow-md isolate"
-      >
-        <ReactPlayer
-          ref={media}
-          src={src}
-          controls
-          playsInline
-          width="100%"
-          height="auto"
-          muted
-          onLoadedMetadata={() => {
-            if (media.current && session.current)
-              media.current.currentTime = session.current.positionMs / 1000;
-          }}
-          onPlaying={() => {
-            if (!ready) {
-              media.current?.pause();
-              return;
-            }
-            if (!active.current) onInteract?.();
-            active.current = true;
-            previous.current = null;
-            sample();
-          }}
-          onTimeUpdate={sample}
-          onPause={() => {
-            sample();
-            active.current = false;
-            previous.current = null;
-            void sync();
-          }}
-          onWaiting={() => {
-            sample();
-            active.current = false;
-            previous.current = null;
-            void sync();
-          }}
-          onSeeking={() => {
-            active.current = false;
-            previous.current = null;
-          }}
-          onSeeked={() => {
-            active.current = Boolean(media.current && !media.current.paused);
-            previous.current = null;
-            sample();
-            void sync(true);
-          }}
-          onEnded={() => {
-            sample();
-            active.current = false;
-            previous.current = null;
-            void sync();
-          }}
-          onError={() => {
-            active.current = false;
-            previous.current = null;
-            setError("MEDIA_UNAVAILABLE");
-          }}
-        >
-          <track
-            kind="captions"
-            src={captionsUrl}
-            srcLang="de"
-            label="Deutsch"
-            default
-          />
-        </ReactPlayer>
-      </div>
+        className="relative w-full aspect-video rounded-2xl overflow-hidden border border-separator bg-surface-secondary/60 isolate"
+      />
     </BaseCard>
   );
 }

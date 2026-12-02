@@ -38,7 +38,7 @@ export function StageIndicator({
   return (
     <nav
       aria-label="نشانگر مراحل کلاس درس"
-      className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-surface/60 dark:bg-surface/50 backdrop-blur-md border border-separator/40 dark:border-white/10 shadow-xs transition-all duration-200 select-none mx-auto ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 select-none mx-auto ${className}`}
     >
       {steps.map((step) => (
         <StageDot

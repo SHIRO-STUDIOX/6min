@@ -203,15 +203,6 @@ export function AppFrame({
               </Popover.Dialog>
             </Popover.Content>
           </Popover>
-          <Button
-            size="sm"
-            variant="tertiary"
-            onPress={() =>
-              router.push(`/auth?returnTo=${encodeURIComponent(returnTo)}`)
-            }
-          >
-            {model?.kind === "user" ? "حساب" : "ورود"}
-          </Button>
         </div>
       </header>
       <div

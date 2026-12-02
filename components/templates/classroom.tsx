@@ -9,6 +9,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Card } from "@heroui/react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { AppFrame } from "./app-frame";
 import { BaseCard } from "@/components/molecules/base-card";
 import { StageIndicator } from "@/components/molecules/StageIndicator";
@@ -34,7 +35,6 @@ export function Classroom({
   const [model, setModel] = useState<Learner | null>(null);
   const [lesson, setLesson] = useState<LessonDTO | null>(null);
   const [index, setIndex] = useState(0);
-  const [focus, setFocus] = useState(false);
   const [error, setError] = useState("");
   const [unlock, setUnlock] = useState<string | null>(null);
   const [drag, setDrag] = useState(0);
@@ -140,33 +140,22 @@ export function Classroom({
   return (
     <AppFrame
       model={model}
-      focus={focus}
       lessonId={lessonId}
       stageId={stage?.id}
     >
       <main
-        className="flex flex-col items-center gap-4 p-3 sm:p-6"
+        className="min-h-full w-full flex flex-col items-center justify-center gap-4 p-3 sm:p-6"
         aria-label="کلاس درس"
       >
-        <h1 className="text-xl font-bold">
+        <h1 className="sr-only">
           {lesson
             ? `درس ${lesson.sequenceNumber}: ${lesson.title.replace(" (DEMO_ONLY)", "")}`
             : "کلاس شیش"}
         </h1>
-        {lesson?.demoOnly && (
-          <p className="text-sm text-muted">
-            نمونه آزمایشی؛ محتوای نهایی دوره نیست.
-          </p>
-        )}
         {reviewReturn && (
           <Button variant="secondary" onPress={() => router.push(reviewReturn)}>
             بازگشت به مرور اشتباهات
           </Button>
-        )}
-        {lesson && (
-          <p role="status">
-            امتیاز کسب‌شده درس: {Math.round(lesson.progress.lessonScore)}٪
-          </p>
         )}
         {unlock && (
           <div role="status" className="flex items-center gap-2">
@@ -204,16 +193,8 @@ export function Classroom({
         )}
         {!lesson && !error && <p role="status">در حال بارگذاری درس…</p>}
         {lesson && (
-          <>
-            <Button
-              variant="secondary"
-              aria-pressed={focus}
-              onPress={() => setFocus((value) => !value)}
-            >
-              حالت تمرکز
-            </Button>
-            <div
-              className="classroom-window relative w-full"
+          <div
+            className="classroom-window relative w-full"
               style={
                 {
                   "--card-width": "min(500px, calc(100vw - 40px))",
@@ -312,36 +293,32 @@ export function Classroom({
                           pointerEvents: position === index ? "auto" : "none",
                         }}
                       >
-                        {position !== index || item.activityLocked ? (
+                        {item.activityLocked ? (
                           <BaseCard
                             cardLabel={cardLabel}
                             title={title}
                             className="h-full"
                             scrollContent
-                            isLocked={item.activityLocked}
+                            isLocked
                             lockMessage={
                               position === index
                                 ? "فعالیت این مرحله قفل است. ابتدا پیش‌نیاز قبلی را کامل کنید."
                                 : "برای شروع این بخش، پیش‌نیازها را کامل کنید."
                             }
                             footerEnd={
-                              item.activityLocked ? (
-                                <Button
-                                  size="sm"
-                                  variant="secondary"
-                                  onPress={() =>
-                                    select(Math.max(0, position - 1))
-                                  }
-                                >
-                                  رفتن به پیش‌نیاز
-                                </Button>
-                              ) : undefined
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                onPress={() =>
+                                  select(Math.max(0, position - 1))
+                                }
+                              >
+                                رفتن به پیش‌نیاز
+                              </Button>
                             }
                           >
                             <p className="text-xs text-muted">
-                              {item.activityLocked
-                                ? "برای شروع این فعالیت، پیش‌نیاز قبلی را کامل کنید."
-                                : "برای ادامه، این کارت را انتخاب کنید."}
+                              برای شروع این فعالیت، پیش‌نیاز قبلی را کامل کنید.
                             </p>
                           </BaseCard>
                         ) : item.kind === "video" ? (
@@ -399,18 +376,27 @@ export function Classroom({
               </div>
               <div className="hidden md:flex justify-end gap-2 mt-4" dir="ltr">
                 {index > 0 && (
-                  <Button variant="secondary" onPress={() => select(index - 1)}>
-                    مرحله قبلی
+                  <Button
+                    isIconOnly
+                    variant="secondary"
+                    aria-label="مرحله قبلی"
+                    onPress={() => select(index - 1)}
+                  >
+                    <ArrowLeft className="size-4" />
                   </Button>
                 )}
                 {index < lesson.stages.length - 1 && (
-                  <Button variant="secondary" onPress={() => select(index + 1)}>
-                    مرحله بعدی
+                  <Button
+                    isIconOnly
+                    variant="secondary"
+                    aria-label="مرحله بعدی"
+                    onPress={() => select(index + 1)}
+                  >
+                    <ArrowRight className="size-4" />
                   </Button>
                 )}
               </div>
             </div>
-          </>
         )}
       </main>
     </AppFrame>

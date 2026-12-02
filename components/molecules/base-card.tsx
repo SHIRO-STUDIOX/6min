@@ -43,6 +43,10 @@ export interface BaseCardProps {
   className?: string;
   /** Scroll the live lesson body while keeping the dev card frame fixed. */
   scrollContent?: boolean;
+  /** مخفی کردن هدر متنی بالای کارت (لیبل، تایتل و دیسکریپشن) */
+  hideHeader?: boolean;
+  /** پدینگ ۶ پیکسلی اطراف محتوای رسانه‌ای بالای کارت */
+  compactPadding?: boolean;
 }
 
 /**
@@ -68,34 +72,40 @@ export function BaseCard({
   onNext,
   className = "",
   scrollContent = false,
+  hideHeader = false,
+  compactPadding = false,
 }: BaseCardProps) {
   const clampedProgress = Math.min(100, Math.max(0, progressPercentage));
 
   return (
     <Card
-      className={`w-full max-w-[500px] aspect-square flex flex-col justify-between p-6 bg-surface/90 backdrop-blur-xl border border-separator/40 shadow-none rounded-3xl overflow-hidden transition-all duration-300 select-none relative ${className}`}
+      className={`w-full max-w-[500px] aspect-square flex flex-col justify-between ${compactPadding ? "p-2" : "p-6"} bg-surface/90 backdrop-blur-xl border border-separator/40 shadow-none rounded-3xl overflow-hidden transition-all duration-300 select-none relative ${className}`}
     >
       {/* ======================================================== */}
       {/* ۱. هدر کارت (Card Header) */}
       {/* ======================================================== */}
-      <Card.Header className="p-0 flex flex-col gap-0.5 shrink-0 text-start">
-        {cardLabel && (
-          <span className="text-[11px] font-medium text-muted leading-none mb-0.5">
-            {cardLabel}
-          </span>
-        )}
-        <Card.Title
-          render={(props) => <h4 {...props}>{props.children}</h4>}
-          className="text-xl font-semibold text-foreground tracking-tight leading-[1.33] line-clamp-1"
-        >
-          {title}
-        </Card.Title>
-        {description && (
-          <Card.Description className="text-xs font-normal text-muted leading-tight line-clamp-1">
-            {description}
-          </Card.Description>
-        )}
-      </Card.Header>
+      {hideHeader ? (
+        <h4 className="sr-only">{title}</h4>
+      ) : (
+        <Card.Header className="p-0 flex flex-col gap-0.5 shrink-0 text-start">
+          {cardLabel && (
+            <span className="text-[11px] font-medium text-muted leading-none mb-0.5">
+              {cardLabel}
+            </span>
+          )}
+          <Card.Title
+            render={(props) => <h4 {...props}>{props.children}</h4>}
+            className="text-xl font-semibold text-foreground tracking-tight leading-[1.33] line-clamp-1"
+          >
+            {title}
+          </Card.Title>
+          {description && (
+            <Card.Description className="text-xs font-normal text-muted leading-tight line-clamp-1">
+              {description}
+            </Card.Description>
+          )}
+        </Card.Header>
+      )}
 
       {/* ======================================================== */}
       {/* ۲. بدنه محتوایی کارت (Injected Content Area) */}
@@ -103,8 +113,8 @@ export function BaseCard({
       <Card.Content
         className={
           scrollContent
-            ? "p-0 my-3 w-full min-h-0 flex-1 overflow-y-auto relative"
-            : "p-0 my-auto w-full flex flex-col justify-center relative"
+            ? `p-0 ${hideHeader ? "mt-0 mb-3" : "my-3"} w-full min-h-0 flex-1 overflow-y-auto relative`
+            : `p-0 ${hideHeader ? "mt-0 mb-auto" : "my-auto"} w-full flex flex-col justify-center relative`
         }
         data-app-scroll={scrollContent || undefined}
       >
@@ -129,7 +139,7 @@ export function BaseCard({
       {/* ======================================================== */}
       {/* ۳. بخش پیشرفت (Progress Indicator) */}
       {/* ======================================================== */}
-      <div className="shrink-0 flex flex-col gap-1.5 my-1">
+      <div className={`shrink-0 flex flex-col gap-1.5 my-1 ${compactPadding ? "px-4" : ""}`}>
         <div className="w-full flex items-center justify-between text-[11px] sm:text-xs">
           <span className="font-medium text-muted flex items-center gap-1">
             {isCompleted ? (
@@ -171,7 +181,7 @@ export function BaseCard({
       {/* ======================================================== */}
       {/* ۴. فوتر و اکشن‌های ناوبری کارت (Card Actions / Navigation) */}
       {/* ======================================================== */}
-      <Card.Footer className="p-0 pt-2 flex items-center justify-between shrink-0">
+      <Card.Footer className={`p-0 pt-2 flex items-center justify-between shrink-0 ${compactPadding ? "px-4 pb-3" : ""}`}>
         {/* سمت راست: اکشن‌های شروع مجدد یا وضعیت */}
         <div className="flex items-center gap-1.5">{footerStart}</div>
 

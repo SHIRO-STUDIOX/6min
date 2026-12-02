@@ -78,12 +78,13 @@ export function StageDot({
       isDisabled={!isClickable}
       aria-label={defaultLabel}
       aria-current={isActive ? "step" : undefined}
-      className={`relative inline-flex items-center justify-center size-10 min-w-10 p-0 border-0 bg-transparent shrink-0 focus-visible:outline-none transition-all duration-200 ${
+      className={`relative inline-flex items-center justify-center size-1.5 min-w-1.5 h-1.5 p-0 border-0 bg-transparent shrink-0 overflow-visible focus-visible:outline-none transition-all duration-200 ${
         isClickable
           ? "cursor-pointer opacity-100 hover:opacity-80"
           : "cursor-default pointer-events-none"
       } ${className}`}
     >
+      <span aria-hidden="true" className="absolute -inset-2" />
       {/* دایره اصلی با قطر قطعی و ثابت ۶ پیکسل (size-1.5 = 6px) */}
       <span
         className={`size-1.5 rounded-full ${fillBg} transition-colors duration-200 ease-out`}
