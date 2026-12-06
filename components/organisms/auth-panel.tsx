@@ -1,7 +1,7 @@
 "use client";
 import { safeReturn as validatedReturn } from "@/lib/domain/navigation";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Button,
@@ -47,6 +47,13 @@ export function AuthPanel({
   const [authenticated, setAuthenticated] = useState(false);
   const [consent, setConsent] = useState<Preview | null>(null);
   const grant = useRef<string | null>(null);
+  const otpContainerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!challenge) return;
+    otpContainerRef.current
+      ?.querySelector<HTMLInputElement>("input")
+      ?.focus({ preventScroll: true });
+  }, [challenge]);
   const work = async (action: () => Promise<void>) => {
     setBusy(true);
     setError("");
@@ -211,7 +218,7 @@ export function AuthPanel({
               <Label htmlFor="otp-input" className="sr-only">
                 کد تأیید
               </Label>
-              <div dir="ltr" className="flex justify-center w-full">
+              <div ref={otpContainerRef} dir="ltr" className="flex justify-center w-full">
                 <InputOTP
                   id="otp-input"
                   maxLength={4}
@@ -220,7 +227,6 @@ export function AuthPanel({
                   pattern={REGEXP_ONLY_DIGITS}
                   inputMode="numeric"
                   autoComplete="one-time-code"
-                  autoFocus
                   isDisabled={busy}
                   isInvalid={Boolean(error)}
                   pasteTransformer={toEnglishDigits}

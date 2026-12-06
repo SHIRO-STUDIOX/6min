@@ -7,15 +7,11 @@ import {
   Check,
   FileCode,
   Package,
-  Layers,
   ChevronDown,
   ChevronUp,
-  ExternalLink,
   Terminal,
   FileText,
-  Sparkles,
 } from "lucide-react";
-import { Chip, Tabs, TabList, Tab, TabPanel } from "@heroui/react";
 import { useSandbox } from "./sandbox-context";
 
 export function SandboxInspectDrawer() {
@@ -26,19 +22,26 @@ export function SandboxInspectDrawer() {
     setIsInspectOpen,
     inspectTab,
     setInspectTab,
-    setSelectedId,
   } = useSandbox();
 
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const copyTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const handleCopy = async (text: string, key: string) => {
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     try {
       await navigator.clipboard.writeText(text);
       setCopiedKey(key);
-      setTimeout(() => setCopiedKey(null), 2000);
+      copyTimerRef.current = setTimeout(() => setCopiedKey(null), 2000);
     } catch {
       setCopiedKey("error");
-      setTimeout(() => setCopiedKey(null), 2000);
+      copyTimerRef.current = setTimeout(() => setCopiedKey(null), 2000);
     }
   };
 

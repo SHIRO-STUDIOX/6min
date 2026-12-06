@@ -1,8 +1,7 @@
 import { sql } from "drizzle-orm";
 import { db } from "./db";
 import { demoContentAllowed } from "../contracts/content";
-import { ContentError } from "./content";
-import type { Subject } from "./identity";
+import { ContentError, type Subject } from "./errors";
 
 type Executor = Pick<typeof db, "execute">;
 export async function commercialAllowed(

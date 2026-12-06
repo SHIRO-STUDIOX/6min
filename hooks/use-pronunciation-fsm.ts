@@ -4,7 +4,6 @@ import { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import {
   PronunciationCardState,
   PronunciationItem,
-  PronunciationResult,
   PronunciationItemReport,
   UsePronunciationFsmOptions,
   DEFAULT_PRONUNCIATION_ITEMS,
@@ -157,12 +156,17 @@ export function usePronunciationFsm({
   }, []);
 
   // پاکسازی کلی در زمان خروج یا تغییر کامپوننت (Unmount Lifecycle)
+  const autoPlayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     return () => {
       stopAudioStream();
       if (transitionTimerRef.current) {
         clearTimeout(transitionTimerRef.current);
         transitionTimerRef.current = null;
+      }
+      if (autoPlayTimerRef.current) {
+        clearTimeout(autoPlayTimerRef.current);
+        autoPlayTimerRef.current = null;
       }
       if (activeAudioRef.current) {
         activeAudioRef.current.pause();
@@ -332,7 +336,9 @@ export function usePronunciationFsm({
             }
 
             if (autoPlayReferenceOnLoad && items[nextIdx]?.audioUrl) {
-              setTimeout(() => {
+              if (autoPlayTimerRef.current) clearTimeout(autoPlayTimerRef.current);
+              autoPlayTimerRef.current = setTimeout(() => {
+                autoPlayTimerRef.current = null;
                 playReferenceAudio(items[nextIdx].audioUrl);
               }, 200);
             }
@@ -427,7 +433,9 @@ export function usePronunciationFsm({
             }
 
             if (autoPlayReferenceOnLoad && items[nextIdx]?.audioUrl) {
-              setTimeout(() => {
+              if (autoPlayTimerRef.current) clearTimeout(autoPlayTimerRef.current);
+              autoPlayTimerRef.current = setTimeout(() => {
+                autoPlayTimerRef.current = null;
                 playReferenceAudio(items[nextIdx].audioUrl);
               }, 200);
             }
@@ -671,7 +679,9 @@ export function usePronunciationFsm({
       }
 
       if (shouldPlayAudio && items[index].audioUrl) {
-        setTimeout(() => {
+        if (autoPlayTimerRef.current) clearTimeout(autoPlayTimerRef.current);
+        autoPlayTimerRef.current = setTimeout(() => {
+          autoPlayTimerRef.current = null;
           playReferenceAudio(items[index].audioUrl);
         }, 150);
       }
@@ -685,6 +695,10 @@ export function usePronunciationFsm({
     if (transitionTimerRef.current) {
       clearTimeout(transitionTimerRef.current);
       transitionTimerRef.current = null;
+    }
+    if (autoPlayTimerRef.current) {
+      clearTimeout(autoPlayTimerRef.current);
+      autoPlayTimerRef.current = null;
     }
     if (activeAudioRef.current) {
       activeAudioRef.current.pause();

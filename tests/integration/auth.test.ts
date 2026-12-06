@@ -56,7 +56,7 @@ it("OTP has generic response, hashed storage, cooldown, expiry and one-time use"
     requestOtp({ phone: number, purpose: "login" }, randomUUID()),
   ).rejects.toMatchObject({ status: 429 });
   await expect(
-    verifyOtp({ challengeId: challenge.challengeId, code: "111111" }, null),
+    verifyOtp({ challengeId: challenge.challengeId, code: "1111" }, null),
   ).rejects.toMatchObject({ status: 401 });
   expect(
     (
@@ -65,6 +65,17 @@ it("OTP has generic response, hashed storage, cooldown, expiry and one-time use"
       ])
     ).rows[0].attempts,
   ).toBe(1);
+  // Malformed OTP format for a valid challenge still increments attempts and stays 401
+  await expect(
+    verifyOtp({ challengeId: challenge.challengeId, code: "111111" }, null),
+  ).rejects.toMatchObject({ status: 401 });
+  expect(
+    (
+      await pool.query("SELECT attempts FROM auth_challenges WHERE id=$1", [
+        challenge.challengeId,
+      ])
+    ).rows[0].attempts,
+  ).toBe(2);
   const valid = await verifyOtp(
     { challengeId: challenge.challengeId, code: "0000" },
     null,
@@ -93,7 +104,7 @@ it("locks a challenge after five wrong codes with no account creation", async ()
   );
   for (let index = 0; index < 5; index++)
     await expect(
-      verifyOtp({ challengeId: challenge.challengeId, code: "111111" }, null),
+      verifyOtp({ challengeId: challenge.challengeId, code: "1111" }, null),
     ).rejects.toMatchObject({ status: 401 });
   await expect(
     verifyOtp({ challengeId: challenge.challengeId, code: "0000" }, null),

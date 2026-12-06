@@ -336,61 +336,60 @@ export function VocabularyCardView({
               const visual = getItemVisualState("source", item);
               const isItemLocked = effectiveLocked || visual.isDone;
 
+              const showAudio = Boolean(item.audioSrc) && visual.status !== "matched";
+
               return (
-                <button
-                  key={item.id}
-                  type="button"
-                  disabled={isItemLocked}
-                  onClick={() => {
-                    onInteract?.();
-                    selectItem("source", item.id);
-                  }}
-                  aria-pressed={selectedSourceId === item.id}
-                  className={`group relative w-full h-[54px] px-3 py-1.5 rounded-2xl border transition-all duration-200 flex items-center justify-between text-start outline-none focus-visible:ring-2 focus-visible:ring-primary ${visual.containerClass}`}
-                >
-                  <div className="flex flex-col justify-center min-w-0 flex-1">
-                    <span
-                      className="font-medium text-xs sm:text-[13px] tracking-tight truncate leading-tight"
-                      dir="ltr"
-                    >
-                      {item.text}
-                    </span>
-                    {item.subText && (
+                <div key={item.id} className="relative w-full">
+                  <button
+                    type="button"
+                    disabled={isItemLocked}
+                    onClick={() => {
+                      onInteract?.();
+                      selectItem("source", item.id);
+                    }}
+                    aria-pressed={selectedSourceId === item.id}
+                    className={`group relative w-full h-[54px] px-3 py-1.5 ${showAudio ? "pe-9" : ""} rounded-2xl border transition-all duration-200 flex items-center justify-between text-start outline-none focus-visible:ring-2 focus-visible:ring-primary ${visual.containerClass}`}
+                  >
+                    <div className="flex flex-col justify-center min-w-0 flex-1">
                       <span
-                        className="text-[10px] text-default-400 truncate leading-none mt-0.5"
+                        className="font-medium text-xs sm:text-[13px] tracking-tight truncate leading-tight"
                         dir="ltr"
                       >
-                        {item.subText}
+                        {item.text}
                       </span>
-                    )}
-                  </div>
+                      {item.subText && (
+                        <span
+                          className="text-[10px] text-default-400 truncate leading-none mt-0.5"
+                          dir="ltr"
+                        >
+                          {item.subText}
+                        </span>
+                      )}
+                    </div>
 
-                  {/* آیکون وضعیت یا کلید پخش صدا */}
-                  <div className="ms-1.5 shrink-0 flex items-center">
-                    {visual.status === "matched" ? (
-                      <CheckCircleIcon className="size-4 text-success" />
-                    ) : item.audioSrc ? (
-                      <span
-                        role="button"
-                        tabIndex={0}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          playAudio(item.audioSrc, item);
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.stopPropagation();
-                            playAudio(item.audioSrc, item);
-                          }
-                        }}
-                        className="p-1 rounded-full text-muted hover:text-primary transition-colors cursor-pointer"
-                        title="پخش تلفظ صوتی"
-                      >
-                        <Volume2 className="size-3.5" />
-                      </span>
-                    ) : null}
-                  </div>
-                </button>
+                    {/* آیکون وضعیت مچ شدن */}
+                    {visual.status === "matched" && (
+                      <div className="ms-1.5 shrink-0 flex items-center">
+                        <CheckCircleIcon className="size-4 text-success" />
+                      </div>
+                    )}
+                  </button>
+                  {showAudio && (
+                    <button
+                      type="button"
+                      disabled={isItemLocked}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        playAudio(item.audioSrc, item);
+                      }}
+                      aria-label={`پخش تلفظ ${item.text}`}
+                      className="absolute end-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-muted hover:text-primary transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+                      title="پخش تلفظ صوتی"
+                    >
+                      <Volume2 className="size-3.5" />
+                    </button>
+                  )}
+                </div>
               );
             })}
           </div>

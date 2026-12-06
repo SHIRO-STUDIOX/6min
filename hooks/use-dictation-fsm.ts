@@ -4,7 +4,6 @@ import { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import {
   DictationCardState,
   DictationPrompt,
-  DictationResult,
   UseDictationFsmOptions,
   DEFAULT_DICTATION_PROMPTS,
 } from "@/types/dictation";
@@ -108,7 +107,9 @@ export function useDictationFsm({
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
 
   // مراجع تایمرها، صوت و فیلد اینپوت
-  const transitionTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const focusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const audioTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const activeAudioRef = useRef<HTMLAudioElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -116,6 +117,8 @@ export function useDictationFsm({
   const currentPrompt: DictationPrompt | undefined = useMemo(() => {
     return prompts[currentIndex] || prompts[0];
   }, [prompts, currentIndex]);
+  const currentPromptRef = useRef(currentPrompt);
+  currentPromptRef.current = currentPrompt;
 
   // اطلاع‌رسانی و به‌روزرسانی وضعیت
   const updateState = useCallback(
@@ -131,9 +134,9 @@ export function useDictationFsm({
   // پاکسازی تایمرها و پلیر صدا در Unmount
   useEffect(() => {
     return () => {
-      if (transitionTimerRef.current) {
-        clearTimeout(transitionTimerRef.current);
-      }
+      if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
+      if (focusTimerRef.current) clearTimeout(focusTimerRef.current);
+      if (audioTimerRef.current) clearTimeout(audioTimerRef.current);
       if (activeAudioRef.current) {
         activeAudioRef.current.pause();
         activeAudioRef.current = null;
@@ -144,7 +147,9 @@ export function useDictationFsm({
   // تمرکز مجدد روی فیلد متن
   const focusInput = useCallback(() => {
     // جلوگیری از تداخل تا پایان رندر جاری
-    setTimeout(() => {
+    if (focusTimerRef.current) clearTimeout(focusTimerRef.current);
+    focusTimerRef.current = setTimeout(() => {
+      focusTimerRef.current = null;
       if (inputRef.current) {
         inputRef.current.focus();
       }
@@ -154,12 +159,13 @@ export function useDictationFsm({
   // پخش ایمن صوت با مدیریت وضعیت‌های PLAYING_AUDIO و بازگشت به IDLE
   const playAudio = useCallback(
     (customUrl?: string) => {
-      const urlToPlay = customUrl || currentPrompt?.audioUrl;
-      if (!urlToPlay || !currentPrompt) return;
+      const promptSnapshot = currentPromptRef.current;
+      const urlToPlay = customUrl || promptSnapshot?.audioUrl;
+      if (!urlToPlay || !promptSnapshot) return;
 
       try {
         if (onAudioPlay) {
-          onAudioPlay(urlToPlay, currentPrompt);
+          onAudioPlay(urlToPlay, promptSnapshot);
         }
 
         if (activeAudioRef.current) {
@@ -194,8 +200,17 @@ export function useDictationFsm({
         focusInput();
       }
     },
-    [currentPrompt, onAudioPlay, updateState, focusInput]
+    [onAudioPlay, updateState, focusInput]
   );
+
+  const playAudioRef = useRef(playAudio);
+  playAudioRef.current = playAudio;
+  const updateStateRef = useRef(updateState);
+  updateStateRef.current = updateState;
+  const focusInputRef = useRef(focusInput);
+  focusInputRef.current = focusInput;
+  const autoPlayOnLoadRef = useRef(autoPlayOnLoad);
+  autoPlayOnLoadRef.current = autoPlayOnLoad;
 
   // بارگذاری پرامپت با ایندکس مشخص
   const loadPrompt = useCallback(
@@ -209,17 +224,19 @@ export function useDictationFsm({
 
       if (shouldPlayAudio && prompts[index].audioUrl) {
         // تاخیر کوتاه برای روان‌بودن ترنزیشن
-        setTimeout(() => {
-          playAudio(prompts[index].audioUrl);
+        if (audioTimerRef.current) clearTimeout(audioTimerRef.current);
+        audioTimerRef.current = setTimeout(() => {
+          audioTimerRef.current = null;
+          playAudioRef.current(prompts[index].audioUrl);
         }, 150);
       } else {
         focusInput();
       }
     },
-    [prompts, playAudio, updateState, focusInput]
+    [prompts, updateState, focusInput]
   );
 
-  // بازنشانی هنگام تغییر لیست پرامپت‌ها از والد
+  // بازنشانی هنگام تغییر لیست پرامپت‌ها از والد (تنها با تغییر prompts و بدون ریست با تغییر currentIndex)
   useEffect(() => {
     if (!prompts || prompts.length === 0) return;
     setCurrentIndex(0);
@@ -230,16 +247,18 @@ export function useDictationFsm({
     setFlaggedWords([]);
     setMistakenPromptIds(new Set());
     setFeedbackMessage(null);
-    updateState("IDLE");
+    updateStateRef.current("IDLE");
 
-    if (autoPlayOnLoad && prompts[0]?.audioUrl) {
-      setTimeout(() => {
-        playAudio(prompts[0].audioUrl);
+    if (autoPlayOnLoadRef.current && prompts[0]?.audioUrl) {
+      if (audioTimerRef.current) clearTimeout(audioTimerRef.current);
+      audioTimerRef.current = setTimeout(() => {
+        audioTimerRef.current = null;
+        playAudioRef.current(prompts[0].audioUrl);
       }, 300);
     } else {
-      focusInput();
+      focusInputRef.current();
     }
-  }, [prompts, autoPlayOnLoad, playAudio, updateState, focusInput]);
+  }, [prompts]);
 
   // به‌روزرسانی محتوای ورودی توسط کاربر (TYPING)
   const handleInputChange = useCallback(
@@ -280,7 +299,9 @@ export function useDictationFsm({
         setInputBuffer(updated);
         updateState("TYPING");
 
-        setTimeout(() => {
+        if (focusTimerRef.current) clearTimeout(focusTimerRef.current);
+        focusTimerRef.current = setTimeout(() => {
+          focusTimerRef.current = null;
           inputEl.focus();
           const nextPos = start + char.length;
           inputEl.setSelectionRange(nextPos, nextPos);
@@ -512,6 +533,15 @@ export function useDictationFsm({
   const resetAll = useCallback(() => {
     if (transitionTimerRef.current) {
       clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = null;
+    }
+    if (focusTimerRef.current) {
+      clearTimeout(focusTimerRef.current);
+      focusTimerRef.current = null;
+    }
+    if (audioTimerRef.current) {
+      clearTimeout(audioTimerRef.current);
+      audioTimerRef.current = null;
     }
     if (activeAudioRef.current) {
       activeAudioRef.current.pause();

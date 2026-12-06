@@ -5,7 +5,6 @@ import {
   GrammarCardState,
   GrammarToken,
   GrammarSentence,
-  GrammarResult,
   UseGrammarFsmOptions,
 } from "@/types/grammar";
 

@@ -39,7 +39,7 @@ test("start.ps1 loads guest classroom, roadmap and profile without a reload loop
 
   const dock = page.getByRole("navigation", { name: "ناوبری اصلی" });
 
-  await dock.getByRole("button", { name: "مسیر من", exact: true }).click();
+  await dock.getByRole("button", { name: "نقشه", exact: true }).click();
   await expect(
     page.getByTestId("path-list").locator("[data-lesson]"),
   ).toHaveCount(60);
@@ -58,7 +58,7 @@ test("start.ps1 loads guest classroom, roadmap and profile without a reload loop
   await expect(
     page.getByText("مهمان؛ سابقه این مرورگر محفوظ است."),
   ).toBeVisible();
-  await dock.getByRole("button", { name: "کلاس", exact: true }).click();
+  await dock.getByRole("button", { name: "کلاس درس", exact: true }).click();
   await expect(page.getByTestId("stage-shell-0")).toBeVisible();
   expect(apiFailures).toEqual([]);
   expect(errors).toEqual([]);

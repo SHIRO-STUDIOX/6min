@@ -26,12 +26,16 @@ export async function sendAdminTelegramOtp(
   const payload: SendTelegramOtpOptions =
     typeof options === "string" ? { code: options } : options;
 
-  const serviceHost =
-    process.env.TELEGRAM_SERVICE_HOST || "127.0.0.1";
-  const servicePort =
-    process.env.TELEGRAM_SERVICE_PORT || "8000";
-  const apiKey =
-    process.env.TELEGRAM_SERVICE_API_KEY || "sixmin_secret_otp_token_change_me";
+  const serviceHost = process.env.TELEGRAM_SERVICE_HOST || "127.0.0.1";
+  const servicePort = process.env.TELEGRAM_SERVICE_PORT || "8000";
+  const apiKey = process.env.TELEGRAM_SERVICE_API_KEY;
+  if (!apiKey) {
+    return {
+      success: false,
+      message: "کلید امنیتی سرویس تلگرام تنظیم نشده است.",
+      error: "TELEGRAM_SERVICE_API_KEY_UNCONFIGURED",
+    };
+  }
 
   const url = `http://${serviceHost}:${servicePort}/api/v1/send-otp`;
 
@@ -70,11 +74,11 @@ export async function sendAdminTelegramOtp(
       messageId: data.message_id,
       timestamp: data.timestamp,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     return {
       success: false,
       message: "عدم دسترسی به سرویس پایتونی تلگرام (آیا سرویس اجرا شده است؟)",
-      error: error?.message || String(error),
+      error: error instanceof Error ? error.message : String(error),
     };
   }
 }

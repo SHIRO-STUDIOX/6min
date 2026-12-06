@@ -21,6 +21,11 @@ import { DictationCard } from "@/components/organisms/dictation-card";
 import { PronunciationCard } from "@/components/organisms/pronunciation-card";
 import { CompletionCard } from "@/components/organisms/completion-card";
 import { StageIndicator } from "@/components/molecules/StageIndicator";
+import {
+  StreakCalendarCard,
+  StreakCalendarPopover,
+} from "@/components/molecules/streak-calendar-card";
+import { addDaysToKey, tehranDateKey } from "@/lib/domain/learning/activity-calendar";
 import { LiquidButtonPreview, type LiquidPreviewProps } from "./liquid-button-preview";
 
 export const sandboxRegistry: SandboxComponent[] = [
@@ -74,6 +79,54 @@ export const sandboxRegistry: SandboxComponent[] = [
       return `"use client";\n${props.trackScene ? 'import { useRef } from "react";\n' : ""}import { LiquidButton } from "@/components/liquid-glass/liquid-button";\n\nexport function Example() {\n${props.trackScene ? "  const sceneRef = useRef<HTMLDivElement>(null);\n" : ""}  return (\n${content}\n  );\n}`;
     },
     tags: ["HeroUI", "Liquid Glass", "Button"],
+  },
+  {
+    id: "streak-calendar",
+    name: "StreakCalendar",
+    persianName: "تقویم استریک مورف‌شونده",
+    category: "molecules",
+    description: "تبدیل دکمه استریک به کارت مستطیلی تقویم بدون سایه با سیستم مورف.",
+    filePath: "components/molecules/streak-calendar-card.tsx",
+    dependencies: ["@heroui/react", "motion"],
+    defaultViewport: "mobile",
+    defaultProps: {
+      activeToday: true,
+      streakLength: 4,
+    },
+    propDefinitions: [
+      {
+        name: "activeToday",
+        label: "فعالیت امروز ثبت‌شده",
+        type: "boolean",
+        defaultValue: true,
+      },
+      {
+        name: "streakLength",
+        label: "تعداد روزهای استریک نمونه",
+        type: "number",
+        min: 0,
+        max: 7,
+        step: 1,
+        defaultValue: 4,
+      },
+    ],
+    render: (props) => {
+      const today = tehranDateKey();
+      const count = Math.max(0, Math.min(7, Number(props.streakLength ?? 4)));
+      const offsetStart = props.activeToday ? 0 : 1;
+      const sampleDays = Array.from({ length: count }, (_, i) =>
+        addDaysToKey(today, -(i + offsetStart)),
+      );
+      return (
+        <div className="flex flex-col items-center gap-6 p-6">
+          <StreakCalendarPopover activityDays={sampleDays} />
+          <div className="morph-card-surface rounded-[22px] overflow-hidden">
+            <StreakCalendarCard activityDays={sampleDays} />
+          </div>
+        </div>
+      );
+    },
+    tags: ["Morph", "Streak", "Calendar"],
   },
   {
     id: "my-path",

@@ -127,7 +127,7 @@ export function VideoPlayer({
   const [isMuted, setIsMuted] = useState(false);
   const [isBufferingState, setIsBufferingState] = useState(isBuffering);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [isSubtitlesActive, setIsSubtitlesActive] = useState(hasSubtitles);
+  const [isSubtitlesActive] = useState(hasSubtitles);
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
 
   // ۲. استیت‌های تعاملی و هوشمند (State Machine)
@@ -287,15 +287,6 @@ export function VideoPlayer({
     if (e.buttons === 1) {
       seekToPosition(e.clientX);
     }
-  };
-
-  const handleSkipBackward = () => {
-    setCurrentTime((prev) => Math.max(0, prev - 10));
-  };
-
-  const handleSkipForward = () => {
-    if (isStrict) return;
-    setCurrentTime((prev) => Math.min(duration, prev + 10));
   };
 
   const toggleFullscreen = () => {

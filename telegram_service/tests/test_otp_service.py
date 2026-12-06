@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from telegram_service.config import settings
 from telegram_service.templates import format_otp_message, format_welcome_message, to_persian_digits
 from telegram_service.rate_limiter import OtpRateLimiter
-from telegram_service.server import app
+from telegram_service.server import app, rate_limiter
 
 
 def test_persian_digits_conversion():
@@ -62,8 +62,24 @@ def test_health_endpoint():
     assert "cooldown_seconds" in data
 
 
-def test_api_key_authentication():
+def test_html_escaping_in_templates():
+    msg = format_otp_message(code="<b>1234</b>", admin_name='<script>alert(1)</script>')
+    assert "<script>" not in msg
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in msg
+    assert "<code>&lt;b&gt;1234&lt;/b&gt;</code>" in msg
+
+    welcome = format_welcome_message(chat_id=123, user_first_name="<b>Hack</b>", is_admin=False)
+    assert "<b>Hack</b>" not in welcome
+    assert "&lt;b&gt;Hack&lt;/b&gt;" in welcome
+
+
+def test_api_key_authentication(monkeypatch):
     client = TestClient(app)
+    monkeypatch.setattr(settings, "TELEGRAM_SERVICE_API_KEY", "")
+    response_unconfigured = client.post("/api/v1/send-otp", json={"code": "123456", "chat_id": "111"})
+    assert response_unconfigured.status_code == 503
+
+    monkeypatch.setattr(settings, "TELEGRAM_SERVICE_API_KEY", "test-fixture-key")
     # بدون هدر کلید امنیتی
     response = client.post("/api/v1/send-otp", json={"code": "123456", "chat_id": "111"})
     assert response.status_code == 401
@@ -78,19 +94,31 @@ def test_api_key_authentication():
 
 
 @patch("telegram_service.server.send_otp_message", new_callable=AsyncMock)
-def test_send_otp_endpoint_success(mock_send):
+def test_send_otp_endpoint_success_and_guards(mock_send, monkeypatch):
     mock_send.return_value = {
         "success": True,
         "message_id": 999,
         "chat_id": "123456",
         "timestamp": "2026-10-15T10:00:00Z",
     }
+    rate_limiter.reset("123456")
+    monkeypatch.setattr(settings, "TELEGRAM_SERVICE_API_KEY", "test-fixture-key")
+    monkeypatch.setattr(settings, "TELEGRAM_ADMIN_CHAT_ID", "123456")
+    monkeypatch.setattr(settings, "TELEGRAM_ALLOW_FORCE_BYPASS", False)
+
     client = TestClient(app)
-    api_key = settings.TELEGRAM_SERVICE_API_KEY
+
+    # ارسال به chat_id غیرمجاز مسدود است
+    forbidden = client.post(
+        "/api/v1/send-otp",
+        headers={"X-API-Key": "test-fixture-key"},
+        json={"code": "849201", "chat_id": "999999"},
+    )
+    assert forbidden.status_code == 403
 
     response = client.post(
         "/api/v1/send-otp",
-        headers={"X-API-Key": api_key},
+        headers={"X-API-Key": "test-fixture-key"},
         json={"code": "849201", "chat_id": "123456", "force": True},
     )
     assert response.status_code == 200
@@ -98,3 +126,11 @@ def test_send_otp_endpoint_success(mock_send):
     assert res_data["success"] is True
     assert res_data["message_id"] == 999
     assert res_data["chat_id"] == "123456"
+
+    # بدون فعال‌سازی TELEGRAM_ALLOW_FORCE_BYPASS، پارامتر force محدودیت نرخ را دور نمی‌زند
+    rate_limited = client.post(
+        "/api/v1/send-otp",
+        headers={"X-API-Key": "test-fixture-key"},
+        json={"code": "849201", "force": True},
+    )
+    assert rate_limited.status_code == 429

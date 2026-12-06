@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@heroui/styles";
 @import "./liquid-glass.css";
+@import "./morph.css";
 
 @custom-variant dark (&:is(.dark *));
 

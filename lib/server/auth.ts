@@ -32,7 +32,9 @@ export async function requestOtp(input: unknown, device: string) {
   await rateLimit("otp-global", 100);
   await rateLimit(`otp-phone:${tokenHash(phone)}:${purpose}`, 3);
   await rateLimit(`otp-device:${device}`, 10);
-  return db.transaction(async (tx) => {
+  const id = randomUUID();
+  const code = provider.challengeCode();
+  await db.transaction(async (tx) => {
     await tx.execute(
       sql`SELECT pg_advisory_xact_lock(hashtextextended(${phone + purpose},0))`,
     );
@@ -40,23 +42,30 @@ export async function requestOtp(input: unknown, device: string) {
       sql`SELECT 1 FROM auth_challenges WHERE phone=${phone} AND purpose=${purpose} AND resend_after>now() LIMIT 1`,
     );
     if (recent.rows.length) throw new ContentError("RESEND_COOLDOWN", 429);
-    const id = randomUUID();
-    const code = provider.challengeCode();
-    await provider.sendOtp({ phone, code, purpose });
     await tx.execute(
       sql`INSERT INTO auth_challenges(id,phone,purpose,code_hash,expires_at,resend_after) VALUES (${id},${phone},${purpose},${tokenHash(id + ":" + code)},now()+interval '5 minutes',now()+interval '60 seconds')`,
     );
-    return {
-      challengeId: id,
-      expiresIn: 300,
-      resendAfter: 60,
-      mode: provider.mode,
-    };
   });
+  try {
+    await provider.sendOtp({ phone, code, purpose });
+  } catch (error) {
+    await db
+      .execute(
+        sql`UPDATE auth_challenges SET consumed_at=now(),resend_after=now() WHERE id=${id}`,
+      )
+      .catch(() => {});
+    throw error;
+  }
+  return {
+    challengeId: id,
+    expiresIn: 300,
+    resendAfter: 60,
+    mode: provider.mode,
+  };
 }
 
 const verifySchema = z
-  .object({ challengeId: z.string().uuid(), code: z.string().regex(/^\d{4}$/) })
+  .object({ challengeId: z.string().uuid(), code: z.string().max(32) })
   .strict();
 export async function verifyOtp(input: unknown, guestId: string | null) {
   smsProvider();
@@ -78,6 +87,7 @@ export async function verifyOtp(input: unknown, guestId: string | null) {
     await tx.execute(
       sql`UPDATE auth_challenges SET attempts=attempts+1 WHERE id=${parsed.data.challengeId}`,
     );
+    if (!/^\d{4}$/.test(parsed.data.code)) return null;
     if (
       !timingSafeEqual(
         Buffer.from(challenge.code_hash as string, "hex"),

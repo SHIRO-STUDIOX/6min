@@ -17,7 +17,6 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "fa_IR",
-    url: "https://heroui.com",
     title: siteConfig.name,
     description: siteConfig.description,
     siteName: siteConfig.name,

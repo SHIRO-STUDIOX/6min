@@ -96,7 +96,7 @@ export default defineConfig([globalIgnores([
         "react-hooks/exhaustive-deps": "off",
         "jsx-a11y/click-events-have-key-events": "warn",
         "jsx-a11y/interactive-supports-focus": "warn",
-        "prettier/prettier": "warn",
+        "prettier/prettier": ["warn", { endOfLine: "auto" }],
         "no-unused-vars": "off",
         "unused-imports/no-unused-vars": "off",
         "unused-imports/no-unused-imports": "warn",
@@ -154,6 +154,9 @@ export default defineConfig([globalIgnores([
 }, {
     files: ["lib/domain/**/*.ts"],
     rules: { "no-restricted-imports": ["error", { patterns: ["react", "react-dom", "next/*", "**/server/*", "**/app/*", "pg", "drizzle-orm*"] }] },
+}, {
+    files: ["scripts/**/*.ts"],
+    rules: { "no-console": "off" },
 }, {
     files: ["components/**/*.{ts,tsx}", "hooks/**/*.{ts,tsx}"],
     rules: { "no-restricted-imports": ["error", { patterns: ["@/lib/server/*", "**/lib/server/*", "pg", "drizzle-orm*"] }] },

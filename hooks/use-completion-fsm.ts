@@ -3,8 +3,6 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import {
   CompletionCardState,
-  PerformanceSummary,
-  StreakData,
   LessonCompletionPayload,
   UseCompletionFsmOptions,
 } from "@/types/completion";
@@ -79,12 +77,6 @@ export function useCompletionFsm({
     const startTime = performance.now();
     const startScore = 0;
     const targetScore = Math.max(0, performanceSummary.totalScore);
-    const startStreak =
-      streakData.isExtendedToday && typeof streakData.previousCount === "number"
-        ? streakData.previousCount
-        : streakData.isExtendedToday
-        ? Math.max(1, streakData.currentCount - 1)
-        : streakData.currentCount;
     const targetStreak = streakData.currentCount;
 
     const animate = (currentTime: number) => {

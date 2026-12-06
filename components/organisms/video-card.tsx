@@ -43,23 +43,11 @@ export interface VideoCardProps {
   className?: string;
 }
 
-/**
- * تبدیل ثانیه به فرمت دقیقه:ثانیه با ارقام استاندارد
- */
-function formatTime(seconds: number): string {
-  if (isNaN(seconds) || seconds < 0) return "۰۰:۰۰";
-  const mins = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
-  const padMins = mins < 10 ? `۰${mins}` : mins.toLocaleString("fa-IR");
-  const padSecs = secs < 10 ? `۰${secs}` : secs.toLocaleString("fa-IR");
-  return `${padMins}:${padSecs}`;
-}
-
 export function VideoCard({
   cardLabel = "کارت ۱: ویدیوی آموزشی",
   title = "کلاس درس",
   description = "بریم توی این ویدیو الفبا رو یادبگیریم",
-  poster = "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80",
+  poster: _poster = "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80",
   videoSrc,
   captionsSrc,
   duration = 180,
@@ -68,7 +56,7 @@ export function VideoCard({
   isLocked = false,
   lockMessage = "برای شروع این جلسه باید پیش‌نیازهای قبلی را کامل کنید.",
   onNext,
-  onPrev,
+  onPrev: _onPrev,
   onProgressChange,
   onComplete,
   className = "",

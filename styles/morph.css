@@ -1,0 +1,24 @@
+/* Reusable morph surface & shadowless popover styles */
+.morph-popover-shell {
+  background: transparent;
+  box-shadow: none !important;
+  border-radius: 0;
+  padding: 0;
+  overflow: visible;
+  animation: none !important;
+}
+
+.morph-card-surface {
+  background-color: color-mix(in oklch, var(--default) 82%, var(--surface));
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  border: 1px solid var(--separator);
+  box-shadow: none !important;
+  will-change: transform, border-radius;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .morph-card-surface {
+    will-change: auto;
+  }
+}

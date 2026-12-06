@@ -60,7 +60,7 @@ export async function startWatch(subject: Subject, input: unknown) {
     const progress = await tx.execute(
       sql`SELECT unlocked_at FROM lesson_progress WHERE subject_id=${subject.id} AND lesson_id=${body.data.lessonId}`,
     );
-    if (lesson.sequence_number !== 1 && !progress.rows[0]?.unlocked_at)
+    if (Number(lesson.sequence_number) !== 1 && !progress.rows[0]?.unlocked_at)
       throw new ContentError("PREREQUISITE_REQUIRED", 403);
     const old = await tx.execute(
       sql`SELECT valid_ranges,last_position_ms FROM watch_sessions WHERE subject_id=${subject.id} AND revision_id=${body.data.revisionId} ORDER BY updated_at DESC`,

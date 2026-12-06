@@ -2,9 +2,8 @@ import { createHash, randomBytes } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { db } from "./db";
 import { demoContentAllowed } from "../contracts/content";
-import { ContentError } from "./content";
+import { ContentError, type Subject } from "./errors";
 import { assertExpectedSubject } from "./subject-consistency";
-import type { Subject } from "./identity";
 
 export const tokenHash = (value: string) =>
   createHash("sha256").update(value).digest("hex");

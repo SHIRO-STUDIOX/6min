@@ -1,4 +1,4 @@
-import { ContentError } from "./content";
+import { ContentError } from "./errors";
 // Cookie/session authenticates. This optional header only detects stale tabs;
 // it can never select, impersonate or authorize a different principal.
 export function assertExpectedSubject(request: Request, actualId: string) {

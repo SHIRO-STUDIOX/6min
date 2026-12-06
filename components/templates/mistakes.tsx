@@ -21,9 +21,16 @@ type Item = PublicQuestion & {
   exerciseKind: string;
   latestWrongAt: string;
 };
+import type { Learner } from "@/lib/contracts/experience";
 type Page = { items: Item[]; nextCursor: string | null };
-export function Mistakes({ returnTo }: { returnTo?: string }) {
-  const { model, reload } = useLearner();
+export function Mistakes({
+  returnTo,
+  initialModel = null,
+}: {
+  returnTo?: string;
+  initialModel?: Learner | null;
+}) {
+  const { model, reload } = useLearner(initialModel);
   const api = scopedApi(model?.scope);
   const router = useRouter();
   const [items, setItems] = useState<Item[]>([]);
@@ -38,20 +45,24 @@ export function Mistakes({ returnTo }: { returnTo?: string }) {
   const [restored, setRestored] = useState(false);
   const key = useRef<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
+  const fetchSeq = useRef(0);
   const back = safeReturn(returnTo);
   const fetchList = async (append = false) => {
+    const seq = ++fetchSeq.current;
     setLoading(true);
     try {
       const data = await api<Page>(
         `/mistakes?status=${history ? "corrected" : "needsReview"}${append && cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
       );
+      if (seq !== fetchSeq.current) return;
       setItems((old) => (append ? [...old, ...data.items] : data.items));
       setCursor(data.nextCursor);
       setError("");
     } catch (e) {
+      if (seq !== fetchSeq.current) return;
       setError(e instanceof Error ? e.message : "REQUEST_FAILED");
     } finally {
-      setLoading(false);
+      if (seq === fetchSeq.current) setLoading(false);
     }
   };
   useEffect(() => {

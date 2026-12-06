@@ -3,7 +3,6 @@
 import React, { useMemo, type ReactNode } from "react";
 import { Button, Chip, Spinner } from "@heroui/react";
 import { RotateCcw as RestartIcon } from "lucide-react";
-import { CircleCheck as CheckCircleIcon } from "lucide-react";
 import { Sparkles as StarsIcon } from "lucide-react";
 import { Volume2, AlertCircle, Check, Sparkles, RefreshCw } from "lucide-react";
 import { BaseCard } from "@/components/molecules/base-card";
@@ -11,11 +10,7 @@ import {
   useGrammarFsm,
   DEFAULT_GRAMMAR_SENTENCES,
 } from "@/hooks/use-grammar-fsm";
-import {
-  GrammarCardProps,
-  GrammarToken,
-  GrammarSentence,
-} from "@/types/grammar";
+import { type GrammarCardProps } from "@/types/grammar";
 
 /**
  * GrammarCard — کارت تعاملی پازل کلمات و گرامر (Word-Block Puzzle)

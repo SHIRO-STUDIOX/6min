@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
   Button,
-  Calendar,
   Popover,
   Modal,
   TextField,
@@ -13,16 +12,17 @@ import {
   TextArea,
 } from "@heroui/react";
 import {
-  Flame,
   Ellipsis,
-  BookOpen,
-  Map,
-  User,
   CircleAlert,
 } from "lucide-react";
+import { BottomDock } from "@/components/molecules/bottom-dock";
+import { StreakCalendarPopover } from "@/components/molecules/streak-calendar-card";
 import { scopedApi } from "@/lib/client/api";
 import { errorMessage } from "@/lib/client/messages";
+import { resumePath } from "@/lib/client/resume-path";
 import type { Learner } from "@/lib/contracts/experience";
+
+const prefetchedRoutes = new Set<string>();
 
 export function AppFrame({
   children,
@@ -79,6 +79,27 @@ export function AppFrame({
       window.visualViewport?.removeEventListener("resize", resize);
     };
   }, []);
+  const classroomHref = model
+    ? resumePath(model.progress)
+    : "/classroom";
+  useEffect(() => {
+    if (
+      process.env.NODE_ENV !== "production" ||
+      pathname.startsWith("/sandbox") ||
+      !model
+    ) {
+      return;
+    }
+    const targets = ["/path", "/profile", classroomHref];
+    const timer = window.setTimeout(() => {
+      for (const href of targets) {
+        if (prefetchedRoutes.has(href)) continue;
+        prefetchedRoutes.add(href);
+        router.prefetch(href);
+      }
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, [classroomHref, model, pathname, router]);
   const returnTo = lessonId
     ? `/classroom/${encodeURIComponent(lessonId)}${stageId ? `?stage=${encodeURIComponent(stageId)}&restore=1` : ""}`
     : pathname;
@@ -99,44 +120,7 @@ export function AppFrame({
       >
         <span className="font-black text-xl">شیش</span>
         <div className="flex items-center gap-2">
-          <Popover>
-            <Button variant="secondary" aria-label="استریک و تقویم فعالیت">
-              <Flame className="size-4" />
-              <span className="hidden sm:inline">استریک</span>
-            </Button>
-            <Popover.Content>
-              <Popover.Dialog>
-                <Popover.Heading>تقویم فعالیت</Popover.Heading>
-                <p>{days.length} روز با تلاش کامل ثبت‌شده</p>
-                <Calendar aria-label="تقویم فعالیت" isReadOnly>
-                  <Calendar.Header>
-                    <Calendar.Heading />
-                    <Calendar.NavButton slot="previous" />
-                    <Calendar.NavButton slot="next" />
-                  </Calendar.Header>
-                  <Calendar.Grid>
-                    <Calendar.GridHeader>
-                      {(day) => (
-                        <Calendar.HeaderCell>{day}</Calendar.HeaderCell>
-                      )}
-                    </Calendar.GridHeader>
-                    <Calendar.GridBody>
-                      {(date) => (
-                        <Calendar.Cell
-                          date={date}
-                          className={
-                            days.includes(date.toString())
-                              ? "ring-1 ring-accent font-bold"
-                              : ""
-                          }
-                        />
-                      )}
-                    </Calendar.GridBody>
-                  </Calendar.Grid>
-                </Calendar>
-              </Popover.Dialog>
-            </Popover.Content>
-          </Popover>
+          <StreakCalendarPopover activityDays={days} />
           <Popover>
             <Button variant="secondary" aria-label="اشتباهات">
               <CircleAlert className="size-4" />
@@ -211,35 +195,15 @@ export function AppFrame({
       >
         {children}
       </div>
-      <nav
-        aria-label="ناوبری اصلی"
-        dir="ltr"
-        className={`fixed bottom-4 inset-x-0 mx-auto w-fit flex items-center gap-2 p-2 rounded-full bg-surface/80 border border-separator backdrop-blur-xl z-40 motion-safe:transition-transform ${hidden || keyboard ? "translate-y-32 pointer-events-none" : "translate-y-0"} ${focus ? "opacity-70 focus-within:opacity-100" : ""}`}
-        style={{ marginBottom: "env(safe-area-inset-bottom)" }}
-      >
-        {[
-          { id: "path", label: "مسیر من", icon: Map, path: "/path" },
-          {
-            id: "classroom",
-            label: "کلاس",
-            icon: BookOpen,
-            path: "/classroom",
-          },
-          { id: "profile", label: "پروفایل", icon: User, path: "/profile" },
-        ].map((item) => (
-          <Button
-            key={item.id}
-            aria-current={selected === item.id ? "page" : undefined}
-            aria-label={item.label}
-            isDisabled={Boolean(modal) || hidden || keyboard}
-            variant={selected === item.id ? "primary" : "secondary"}
-            onPress={() => router.push(item.path)}
-          >
-            <item.icon className="size-4" />
-            <span dir="rtl">{item.label}</span>
-          </Button>
-        ))}
-      </nav>
+      <BottomDock
+        selected={selected}
+        classroomHref={classroomHref}
+        hidden={hidden}
+        keyboard={keyboard}
+        focus={focus}
+        isDisabled={Boolean(modal)}
+        onNavigate={(path) => router.push(path)}
+      />
       <Modal.Backdrop
         isOpen={Boolean(modal)}
         onOpenChange={(open) => {

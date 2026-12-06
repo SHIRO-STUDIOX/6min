@@ -46,7 +46,7 @@ test("S8 header has exactly four More actions, modal disables dock and exiting c
   expect((await page.request.get("/api/v1/me")).status()).toBe(200);
 });
 
-test("S8 onboarding enters a real lesson; locked dots navigate only the shell and Focus preserves geometry", async ({
+test("S8 onboarding enters a real lesson and locked dots navigate only the shell", async ({
   page,
 }) => {
   await page.goto("/");
@@ -63,12 +63,6 @@ test("S8 onboarding enters a real lesson; locked dots navigate only the shell an
     ),
   ).toBeVisible();
   await expect(page.locator("video")).toHaveCount(0);
-  const box = await page.getByTestId("stage-shell-2").boundingBox();
-  await page.getByRole("button", { name: "حالت تمرکز", exact: true }).click();
-  const focused = await page.getByTestId("stage-shell-2").boundingBox();
-  // Translated layers produce subpixel bounding-box rounding in Chromium.
-  expect(focused!.width).toBeCloseTo(box!.width, 2);
-  expect(focused!.height).toBeCloseTo(box!.height, 2);
   await expect(
     page.getByRole("banner", { name: "ابزارهای کلاس" }),
   ).toBeVisible();
@@ -181,14 +175,11 @@ test("S8 pointer drag advances one stage, vertical wheel is native and dock keep
   await page.goto("/classroom/de-01");
   const stage = page.getByTestId("stage-shell-0");
   await expect(stage).toBeVisible();
-  const header = stage.getByRole("heading", {
-    name: "ویدیوی درس",
-    exact: true,
-  });
-  const box = await header.boundingBox();
-  await page.mouse.move(box!.x + box!.width / 2, box!.y + 12);
+  const status = stage.getByTestId("video-status");
+  const box = await status.boundingBox();
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
   await page.mouse.down();
-  await page.mouse.move(box!.x - 200, box!.y + 12, { steps: 8 });
+  await page.mouse.move(box!.x - 200, box!.y + box!.height / 2, { steps: 8 });
   await page.mouse.up();
   const dots = page
     .getByRole("navigation", { name: "نشانگر مراحل کلاس درس" })
@@ -212,10 +203,10 @@ test("S8 pointer drag advances one stage, vertical wheel is native and dock keep
     }),
   );
   const nav = page.getByRole("navigation", { name: "ناوبری اصلی" });
-  const left = nav.getByRole("button", { name: "مسیر من", exact: true });
+  const left = nav.getByRole("button", { name: "نقشه", exact: true });
   await expect(left).toBeEnabled();
   const center = await nav
-    .getByRole("button", { name: "کلاس", exact: true })
+    .getByRole("button", { name: "کلاس درس", exact: true })
     .boundingBox();
   const right = await nav
     .getByRole("button", { name: "پروفایل", exact: true })

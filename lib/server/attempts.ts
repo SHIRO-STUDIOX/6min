@@ -69,7 +69,7 @@ export async function submitAttempt(
     const progress = await tx.execute(
       sql`SELECT video_credited,unlocked_at FROM lesson_progress WHERE subject_id=${subject.id} AND lesson_id=${body.lessonId}`,
     );
-    if (lesson.sequence_number !== 1 && !progress.rows[0]?.unlocked_at)
+    if (Number(lesson.sequence_number) !== 1 && !progress.rows[0]?.unlocked_at)
       throw new ContentError("PREREQUISITE_REQUIRED", 403);
     const stages = await tx.execute(
       sql`SELECT id,kind,exercise_type,stage_order FROM stages WHERE revision_id=${body.revisionId} ORDER BY stage_order`,

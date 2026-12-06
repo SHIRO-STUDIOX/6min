@@ -2,6 +2,7 @@
 قالب‌های پیام‌های ارسالی تلگرام با استایل رسمی، راست‌چین و کدهای کپی‌شونده.
 """
 
+import html
 from datetime import datetime
 try:
     from zoneinfo import ZoneInfo
@@ -37,13 +38,15 @@ def format_otp_message(
 
     persian_time = to_persian_digits(now_str)
     persian_expire = to_persian_digits(str(expire_minutes))
+    safe_admin_name = html.escape(str(admin_name))
+    safe_code = html.escape(str(code))
 
     message = (
         "🔐 <b>کد تأیید ورود به پنل مدیریت ۶دقیقه</b>\n"
         "────────────────────\n\n"
-        f"سلام {admin_name}،\n"
+        f"سلام {safe_admin_name}،\n"
         "درخواست ورود به پنل ادمین ثبت شد. کد ورود یکبار مصرف شما:\n\n"
-        f"👉 <code>{code}</code> 👈\n"
+        f"👉 <code>{safe_code}</code> 👈\n"
         "<i>(جهت کپی کردن کد، روی آن ضربه بزنید)</i>\n\n"
         f"⏱ <b>مدت اعتبار:</b> {persian_expire} دقیقه\n"
         f"🕒 <b>زمان ارسال:</b> {persian_time}\n\n"
@@ -56,21 +59,21 @@ def format_otp_message(
 
 def format_welcome_message(chat_id: int, user_first_name: str, is_admin: bool) -> str:
     """پیام خوش‌آمدگویی دستور /start برای دریافت شناسه چت توسط مدیر."""
-    persian_chat_id = to_persian_digits(str(chat_id))
-
+    safe_first_name = html.escape(str(user_first_name))
+    safe_chat_id = html.escape(str(chat_id))
     status_badge = "✅ مدیر مجاز" if is_admin else "ℹ️ کاربر ثبت‌نشده"
 
     return (
         "🤖 <b>سرویس ارسال کد تأیید پنل ادمین ۶دقیقه</b>\n"
         "────────────────────\n\n"
-        f"سلام <b>{user_first_name}</b> عزیز!\n"
+        f"سلام <b>{safe_first_name}</b> عزیز!\n"
         "این ربات همانند یک پنل پیامکی، تنها وظیفه مخابره کدهای ورود یکبار مصرف مدیران را بر عهده دارد.\n\n"
         f"📌 <b>شناسه عددی تلگرام شما (Chat ID):</b>\n"
-        f"👉 <code>{chat_id}</code> 👈\n\n"
+        f"👉 <code>{safe_chat_id}</code> 👈\n\n"
         f"وضعیت حساب: <b>{status_badge}</b>\n\n"
         "💡 <b>راهنمای اتصال:</b>\n"
         "اگر مدیر سیستم هستید، مقدار شناسه بالا را در فایل <code>.env</code> پروژه در متغیر:\n"
-        f"<code>TELEGRAM_ADMIN_CHAT_ID={chat_id}</code>\n"
+        f"<code>TELEGRAM_ADMIN_CHAT_ID={safe_chat_id}</code>\n"
         "قرار دهید تا کدهای ورود به این صفحه ارسال گردند.\n"
         "────────────────────"
     )

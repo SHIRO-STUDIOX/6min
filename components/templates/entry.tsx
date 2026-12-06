@@ -6,10 +6,15 @@ import { Button, Card } from "@heroui/react";
 import { resumePath } from "@/lib/client/resume-path";
 import { loadLearner } from "@/lib/client/learner";
 
-export function Entry() {
+export function Entry({
+  skipInitialFetch = false,
+}: {
+  skipInitialFetch?: boolean;
+}) {
   const router = useRouter();
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!skipInitialFetch);
   useEffect(() => {
+    if (skipInitialFetch) return;
     void loadLearner()
       .then((model) => {
         if (model.progress.lastActivity)
@@ -17,7 +22,7 @@ export function Entry() {
         else setLoading(false);
       })
       .catch(() => setLoading(false));
-  }, [router]);
+  }, [router, skipInitialFetch]);
   return (
     <main className="h-dvh overflow-auto flex items-center justify-center p-6">
       <Card className="p-6 max-w-md gap-4">

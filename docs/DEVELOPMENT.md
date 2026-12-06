@@ -66,7 +66,7 @@ This restricted helper only reads isolated shish_test on55432, creates a fresh u
 
 ## Scope and release limits
 
-Only3 published synthetic lessons,57 unpublished slots, silent10s CC0 test video. Test weight20/threshold70 are fixtures, not approved final scoring. Pronunciation/dictation prototypes remain in Sandbox; live pronunciation grading requires a real approved evaluator and supplied content. SMS uses public demo000000 only guarded development/test. Checkout uses fictional TEST units and a local signed simulator; real gateway sandbox proof unrun. Avatar storage private local dev only. No push/merge/public deploy/real SMS/payment occurred. See FINAL.md and RELEASE_GATES.md for owner decisions and visual/device QC.
+Only3 published synthetic lessons,57 unpublished slots, silent10s CC0 test video. Test weight20/threshold70 are fixtures, not approved final scoring. Pronunciation/dictation prototypes remain in Sandbox; live pronunciation grading requires a real approved evaluator and supplied content. SMS uses public demo 0000 only guarded development/test. Checkout uses fictional TEST units and a local signed simulator; real gateway sandbox proof unrun. Avatar storage private local dev only. No push/merge/public deploy/real SMS/payment occurred. See FINAL.md and RELEASE_GATES.md for owner decisions and visual/device QC.
 
 ## Windows / Docker startup troubleshooting
 

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { db } from "./db";
-import { ContentError } from "./content";
+import { ContentError } from "./errors";
 import {
   compare,
   decimal,
@@ -71,43 +71,92 @@ export async function recomputeProgress(
   const currentFractions: Fraction[] = [];
   const earnedFractions: Fraction[] = [];
   let hasFull = false;
-  for (const stage of stages.rows) {
-    const attempts = await tx.execute(
-      sql`SELECT id,completed_at FROM learning_attempts WHERE subject_id=${subjectId} AND stage_id=${stage.id as string} AND kind='full' ORDER BY score DESC,completed_at,id LIMIT 1`,
+  const bestByStage = new Map<string, string>();
+  const lastByStage = new Map<string, string>();
+  const storedByStage = new Map<string, { earned_n: string; earned_d: string }>();
+  const questionsByAttempt = new Map<string, Record<string, unknown>[]>();
+  const correctionsByStage = new Map<string, Record<string, unknown>[]>();
+  if (stages.rows.length > 0) {
+    const bestAttemptRows = await tx.execute(
+      sql`SELECT stage_id,id FROM learning_attempts WHERE subject_id=${subjectId} AND revision_id=${lesson.id as string} AND kind='full' ORDER BY score DESC,completed_at,id`,
     );
-    const best = attempts.rows[0];
-    let current = fraction(0);
-    if (best) {
-      hasFull = true;
-      const questions = await tx.execute(
-        sql`SELECT question_id,question_revision,correct FROM question_results WHERE attempt_id=${best.id as string}`,
+    for (const row of bestAttemptRows.rows) {
+      const stageId = row.stage_id as string;
+      if (!bestByStage.has(stageId)) bestByStage.set(stageId, row.id as string);
+    }
+    const lastAttemptRows = await tx.execute(
+      sql`SELECT stage_id,id FROM learning_attempts WHERE subject_id=${subjectId} AND revision_id=${lesson.id as string} AND kind='full' ORDER BY completed_at DESC,id DESC`,
+    );
+    for (const row of lastAttemptRows.rows) {
+      const stageId = row.stage_id as string;
+      if (!lastByStage.has(stageId)) lastByStage.set(stageId, row.id as string);
+    }
+    const storedRows = await tx.execute(
+      sql`SELECT ep.stage_id,ep.earned_n,ep.earned_d FROM exercise_progress ep JOIN stages s ON s.id=ep.stage_id WHERE ep.subject_id=${subjectId} AND s.revision_id=${lesson.id as string}`,
+    );
+    for (const row of storedRows.rows) {
+      storedByStage.set(row.stage_id as string, {
+        earned_n: String(row.earned_n),
+        earned_d: String(row.earned_d),
+      });
+    }
+    const bestEntries = Array.from(bestByStage.entries());
+    if (bestEntries.length > 0) {
+      const attemptPred = sql.join(
+        bestEntries.map(([, attemptId]) => sql`attempt_id=${attemptId}`),
+        sql` OR `,
       );
-      const corrections =
-        await tx.execute(sql`SELECT e.question_id,e.question_revision FROM mistake_events e JOIN questions q ON q.id=e.question_id AND q.revision=e.question_revision
-        WHERE e.subject_id=${subjectId} AND q.stage_id=${stage.id as string} AND e.kind='corrected' AND e.event_at>(SELECT completed_at FROM learning_attempts WHERE id=${best.id as string})`);
-      const key = (row: Record<string, unknown>) =>
-        `${row.question_id}@${row.question_revision}`;
+      const questionRows = await tx.execute(
+        sql`SELECT attempt_id,question_id,question_revision,correct FROM question_results WHERE ${attemptPred}`,
+      );
+      for (const row of questionRows.rows) {
+        const attemptId = row.attempt_id as string;
+        const list = questionsByAttempt.get(attemptId) ?? [];
+        list.push(row);
+        questionsByAttempt.set(attemptId, list);
+      }
+      const correctionPred = sql.join(
+        bestEntries.map(
+          ([stageId, attemptId]) =>
+            sql`(q.stage_id=${stageId} AND la.id=${attemptId})`,
+        ),
+        sql` OR `,
+      );
+      const correctionRows = await tx.execute(
+        sql`SELECT q.stage_id,e.question_id,e.question_revision FROM mistake_events e JOIN questions q ON q.id=e.question_id AND q.revision=e.question_revision JOIN learning_attempts la ON (${correctionPred}) WHERE e.subject_id=${subjectId} AND e.kind='corrected' AND e.event_at>la.completed_at`,
+      );
+      for (const row of correctionRows.rows) {
+        const stageId = row.stage_id as string;
+        const list = correctionsByStage.get(stageId) ?? [];
+        list.push(row);
+        correctionsByStage.set(stageId, list);
+      }
+    }
+  }
+  const key = (row: Record<string, unknown>) =>
+    `${row.question_id}@${row.question_revision}`;
+  for (const stage of stages.rows) {
+    const stageId = stage.id as string;
+    const bestId = bestByStage.get(stageId) ?? null;
+    let current = fraction(0);
+    if (bestId) {
+      hasFull = true;
+      const questions = questionsByAttempt.get(bestId) ?? [];
+      const corrections = correctionsByStage.get(stageId) ?? [];
       current = effectiveExercise(
-        questions.rows.map(key),
-        questions.rows.filter((row) => row.correct).map(key),
-        corrections.rows.map(key),
+        questions.map(key),
+        questions.filter((row) => row.correct).map(key),
+        corrections.map(key),
       );
     }
-    const earnedRows = await tx.execute(
-      sql`SELECT earned_n,earned_d FROM exercise_progress WHERE subject_id=${subjectId} AND stage_id=${stage.id as string}`,
-    );
-    const stored = earnedRows.rows[0];
+    const stored = storedByStage.get(stageId);
     const earned = maximum(
-      stored
-        ? fraction(stored.earned_n as string, stored.earned_d as string)
-        : fraction(0),
+      stored ? fraction(stored.earned_n, stored.earned_d) : fraction(0),
       current,
     );
-    const lastRows = await tx.execute(
-      sql`SELECT id FROM learning_attempts WHERE subject_id=${subjectId} AND stage_id=${stage.id as string} AND kind='full' ORDER BY completed_at DESC,id DESC LIMIT 1`,
-    );
+    const lastId = lastByStage.get(stageId) ?? null;
     await tx.execute(sql`INSERT INTO exercise_progress(subject_id,stage_id,best_attempt_id,last_attempt_id,earned_fraction,earned_n,earned_d)
-      VALUES (${subjectId},${stage.id as string},${(best?.id as string) ?? null},${(lastRows.rows[0]?.id as string) ?? null},${numeric(earned)},${earned.n.toString()},${earned.d.toString()})
+      VALUES (${subjectId},${stageId},${bestId},${lastId},${numeric(earned)},${earned.n.toString()},${earned.d.toString()})
       ON CONFLICT(subject_id,stage_id) DO UPDATE SET best_attempt_id=excluded.best_attempt_id,last_attempt_id=excluded.last_attempt_id,earned_fraction=excluded.earned_fraction,earned_n=excluded.earned_n,earned_d=excluded.earned_d`);
     currentFractions.push(current);
     earnedFractions.push(earned);

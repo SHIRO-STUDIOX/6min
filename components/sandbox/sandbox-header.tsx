@@ -15,22 +15,12 @@ import {
   Moon,
   Code2,
   MousePointerClick,
-  Layers,
   Palette,
-  Grid,
-  Sparkles,
-  ExternalLink,
   ChevronDown,
-  ArrowRight,
 } from "lucide-react";
-import {
-  Button,
-  ButtonGroup,
-  Chip,
-  Kbd,
-} from "@heroui/react";
+import { Chip } from "@heroui/react";
 import { useSandbox } from "./sandbox-context";
-import { ViewportMode, CanvasBackground, BrandPreset } from "./sandbox-types";
+import { CanvasBackground, BrandPreset } from "./sandbox-types";
 
 const brandColors: { id: BrandPreset; name: string; hex: string }[] = [
   { id: "default", name: "هیرویوآی پیش‌فرض", hex: "#006FEE" },
@@ -84,7 +74,7 @@ export function SandboxHeader() {
     setMounted(true);
   }, []);
 
-  const { theme, setTheme, resolvedTheme } = useTheme();
+  const { setTheme, resolvedTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
 
   return (

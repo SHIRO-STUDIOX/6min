@@ -3,17 +3,12 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useTheme } from "next-themes";
 import {
-  Maximize2,
-  Minimize2,
-  RefreshCw,
   AlertTriangle,
   MoveHorizontal,
-  Layers,
-  Sparkles,
 } from "lucide-react";
-import { Chip, Spinner } from "@heroui/react";
+import { Chip } from "@heroui/react";
 import { useSandbox } from "./sandbox-context";
-import { ViewportMode, BrandPreset } from "./sandbox-types";
+import { BrandPreset } from "./sandbox-types";
 import { SandboxInspectorOverlay } from "./sandbox-inspector-overlay";
 
 // HeroUI Brand Theme CSS Variable Mappings
@@ -144,7 +139,6 @@ export function SandboxCanvas() {
   const [isResizing, setIsResizing] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasPreviewRef = useRef<HTMLDivElement>(null);
-  const [iframeLoaded, setIframeLoaded] = useState(false);
 
   // Compute container width
   const getContainerWidth = () => {

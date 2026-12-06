@@ -37,10 +37,18 @@ class Settings(BaseSettings):
         description="پورت وب‌سرویس پیامکی",
     )
 
-    # کلید امنیتی جهت احراز هویت درخواست‌های ورودی به API
+    # کلید امنیتی جهت احراز هویت درخواست‌های ورودی به API (بدون پیش‌فرض ناامن)
     TELEGRAM_SERVICE_API_KEY: str = Field(
-        default="sixmin_secret_otp_token_change_me",
+        default="",
         description="کلید امنیتی هدر X-API-Key",
+    )
+    TELEGRAM_ALLOWED_ORIGINS: str = Field(
+        default="http://localhost:3000,http://localhost:6006",
+        description="مبداهای مجاز CORS با کاما جدا شده",
+    )
+    TELEGRAM_ALLOW_FORCE_BYPASS: bool = Field(
+        default=False,
+        description="اجازه بای‌پس محدودیت نرخ با پارامتر force صرفاً در تست کنترل‌شده",
     )
 
     # پراکسی برای عبور از فیلترینگ تلگرام (اختیاری)
@@ -59,14 +67,13 @@ class Settings(BaseSettings):
         description="فاصله زمانی مجاز بین دو درخواست ارسال متوالی بر حسب ثانیه",
     )
 
-    @field_validator("TELEGRAM_BOT_TOKEN", mode="before")
+    @field_validator("TELEGRAM_BOT_TOKEN", "TELEGRAM_SERVICE_API_KEY", mode="before")
     @classmethod
     def clean_token(cls, v: Optional[str]) -> str:
         if v is None:
             return ""
         val = str(v).strip()
-        # در صورت دست‌نخورده بودن مقدار نمونه
-        if val == "your_telegram_bot_token_here":
+        if not val or val.startswith("your_"):
             return ""
         return val
 
@@ -76,7 +83,7 @@ class Settings(BaseSettings):
         if v is None:
             return None
         val = str(v).strip()
-        if not val or val == "your_telegram_admin_chat_id_here":
+        if not val or val.startswith("your_"):
             return None
         return val
 

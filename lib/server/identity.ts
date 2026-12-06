@@ -2,10 +2,10 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { db } from "./db";
 import { authenticatedSession } from "./sessions";
-import { ContentError } from "./content";
+import { ContentError, type Subject } from "./errors";
 import { assertExpectedSubject } from "./subject-consistency";
 
-export type Subject = { id: string; kind: "guest" | "user" };
+export type { Subject } from "./errors";
 const digest = (token: string) =>
   createHash("sha256").update(token).digest("hex");
 

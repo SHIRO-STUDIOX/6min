@@ -2,8 +2,7 @@ import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "./db";
 import { commercialAllowed } from "./access";
-import { ContentError } from "./content";
-import type { Subject } from "./identity";
+import { ContentError, type Subject } from "./errors";
 import { demoContentAllowed, publicQuestionSchema } from "../contracts/content";
 
 const cursorSchema = z
@@ -87,16 +86,28 @@ const reviewSchema = z
 export async function reviewQuestions(subject: Subject, input: unknown) {
   const parsed = reviewSchema.safeParse(input);
   if (!parsed.success) throw new ContentError("INVALID_REVIEW", 422);
-  const items = [];
+  if (parsed.data.questionRefs.length === 0) return { items: [] };
   const entitled = await commercialAllowed(subject, 4);
+  const refPredicates = sql.join(
+    parsed.data.questionRefs.map(
+      (ref) =>
+        sql`(m.question_id=${ref.id} AND m.question_revision=${ref.revision})`,
+    ),
+    sql` OR `,
+  );
+  const rows =
+    await db.execute(sql`SELECT q.id,q.revision,q.public_config,s.id AS stage_id,s.exercise_type,l.id AS lesson_id,r.id AS revision_id
+    FROM mistake_current m JOIN questions q ON q.id=m.question_id AND q.revision=m.question_revision
+    JOIN stages s ON s.id=q.stage_id JOIN lesson_revisions r ON r.id=s.revision_id JOIN lessons l ON l.id=r.lesson_id
+    WHERE m.subject_id=${subject.id} AND m.status='needsReview' AND (${refPredicates})
+    AND l.published AND l.current_revision_id=r.id AND (l.sequence_number<=3 OR ${entitled}) AND (NOT r.demo_only OR ${demoContentAllowed()})`);
+  const byRef = new Map<string, Record<string, unknown>>();
+  for (const row of rows.rows) {
+    byRef.set(`${row.id}@${row.revision}`, row);
+  }
+  const items = [];
   for (const ref of parsed.data.questionRefs) {
-    const rows =
-      await db.execute(sql`SELECT q.id,q.revision,q.public_config,s.id AS stage_id,s.exercise_type,l.id AS lesson_id,r.id AS revision_id
-      FROM mistake_current m JOIN questions q ON q.id=m.question_id AND q.revision=m.question_revision
-      JOIN stages s ON s.id=q.stage_id JOIN lesson_revisions r ON r.id=s.revision_id JOIN lessons l ON l.id=r.lesson_id
-      WHERE m.subject_id=${subject.id} AND m.question_id=${ref.id} AND m.question_revision=${ref.revision} AND m.status='needsReview'
-      AND l.published AND l.current_revision_id=r.id AND (l.sequence_number<=3 OR ${entitled}) AND (NOT r.demo_only OR ${demoContentAllowed()})`);
-    const row = rows.rows[0];
+    const row = byRef.get(`${ref.id}@${ref.revision}`);
     if (!row) throw new ContentError("QUESTION_NOT_REVIEWABLE", 422);
     items.push({
       questionId: row.id,

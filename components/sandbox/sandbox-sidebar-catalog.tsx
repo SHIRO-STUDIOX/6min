@@ -10,8 +10,6 @@ import {
   LayoutGrid,
   Box,
   Component,
-  ChevronRight,
-  Hash,
 } from "lucide-react";
 import { Chip, Input, InputGroup, Kbd } from "@heroui/react";
 import { useSandbox } from "./sandbox-context";

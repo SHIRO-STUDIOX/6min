@@ -6,11 +6,16 @@ import { AppFrame } from "./app-frame";
 import { useLearner } from "@/hooks/use-learner";
 import { scopedApi } from "@/lib/client/api";
 import { errorMessage } from "@/lib/client/messages";
-export function Profile() {
-  const { model, error, reload } = useLearner();
+import type { Learner } from "@/lib/contracts/experience";
+export function Profile({
+  initialModel = null,
+}: {
+  initialModel?: Learner | null;
+}) {
+  const { model, error, reload } = useLearner(initialModel);
   const api = scopedApi(model?.scope);
   const router = useRouter();
-  const [name, setName] = useState("");
+  const [name, setName] = useState(initialModel?.user?.displayName ?? "");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");

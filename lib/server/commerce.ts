@@ -166,13 +166,15 @@ export async function settleMock(subject: Subject, id: string, input: unknown) {
     sql`SELECT * FROM purchases WHERE id=${id} AND user_id=${subject.id}`,
   );
   const row = result.rows[0];
+  if (row.currency !== "TEST")
+    throw new ContentError("PAYMENT_CURRENCY_MISMATCH", 409);
   const event: VerifiedPayment = {
     purchaseId: id,
     providerRef: String(row.provider_ref),
     externalPaymentId: String(row.provider_ref),
     payerReference: subject.id,
     amountMinor: Number(row.amount_minor),
-    currency: "TEST",
+    currency: row.currency,
     status: body.data.status,
   };
   return verifyPayment(event, signMockResult(event));

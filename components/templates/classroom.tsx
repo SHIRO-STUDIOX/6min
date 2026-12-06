@@ -20,6 +20,14 @@ import {
 } from "@/components/organisms/lesson-exercise";
 import { api } from "@/lib/client/api";
 import { loadLearner } from "@/lib/client/learner";
+import {
+  getCachedLearner,
+  getLearnerCacheEpoch,
+  hasIdentityHint,
+  setCachedLearner,
+  setIdentityHint,
+} from "@/lib/client/learner-cache";
+import { getCachedLesson, setCachedLesson } from "@/lib/client/lesson-cache";
 import { errorMessage } from "@/lib/client/messages";
 import { safeReturn } from "@/lib/domain/navigation";
 import type { Learner, LessonDTO } from "@/lib/contracts/experience";
@@ -27,12 +35,16 @@ import type { Learner, LessonDTO } from "@/lib/contracts/experience";
 export function Classroom({
   lessonId,
   initialStageId,
+  initialLearner = null,
+  initialLesson = null,
 }: {
   lessonId: string;
   initialStageId?: string;
+  initialLearner?: Learner | null;
+  initialLesson?: LessonDTO | null;
 }) {
   const router = useRouter();
-  const [model, setModel] = useState<Learner | null>(null);
+  const [model, setModel] = useState<Learner | null>(initialLearner);
   const [lesson, setLesson] = useState<LessonDTO | null>(null);
   const [index, setIndex] = useState(0);
   const [error, setError] = useState("");
@@ -42,18 +54,78 @@ export function Classroom({
   const gesture = useRef<{ x: number; y: number; id: number } | null>(null);
   const activeIndex = useRef(0);
   activeIndex.current = index;
+  const resolveInitialStage = useCallback(
+    (content: LessonDTO) => {
+      const requestedStage =
+        new URLSearchParams(window.location.search).get("stage") ??
+        initialStageId;
+      const desired = requestedStage
+        ? content.stages.findIndex((stage) => stage.id === requestedStage)
+        : -1;
+      const actionable = content.stages.reduce(
+        (last, stage, stageIdx) => (stage.activityLocked ? last : stageIdx),
+        0,
+      );
+      return desired >= 0 ? desired : actionable;
+    },
+    [initialStageId],
+  );
   const load = useCallback(
     async (initial = false) => {
       try {
-        const learner = await loadLearner();
-        setModel(learner);
-        const content = await api<LessonDTO>(
-          `/lessons/${encodeURIComponent(lessonId)}`,
-          "GET",
-          undefined,
-          undefined,
-          learner.scope,
-        );
+        const startEpoch = getLearnerCacheEpoch();
+        const encodedLessonPath = `/lessons/${encodeURIComponent(lessonId)}`;
+        const canParallelizeLesson =
+          initial && (hasIdentityHint() || lessonId === "de-01");
+        let learner: Learner;
+        let content: LessonDTO;
+
+        if (canParallelizeLesson) {
+          const cachedScope = getCachedLearner()?.scope;
+          const [learnerResult, lessonResult] = await Promise.allSettled([
+            loadLearner(),
+            api<LessonDTO>(
+              encodedLessonPath,
+              "GET",
+              undefined,
+              undefined,
+              cachedScope,
+            ),
+          ]);
+          if (learnerResult.status === "rejected") throw learnerResult.reason;
+          learner = learnerResult.value;
+          setModel(learner);
+          if (lessonResult.status === "fulfilled") {
+            content = lessonResult.value;
+          } else if (
+            lessonResult.reason instanceof Error &&
+            ["ACCESS_DENIED", "PREREQUISITE_REQUIRED", "SUBJECT_CHANGED"].includes(
+              lessonResult.reason.message,
+            )
+          ) {
+            content = await api<LessonDTO>(
+              encodedLessonPath,
+              "GET",
+              undefined,
+              undefined,
+              learner.scope,
+            );
+          } else {
+            throw lessonResult.reason;
+          }
+        } else {
+          learner = await loadLearner();
+          setModel(learner);
+          content = await api<LessonDTO>(
+            encodedLessonPath,
+            "GET",
+            undefined,
+            undefined,
+            learner.scope,
+          );
+        }
+
+        setCachedLesson(lessonId, content, learner.scope, startEpoch);
         setLesson(content);
         setError("");
         if (!initial)
@@ -61,27 +133,41 @@ export function Classroom({
             Math.max(0, Math.min(content.stages.length - 1, current)),
           );
         if (initial) {
-          const requestedStage =
-            new URLSearchParams(window.location.search).get("stage") ??
-            initialStageId;
-          const desired = requestedStage
-            ? content.stages.findIndex((stage) => stage.id === requestedStage)
-            : -1;
-          const actionable = content.stages.reduce(
-            (last, stage, index) => (stage.activityLocked ? last : index),
-            0,
-          );
-          setIndex(desired >= 0 ? desired : actionable);
+          setIndex(resolveInitialStage(content));
         }
       } catch (error) {
         setError(error instanceof Error ? error.message : "REQUEST_FAILED");
       }
     },
-    [lessonId, initialStageId],
+    [lessonId, resolveInitialStage],
   );
   useEffect(() => {
     const intent = new URLSearchParams(window.location.search).get("returnTo");
     setReviewReturn(intent ? safeReturn(intent) : null);
+
+    if (initialLearner) {
+      setCachedLearner(initialLearner);
+      setIdentityHint(true);
+      setModel(initialLearner);
+    }
+
+    const activeLearner = initialLearner ?? getCachedLearner();
+    const preloadedLesson =
+      initialLesson && initialLesson.id === lessonId
+        ? initialLesson
+        : activeLearner
+          ? getCachedLesson(lessonId, activeLearner.scope)
+          : null;
+
+    if (activeLearner && preloadedLesson) {
+      setCachedLesson(lessonId, preloadedLesson, activeLearner.scope);
+      setModel(activeLearner);
+      setLesson(preloadedLesson);
+      setError("");
+      setIndex(resolveInitialStage(preloadedLesson));
+      return;
+    }
+
     void load(true);
   }, [lessonId]);
   const stage = lesson?.stages[index];
@@ -121,7 +207,7 @@ export function Classroom({
     void load();
   };
   const statuses =
-    lesson?.stages.map((stage, position) => {
+    lesson?.stages.map((stage) => {
       if (stage.kind === "video")
         return lesson.progress.videoCredited
           ? ("success" as const)
@@ -206,8 +292,8 @@ export function Classroom({
               }
             >
               <div
-                className="flex justify-center mb-3"
-                style={{ width: "var(--stage-width)" }}
+                className="flex justify-center mb-3 w-full"
+                style={{ maxWidth: "var(--stage-width)" }}
               >
                 <StageIndicator
                   totalSteps={lesson.stages.length}

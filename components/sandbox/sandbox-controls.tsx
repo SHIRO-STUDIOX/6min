@@ -5,21 +5,11 @@ import {
   SlidersHorizontal,
   RotateCcw,
   Sparkles,
-  CheckCircle2,
-  AlertCircle,
-  ToggleLeft,
-  Type,
-  ListFilter,
-  Layers,
-  Info,
 } from "lucide-react";
 import {
   Switch,
   Input,
   Button,
-  Chip,
-  Label,
-  Description,
 } from "@heroui/react";
 import { useSandbox } from "./sandbox-context";
 import { PropDefinition } from "./sandbox-types";

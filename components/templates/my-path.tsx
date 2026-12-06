@@ -5,8 +5,13 @@ import { Button } from "@heroui/react";
 import { AppFrame } from "./app-frame";
 import { useLearner } from "@/hooks/use-learner";
 import { errorMessage } from "@/lib/client/messages";
-export function MyPath() {
-  const { model, error, reload } = useLearner();
+import type { Learner } from "@/lib/contracts/experience";
+export function MyPath({
+  initialModel = null,
+}: {
+  initialModel?: Learner | null;
+}) {
+  const { model, error, reload } = useLearner(initialModel);
   const router = useRouter();
   const [expanded, setExpanded] = useState<string | null>(null);
   const list = useRef<HTMLDivElement>(null);

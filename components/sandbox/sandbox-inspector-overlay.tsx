@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
-  Maximize2,
   Box,
   Layers,
   Palette,
@@ -90,11 +89,19 @@ export function SandboxInspectorOverlay({
   const [isPinned, setIsPinned] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const pinnedElementRef = useRef<HTMLElement | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const copyToClipboard = (text: string, key: string) => {
-    navigator.clipboard.writeText(text);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    void navigator.clipboard.writeText(text);
     setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 1500);
+    copyTimerRef.current = setTimeout(() => setCopiedKey(null), 1500);
   };
 
   const inspectElement = useCallback(

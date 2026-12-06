@@ -1,3 +1,38 @@
+import { invalidateLearnerCache, setIdentityHint } from "./learner-cache";
+
+const NON_INVALIDATING_MUTATION_PREFIXES = [
+  "/drafts",
+  "/support/reports",
+  "/guest/bootstrap",
+];
+
+function shouldInvalidateLearnerCache(
+  path: string,
+  method: string,
+  data: unknown,
+): boolean {
+  if (method === "GET") return false;
+  if (
+    NON_INVALIDATING_MUTATION_PREFIXES.some((prefix) =>
+      path.startsWith(prefix),
+    )
+  ) {
+    return false;
+  }
+  if (path === "/video/watch-sessions" && method === "POST") return false;
+  if (
+    path.startsWith("/video/watch-sessions/") &&
+    method === "PATCH" &&
+    data &&
+    typeof data === "object" &&
+    "credited" in data &&
+    (data as { credited?: boolean }).credited !== true
+  ) {
+    return false;
+  }
+  return true;
+}
+
 export async function api<T>(
   path: string,
   method = "GET",
@@ -18,12 +53,16 @@ export async function api<T>(
   });
   const result = await response.json();
   if (!response.ok) throw new Error(result.error?.code ?? "REQUEST_FAILED");
+  if (shouldInvalidateLearnerCache(path, method, result.data)) {
+    invalidateLearnerCache();
+  }
   if (
     ["/auth/password/login", "/auth/password/recover", "/auth/logout"].includes(
       path,
     ) ||
     (path === "/auth/otp/verify" && result.data?.authenticated)
   ) {
+    if (path === "/auth/logout") setIdentityHint(false);
     // A nonsecret marker tells other tabs to resolve their actual cookie identity.
     try {
       localStorage.setItem("shish:identity-change", crypto.randomUUID());

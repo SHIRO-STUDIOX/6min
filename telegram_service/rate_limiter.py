@@ -2,6 +2,8 @@
 ماژول کنترل نرخ ارسال (Rate Limiting) برای جلوگیری از اسپم و ارسال مکرر کد تأیید مانند پنل‌های پیامکی.
 """
 
+import math
+import threading
 import time
 from typing import Dict, Tuple
 
@@ -11,6 +13,7 @@ class OtpRateLimiter:
 
     def __init__(self, cooldown_seconds: int = 60):
         self.cooldown_seconds = cooldown_seconds
+        self._lock = threading.Lock()
         # نگهداری آخرین زمان ارسال: {chat_id: timestamp}
         self._last_sent: Dict[str, float] = {}
 
@@ -20,7 +23,8 @@ class OtpRateLimiter:
         خروجی: (مجاز_است: bool, ثانیه‌های_باقیمانده: int)
         """
         now = time.time()
-        last_time = self._last_sent.get(str(chat_id))
+        with self._lock:
+            last_time = self._last_sent.get(str(chat_id))
 
         if last_time is None:
             return True, 0
@@ -29,13 +33,15 @@ class OtpRateLimiter:
         if elapsed >= self.cooldown_seconds:
             return True, 0
 
-        remaining = int(self.cooldown_seconds - elapsed)
+        remaining = max(1, math.ceil(self.cooldown_seconds - elapsed))
         return False, remaining
 
     def record_send(self, chat_id: str) -> None:
         """ثبت زمان ارسال کد موفق."""
-        self._last_sent[str(chat_id)] = time.time()
+        with self._lock:
+            self._last_sent[str(chat_id)] = time.time()
 
     def reset(self, chat_id: str) -> None:
         """ریست کردن وضعیت یک شناسه (برای محیط‌های تستی)."""
-        self._last_sent.pop(str(chat_id), None)
+        with self._lock:
+            self._last_sent.pop(str(chat_id), None)

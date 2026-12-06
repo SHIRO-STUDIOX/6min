@@ -13,13 +13,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Ordered PowerShell local setup without database services
         shell: pwsh
         run: ./start.ps1 -SetupOnly
       - run: npm test
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest telegram_service/tests -v
       - run: npm run test:integration:sqlite
       - run: npm run lint
       - run: node --import ./scripts/load-local-sqlite.mjs node_modules/next/dist/bin/next build
+      - run: npm run security:check
       - run: npm run typecheck
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e:sqlite
