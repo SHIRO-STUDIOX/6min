@@ -72,3 +72,17 @@ export function lessonScore(
     videoCredited ? videoWeight : fraction(0),
   );
 }
+
+export function canUnlockNextLesson(params: {
+  videoCredited: boolean;
+  hasFullAttempt: boolean;
+  earned: Fraction;
+  unlockThreshold: Fraction;
+  requireTransferAttempt?: boolean;
+  hasTransferAttempt?: boolean;
+}): boolean {
+  if (!params.videoCredited || !params.hasFullAttempt) return false;
+  if (params.requireTransferAttempt && !params.hasTransferAttempt) return false;
+
+  return compare(params.earned, params.unlockThreshold) >= 0;
+}

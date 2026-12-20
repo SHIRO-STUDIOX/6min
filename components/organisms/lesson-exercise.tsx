@@ -288,8 +288,8 @@ function Grammar({
         id: question.id,
         targetSentence: "",
         translation: question.prompt,
-        tokens: question.options.map((option) => option.text),
-        publicTokens: question.options,
+        tokens: (question.options ?? []).map((option) => option.text),
+        publicTokens: question.options ?? [],
       })),
     [stage.id, signature],
   );
@@ -322,7 +322,7 @@ function Grammar({
   const complete = stage.questions.every(
     (question) =>
       (fsm.deferredAnswers[question.id]?.length ?? 0) ===
-      question.options.length,
+      (question.options ?? []).length,
   );
   const [assessed, setAssessed] = useState(false);
   return (

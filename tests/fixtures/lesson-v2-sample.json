@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 2,
+  "courseId": "shish-de-60",
+  "lessonId": "de-01",
+  "sequenceNumber": 1,
+  "contentVersion": "v2-sample",
+  "titleFa": "سلام و احوال‌پرسی و جایگاه فعل",
+  "titleDe": "Begrüßung und Verbposition",
+  "demoOnly": true,
+  "policy": {
+    "videoWeight": 20,
+    "unlockThreshold": 70,
+    "requireTransferAttempt": true
+  },
+  "video": {
+    "assetId": "de-01-video",
+    "url": "/demo/synthetic.mp4",
+    "durationMs": 10000,
+    "subtitleUrl": "/demo/synthetic.vtt",
+    "sourceLicense": "DEMO_ONLY_SYNTHETIC",
+    "segments": [
+      {
+        "id": "seg-intro",
+        "startMs": 0,
+        "endMs": 4500,
+        "label": "شروع مکالمه"
+      },
+      {
+        "id": "seg-hook",
+        "startMs": 4500,
+        "endMs": 9500,
+        "label": "قلاب فعلی"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "id": "stage-video",
+      "order": 0,
+      "kind": "video",
+      "title": "ویدیوی درس",
+      "instruction": "ویدیو را ببینید تا تمرین‌ها باز شوند."
+    },
+    {
+      "id": "stage-noticing",
+      "order": 1,
+      "kind": "exercise",
+      "title": "تشخیص الگو",
+      "instruction": "گزینهٔ درست و ترتیب مناسب جمله را انتخاب کنید.",
+      "cognitiveStep": "noticing",
+      "exerciseKind": "choice",
+      "questions": [
+        {
+          "id": "q-choice-1",
+          "revision": 1,
+          "conceptId": "de.a1.greeting.time-of-day",
+          "prompt": "برای سلام صبحگاهی کدام عبارت درست است؟",
+          "gradingType": "choice",
+          "media": {
+            "kind": "video-segment",
+            "assetId": "de-01-video",
+            "startMs": 0,
+            "endMs": 4500
+          },
+          "options": [
+            { "id": "opt-a", "text": "Guten Morgen" },
+            { "id": "opt-b", "text": "Gute Nacht" }
+          ],
+          "answerKey": {
+            "type": "choice",
+            "correctChoiceId": "opt-a"
+          },
+          "feedback": {
+            "explanationFa": "«Guten Morgen» برای صبح به‌کار می‌رود.",
+            "commonMistakeHintFa": "«Gute Nacht» برای شب و موقع خواب است.",
+            "reviewTimestampMs": 1200
+          }
+        },
+        {
+          "id": "q-order-1",
+          "revision": 1,
+          "conceptId": "de.a1.verb-position.v2",
+          "prompt": "جملهٔ زیر را مرتب کنید (هر دو ترتیب درست پذیرفته می‌شود).",
+          "gradingType": "token-order",
+          "options": [
+            { "id": "t-ich", "text": "Ich" },
+            { "id": "t-lerne", "text": "lerne" },
+            { "id": "t-heute", "text": "heute" },
+            { "id": "t-deutsch", "text": "Deutsch" }
+          ],
+          "answerKey": {
+            "type": "token-order",
+            "acceptedOrders": [
+              ["t-ich", "t-lerne", "t-heute", "t-deutsch"],
+              ["t-heute", "t-lerne", "t-ich", "t-deutsch"]
+            ]
+          },
+          "feedback": {
+            "explanationFa": "در آلمانی فعل صرف‌شده همیشه در جایگاه دوم می‌ماند.",
+            "reviewTimestampMs": 5000
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-guided",
+      "order": 2,
+      "kind": "exercise",
+      "title": "تکمیل هدایت‌شده",
+      "instruction": "دو جای خالی را با فرم درست فعل و حرف جداشدنی پر کنید.",
+      "cognitiveStep": "guided",
+      "exerciseKind": "fill-blank",
+      "questions": [
+        {
+          "id": "q-slots-1",
+          "revision": 1,
+          "conceptId": "de.a1.separable-verb",
+          "prompt": "جمله را کامل کنید: من ساعت ۷ بیدار می‌شوم.",
+          "gradingType": "slots",
+          "media": {
+            "kind": "video-segment",
+            "assetId": "de-01-video",
+            "startMs": 4500,
+            "endMs": 9500
+          },
+          "template": "Ich {{s1}} um 7 Uhr {{s2}}.",
+          "slots": [
+            {
+              "id": "s1",
+              "label": "فعل",
+              "inputMode": "choice",
+              "options": [
+                { "id": "stehe", "text": "stehe" },
+                { "id": "stehst", "text": "stehst" }
+              ]
+            },
+            {
+              "id": "s2",
+              "label": "پیشوند",
+              "inputMode": "text"
+            }
+          ],
+          "answerKey": {
+            "type": "slots",
+            "slots": {
+              "s1": { "inputMode": "choice", "correctChoiceId": "stehe" },
+              "s2": {
+                "inputMode": "text",
+                "acceptedAnswers": ["auf"],
+                "caseSensitive": false,
+                "stripPunctuation": true
+              }
+            }
+          },
+          "feedback": {
+            "explanationFa": "فعل «aufstehen» جداشدنی است؛ بخش «stehe» جایگاه دوم و «auf» در پایان جمله می‌آید.",
+            "commonMistakeHintFa": "برای «ich» شناسهٔ فعل «-e» است.",
+            "reviewTimestampMs": 6000
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-transfer",
+      "order": 3,
+      "kind": "exercise",
+      "title": "پاسخ در مکالمه",
+      "instruction": "با رعایت حروف آلمانی و بزرگی/کوچکی حروف پاسخ را بنویسید.",
+      "cognitiveStep": "transfer",
+      "exerciseKind": "context-response",
+      "questions": [
+        {
+          "id": "q-text-1",
+          "revision": 1,
+          "conceptId": "de.a1.umlaut.schoen",
+          "prompt": "کلمهٔ «زیبا» در آلمانی را بنویسید.",
+          "gradingType": "text",
+          "contextTurns": [
+            { "speaker": "Anna", "text": "Wie findest du das Haus?" },
+            { "speaker": "Ali", "text": "Es ist sehr ...!" }
+          ],
+          "allowLocalRecording": true,
+          "answerKey": {
+            "type": "text",
+            "acceptedAnswers": ["schön"],
+            "caseSensitive": true,
+            "stripPunctuation": true
+          },
+          "feedback": {
+            "explanationFa": "اوملاوت «ö» در آلمانی معنا را تغییر می‌دهد؛ «schon» به معنی «دیگر/قبلاً» است.",
+            "commonMistakeHintFa": "از نوار کاراکترهای آلمانی برای درج «ö» استفاده کنید.",
+            "reviewTimestampMs": 8000
+          }
+        }
+      ]
+    }
+  ]
+}

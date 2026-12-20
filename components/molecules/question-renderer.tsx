@@ -20,6 +20,7 @@ export function QuestionRenderer({
   onResponse: (value: RawResponse) => void;
   disabled?: boolean;
 }) {
+  const options = question.options ?? [];
   const tokenIds = response && "tokenIds" in response ? response.tokenIds : [];
   return (
     <div className="flex flex-col gap-3" data-question-id={question.id}>
@@ -28,7 +29,7 @@ export function QuestionRenderer({
       </p>
       {kind === "vocabulary-match" ? (
         <div className="flex flex-wrap gap-2">
-          {question.options.map((option) => (
+          {options.map((option) => (
             <Button
               key={option.id}
               isDisabled={disabled}
@@ -57,19 +58,19 @@ export function QuestionRenderer({
                 key={id}
                 size="sm"
                 isDisabled={disabled}
-                aria-label={`حذف ${question.options.find((option) => option.id === id)?.text ?? id}`}
+                aria-label={`حذف ${options.find((option) => option.id === id)?.text ?? id}`}
                 onPress={() =>
                   onResponse({
                     tokenIds: tokenIds.filter((token) => token !== id),
                   })
                 }
               >
-                {question.options.find((option) => option.id === id)?.text}
+                {options.find((option) => option.id === id)?.text}
               </Button>
             ))}
           </div>
           <div className="flex flex-wrap gap-2" dir="ltr">
-            {question.options
+            {options
               .filter((option) => !tokenIds.includes(option.id))
               .map((option) => (
                 <Button

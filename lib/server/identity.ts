@@ -9,9 +9,30 @@ export type { Subject } from "./errors";
 const digest = (token: string) =>
   createHash("sha256").update(token).digest("hex");
 
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1"]);
+
 export function requireSameOrigin(request: Request) {
-  if (request.headers.get("origin") !== new URL(request.url).origin)
-    throw new ContentError("ORIGIN_REQUIRED", 403);
+  const originHeader = request.headers.get("origin");
+  const expected = new URL(request.url);
+  if (originHeader === expected.origin) return;
+  if (originHeader && process.env.NODE_ENV !== "production") {
+    try {
+      const origin = new URL(originHeader);
+      const hostHeader = request.headers.get("host");
+      if (
+        origin.protocol === expected.protocol &&
+        origin.port === expected.port &&
+        origin.host === hostHeader &&
+        LOOPBACK_HOSTS.has(origin.hostname) &&
+        LOOPBACK_HOSTS.has(expected.hostname)
+      ) {
+        return;
+      }
+    } catch {
+      // Fall through to ORIGIN_REQUIRED.
+    }
+  }
+  throw new ContentError("ORIGIN_REQUIRED", 403);
 }
 
 export async function guestIdentity(request: Request): Promise<Subject> {
