@@ -15,7 +15,11 @@ export function requireSameOrigin(request: Request) {
   const originHeader = request.headers.get("origin");
   const expected = new URL(request.url);
   if (originHeader === expected.origin) return;
-  if (originHeader && process.env.NODE_ENV !== "production") {
+  if (
+    originHeader &&
+    process.env.NODE_ENV !== "production" &&
+    process.env.SHISH_ENV !== "production"
+  ) {
     try {
       const origin = new URL(originHeader);
       const hostHeader = request.headers.get("host");
