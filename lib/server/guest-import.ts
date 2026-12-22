@@ -5,7 +5,18 @@ import { db } from "./db";
 import { demoContentAllowed } from "../contracts/content";
 import { ContentError } from "./content";
 import { recomputeProgress } from "./progression";
-import { gradeAnswer } from "../domain/learning/grading";
+import { gradeAnswer, gradeQuestion } from "../domain/learning/grading";
+
+function isV2AnswerKey(key: unknown): boolean {
+  if (!key || typeof key !== "object" || Array.isArray(key)) return false;
+  const type = (key as Record<string, unknown>).type;
+  return (
+    type === "choice" ||
+    type === "token-order" ||
+    type === "text" ||
+    type === "slots"
+  );
+}
 import {
   compare,
   fraction,
@@ -147,11 +158,16 @@ export async function importGuest(
         id: row.question_id as string,
         revision: Number(row.question_revision),
         payload: row.answer_payload,
-        correct: gradeAnswer(
-          row.grading_kind as string,
-          row.answer_payload as Parameters<typeof gradeAnswer>[1],
-          row.answer_key,
-        ),
+        correct: isV2AnswerKey(row.answer_key)
+          ? gradeQuestion(
+              row.answer_key,
+              row.answer_payload as Parameters<typeof gradeQuestion>[1],
+            )
+          : gradeAnswer(
+              row.grading_kind as string,
+              row.answer_payload as Parameters<typeof gradeAnswer>[1],
+              row.answer_key,
+            ),
       }));
       const score = fullAttemptFraction(
         results.filter((result) => result.correct).length,

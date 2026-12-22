@@ -54,8 +54,28 @@
 
 ---
 
-## ۳. گام‌های بعدی
+## ۳. وضعیت برش‌های ۲ و ۳ (۲۰۲۶-۱۲-۲۲)
 
-- **برش ۲:** مهاجرت‌های `db/migrations/0014_exercise_engine_v2.sql` و `db/sqlite/migrations/0002_exercise_engine_v2.sql`، سرویس `lib/server/content-importer.ts`، CLI `scripts/content-import.ts` و تست‌های یکپارچه روی SQLite.
-- **برش ۳:** به‌روزرسانی افزایشی `content.ts`، `attempts.ts` (گسترش گارد `submitAttempt`)، `mistakes.ts`، `drafts`، `guest-import.ts` و `progress-query.ts`.
+### گام ۰ (ممیزی برش ۱ — `ac12e4c`)
+- `lib/server/identity.ts`: شرط `process.env.SHISH_ENV !== "production"` در کنار `process.env.NODE_ENV !== "production"` به گارد loopback اضافه شد.
+- `components/templates/app-frame.tsx`: فقط `BottomDock` (`@/components/molecules/bottom-dock`) ایمپورت شده است؛ هیچ ارجاعی به `bottom-nav.tsx` وجود ندارد.
+
+### برش ۲ (مهاجرت‌ها، Importer و CLI)
+- `db/migrations/0014_exercise_engine_v2.sql` (PostgreSQL 17) و `db/sqlite/migrations/0002_exercise_engine_v2.sql` (SQLite): افزودن `schema_version`، `policy`، ایندکس یکتای جزئی روی `(lesson_id, content_hash) WHERE schema_version >= 2`، `cognitive_step`، `ui_config`، `concept_id` و `feedback` بدون تغییر مهاجرت‌های قبلی و بدون نیاز به بازسازی جدول.
+- `lib/server/content-importer.ts`: پیاده‌سازی `computePackageFingerprint`، `validateLessonPackage` و `importLessonRevision` با `dryRun`، `unchanged`، `409 CONTENT_VERSION_CONFLICT`، پیشوند `revisionId` برای یکتایی PK و مسدودسازی `ACTIVE_LEARNERS_EXIST`.
+- `scripts/content-import.ts`: CLI نازک با `--file`، `--dir`، `--dry-run` و `--publish`.
+- `tests/integration/content-importer.test.ts`: ۳ تست یکپارچه روی SQLite مستقل.
+
+### برش ۳ (سرویس‌ها و APIهای سرور به‌صورت افزایشی)
+- `lib/server/content.ts` و `lib/server/progress-query.ts`: نگاشت فیلدهای جدید عمومی، تفسیر `policy` در TypeScript و افزودن `nextLessonStatus` (`available | locked | coming_soon | none`).
+- `lib/server/progression.ts`: پشتیبانی اختیاری از `policy.requireTransferAttempt` با `canUnlockNextLesson`.
+- `lib/server/attempts.ts`: گسترش گارد انواع مجاز به `choice`, `fill-blank`, `context-response`، نمره‌دهی با `gradeQuestion` (و fallback به `gradeAnswer` برای `v1`) و افزودن `feedback` فقط در پاسخ `POST /api/v1/attempts`.
+- `lib/server/mistakes.ts`: بازگرداندن ساختار کامل عمومی (`gradingType`, `conceptId`, `options`, `template`, `slots`, `contextTurns`, `media`) بدون افشای `answerKey` و `feedback`.
+- `lib/server/guest-import.ts`: پشتیبانی از ارزیابی مجدد پاسخ‌های `v2` (`text`/`slots`) و انتقال پیش‌نویس‌های `text`/`slots`.
+- `tests/integration/exercise-engine-v2.test.ts`: تست چرخهٔ کامل روی SQLite مستقل.
+
+---
+
+## ۴. گام‌های بعدی
+
 - **برش ۴ تا ۶:** کامپوننت‌های UI تمرینی در Sandbox، اتصال به `LessonExercise`/`Classroom`/`/mistakes` و تست E2E.

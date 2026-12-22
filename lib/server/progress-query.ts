@@ -24,13 +24,25 @@ export async function subjectProgress(subject: Subject) {
       ),
     ]);
   const unlocked = lessons.filter((lesson) => lesson.access.pedagogical);
+  const currentLessonId = unlocked[unlocked.length - 1]?.id ?? "de-01";
+  const currentIdx = lessons.findIndex((lesson) => lesson.id === currentLessonId);
+  const nextLesson = currentIdx >= 0 ? lessons[currentIdx + 1] : undefined;
+  const nextLessonStatus: "available" | "locked" | "coming_soon" | "none" =
+    !nextLesson
+      ? "none"
+      : !nextLesson.published
+        ? "coming_soon"
+        : nextLesson.access.canStart
+          ? "available"
+          : "locked";
   return {
     needsReview: review.rows.map((row) => row.lesson_id),
     subject,
     lessons,
     selectedContext: selected.rows[0] ?? null,
     activityDays: days.rows.map((row) => row.day as string),
-    currentLesson: unlocked[unlocked.length - 1]?.id ?? "de-01",
+    currentLesson: currentLessonId,
+    nextLessonStatus,
     lastActivity: activity.rows[0] ?? null,
     exercises: exercises.rows.map((row) => ({
       stageId: row.stage_id,

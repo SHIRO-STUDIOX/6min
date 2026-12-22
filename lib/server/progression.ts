@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm";
 import { db } from "./db";
 import { ContentError } from "./errors";
 import {
-  compare,
+  canUnlockNextLesson,
   decimal,
   effectiveExercise,
   fraction,
@@ -50,7 +50,7 @@ export async function recomputeProgress(
   lessonId: string,
 ) {
   const policy = await tx.execute(
-    sql`SELECT l.course_id,l.sequence_number,r.id,r.video_weight,r.unlock_threshold FROM lessons l JOIN lesson_revisions r ON r.id=l.current_revision_id WHERE l.id=${lessonId}`,
+    sql`SELECT l.course_id,l.sequence_number,r.id,r.video_weight,r.unlock_threshold,r.policy FROM lessons l JOIN lesson_revisions r ON r.id=l.current_revision_id WHERE l.id=${lessonId}`,
   );
   const lesson = policy.rows[0];
   if (
@@ -66,7 +66,7 @@ export async function recomputeProgress(
   if (prior?.current_revision && prior.current_revision !== lesson.id)
     throw new ContentError("PROGRESS_REVISION_CONFLICT", 409);
   const stages = await tx.execute(
-    sql`SELECT id FROM stages WHERE revision_id=${lesson.id as string} AND kind='exercise' ORDER BY stage_order`,
+    sql`SELECT id,cognitive_step FROM stages WHERE revision_id=${lesson.id as string} AND kind='exercise' ORDER BY stage_order`,
   );
   const currentFractions: Fraction[] = [];
   const earnedFractions: Fraction[] = [];
@@ -173,10 +173,23 @@ export async function recomputeProgress(
       : fraction(0),
     lessonScore(videoWeight, Boolean(prior?.video_credited), earnedFractions),
   );
-  const reached =
-    Boolean(prior?.video_credited) &&
-    hasFull &&
-    compare(earned, decimal(String(lesson.unlock_threshold))) >= 0;
+  const revisionPolicy =
+    lesson.policy && typeof lesson.policy === "object" && !Array.isArray(lesson.policy)
+      ? (lesson.policy as Record<string, unknown>)
+      : {};
+  const requireTransferAttempt = Boolean(revisionPolicy.requireTransferAttempt);
+  const hasTransferAttempt = stages.rows.some(
+    (stage) =>
+      stage.cognitive_step === "transfer" && bestByStage.has(stage.id as string),
+  );
+  const reached = canUnlockNextLesson({
+    videoCredited: Boolean(prior?.video_credited),
+    hasFullAttempt: hasFull,
+    earned,
+    unlockThreshold: decimal(String(lesson.unlock_threshold)),
+    requireTransferAttempt,
+    hasTransferAttempt,
+  });
   await tx.execute(sql`INSERT INTO lesson_progress(subject_id,lesson_id,effective_score,current_score,current_revision,earned_n,earned_d,threshold_reached_at,last_activity_at)
     VALUES (${subjectId},${lessonId},${numeric(earned)},${numeric(current)},${lesson.id as string},${earned.n.toString()},${earned.d.toString()},CASE WHEN ${reached} THEN now() ELSE NULL END,now())
     ON CONFLICT(subject_id,lesson_id) DO UPDATE SET effective_score=excluded.effective_score,current_score=excluded.current_score,current_revision=excluded.current_revision,earned_n=excluded.earned_n,earned_d=excluded.earned_d,

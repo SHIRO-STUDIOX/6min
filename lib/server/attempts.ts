@@ -6,14 +6,49 @@ import { recordMistake, recomputeProgress } from "./progression";
 import { ContentError } from "./content";
 import type { Subject } from "./identity";
 import { attemptSchema } from "../contracts/attempt";
-import { demoContentAllowed } from "../contracts/content";
-import { gradeAnswer } from "../domain/learning/grading";
+import {
+  demoContentAllowed,
+  questionFeedbackSchema,
+  type QuestionFeedback,
+} from "../contracts/content";
+import { gradeAnswer, gradeQuestion } from "../domain/learning/grading";
 import { fullAttemptFraction } from "../domain/learning/attempt-score";
+
+const ALLOWED_EXERCISE_TYPES = new Set([
+  "vocabulary-match",
+  "grammar-order",
+  "dictation",
+  "choice",
+  "fill-blank",
+  "context-response",
+]);
+
+function isV2AnswerKey(key: unknown): boolean {
+  if (!key || typeof key !== "object" || Array.isArray(key)) return false;
+  const type = (key as Record<string, unknown>).type;
+  return (
+    type === "choice" ||
+    type === "token-order" ||
+    type === "text" ||
+    type === "slots"
+  );
+}
+
+function parseFeedback(raw: unknown): QuestionFeedback | undefined {
+  const parsed = questionFeedbackSchema.safeParse(raw);
+  if (!parsed.success) return undefined;
+  return Object.keys(parsed.data).length > 0 ? parsed.data : undefined;
+}
 
 export type AttemptOutcome = {
   attemptId: string;
   exerciseScore: number;
-  gradedResults: { questionId: string; revision: number; correct: boolean }[];
+  gradedResults: {
+    questionId: string;
+    revision: number;
+    correct: boolean;
+    feedback?: QuestionFeedback;
+  }[];
   lessonScore?: number;
   currentLessonScore?: number;
   unlockEvent?: { lessonId: string } | null;
@@ -91,14 +126,10 @@ export async function submitAttempt(
       if (!attempts.rows.length)
         throw new ContentError("STAGE_PREREQUISITE_REQUIRED", 403);
     }
-    if (
-      !["vocabulary-match", "grammar-order", "dictation"].includes(
-        stage.exercise_type as string,
-      )
-    )
+    if (!ALLOWED_EXERCISE_TYPES.has(stage.exercise_type as string))
       throw new ContentError("GRADING_UNAVAILABLE", 503);
     const questions = await tx.execute(
-      sql`SELECT id,revision,answer_key,grading_kind FROM questions WHERE stage_id=${body.stageId} AND active ORDER BY id`,
+      sql`SELECT id,revision,answer_key,grading_kind,feedback FROM questions WHERE stage_id=${body.stageId} AND active ORDER BY id`,
     );
     if (
       new Set(body.answers.map((answer) => answer.questionId)).size !==
@@ -138,15 +169,20 @@ export async function submitAttempt(
       )!;
       if (answer.revision !== question.revision)
         throw new ContentError("STALE_CONTENT", 409);
+      const correct = isV2AnswerKey(question.answer_key)
+        ? gradeQuestion(question.answer_key, answer.response)
+        : gradeAnswer(
+            question.grading_kind as string,
+            answer.response,
+            question.answer_key,
+          );
+      const feedback = parseFeedback(question.feedback);
       return {
         questionId: answer.questionId,
         revision: answer.revision,
         response: answer.response,
-        correct: gradeAnswer(
-          question.grading_kind as string,
-          answer.response,
-          question.answer_key,
-        ),
+        correct,
+        ...(feedback !== undefined ? { feedback } : {}),
       };
     });
     const score = fullAttemptFraction(
