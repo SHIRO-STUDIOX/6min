@@ -27,6 +27,7 @@ import {
 } from "@/components/molecules/streak-calendar-card";
 import { addDaysToKey, tehranDateKey } from "@/lib/domain/learning/activity-calendar";
 import { LiquidButtonPreview, type LiquidPreviewProps } from "./liquid-button-preview";
+import { ExerciseV2Preview, type ExerciseV2PreviewProps } from "./exercise-v2-preview";
 
 export const sandboxRegistry: SandboxComponent[] = [
   {
@@ -1437,6 +1438,59 @@ export const sandboxRegistry: SandboxComponent[] = [
     getCodeSnippet: (props) =>
       `import { StageIndicator } from "@/components/molecules/StageIndicator";\n\n<StageIndicator\n  currentIndex={${props.currentIndex ?? 0}}\n  statuses={["${props.step1Status || "upcoming"}", "${props.step2Status || "upcoming"}", "${props.step3Status || "upcoming"}", "${props.step4Status || "upcoming"}", "${props.step5Status || "upcoming"}"]}\n  onStepClick={(index) => handleNavigate(index)}\n/>`,
     tags: ["Molecule", "StageIndicator", "Dots", "Progress", "Classroom", "Navigation", "Minimal"],
+  },
+  {
+    id: "exercise-engine-v2",
+    name: "ExerciseEngineV2",
+    persianName: "موتور تمرین v2 (تمام ۵ نوع)",
+    category: "organisms",
+    description:
+      "بازبینی تمام ۵ exerciseKind و ۴ کامپوننت کمکی مشترک (رسانه، کاراکتر آلمانی، ضبط محلی، بازخورد پس از ثبت) با توکن‌های OKLCH و بدون ارسال شبکه.",
+    filePath: "components/molecules/question-renderer.tsx",
+    dependencies: ["@heroui/react", "BaseCard"],
+    defaultViewport: "mobile",
+    defaultProps: {
+      exerciseKind: "fill-blank",
+      previewState: "ready",
+      mobileWidth: false,
+    },
+    propDefinitions: [
+      {
+        name: "exerciseKind",
+        label: "نوع تمرین",
+        type: "select",
+        defaultValue: "fill-blank",
+        options: [
+          { label: "Choice", value: "choice" },
+          { label: "Vocabulary Match", value: "vocabulary-match" },
+          { label: "Grammar Order", value: "grammar-order" },
+          { label: "Fill Blank (Slots)", value: "fill-blank" },
+          { label: "Context Response", value: "context-response" },
+        ],
+      },
+      {
+        name: "previewState",
+        label: "وضعیت کارت",
+        type: "select",
+        defaultValue: "ready",
+        options: [
+          { label: "Ready", value: "ready" },
+          { label: "Locked", value: "locked" },
+          { label: "Graded-Success", value: "graded-success" },
+          { label: "Graded-Error", value: "graded-error" },
+        ],
+      },
+      {
+        name: "mobileWidth",
+        label: "عرض موبایل (390px)",
+        type: "boolean",
+        defaultValue: false,
+      },
+    ],
+    render: (props) => (
+      <ExerciseV2Preview {...(props as ExerciseV2PreviewProps)} />
+    ),
+    tags: ["Exercise", "v2", "QuestionRenderer", "German", "Slots"],
   },
 ];
 
