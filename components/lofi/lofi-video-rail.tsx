@@ -1,0 +1,422 @@
+"use client";
+
+import { memo, useCallback, useEffect, useRef } from "react";
+import { Button } from "@heroui/react";
+
+import {
+  formatMmSs,
+  padLessonNumber,
+  type LofiLesson,
+  type LofiLessonState,
+} from "./lofi-mock-data";
+
+export interface LofiVideoRailProps {
+  lessons: LofiLesson[];
+  activeLessonNumber: number;
+  lessonStates: Record<number, LofiLessonState>;
+  isCollapsed: boolean;
+  mobileFrame: boolean;
+  onSelectLesson: (lessonNumber: number) => void;
+  onTogglePlay: (lessonNumber: number) => void;
+  onSimulate80: (lessonNumber: number) => void;
+  onExpandRail: () => void;
+}
+
+interface LofiVideoCardProps {
+  lesson: LofiLesson;
+  isActive: boolean;
+  progress: number;
+  isPlaying: boolean;
+  videoCompleted: boolean;
+  registerRef: (lessonNumber: number, el: HTMLDivElement | null) => void;
+  onSelect: (lessonNumber: number) => void;
+  onTogglePlay: (lessonNumber: number) => void;
+  onSimulate80: (lessonNumber: number) => void;
+}
+
+const LofiVideoCard = memo(function LofiVideoCard({
+  lesson,
+  isActive,
+  progress,
+  isPlaying,
+  videoCompleted,
+  registerRef,
+  onSelect,
+  onTogglePlay,
+  onSimulate80,
+}: LofiVideoCardProps) {
+  const isComingSoon = lesson.status === "coming-soon";
+  const currentSec = Math.round((progress / 100) * lesson.durationSec);
+
+  return (
+    <div
+      ref={(el) => registerRef(lesson.number, el)}
+      aria-current={isActive ? "true" : undefined}
+      className={`w-full shrink-0 snap-center transition-all duration-300 motion-reduce:transition-none ${
+        isActive
+          ? "scale-100 opacity-100"
+          : "scale-[0.94] opacity-40 hover:opacity-65"
+      }`}
+      data-lesson-card={lesson.number}
+    >
+      <article
+        className={`flex flex-col gap-3 rounded-3xl p-4 ${
+          isComingSoon ? "bg-surface/60" : "bg-surface"
+        }`}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-tabular text-xs font-medium text-muted">
+            {padLessonNumber(lesson.number)} / 60
+          </span>
+          <span className="text-xs text-muted">
+            {isComingSoon
+              ? "به‌زودی"
+              : lesson.status === "locked"
+                ? "قفل"
+                : isActive
+                  ? "فعال"
+                  : ""}
+          </span>
+        </div>
+
+        {/* Pure 16:9 video surface block */}
+        <button
+          aria-label={
+            isComingSoon
+              ? `درس ${padLessonNumber(lesson.number)} به‌زودی`
+              : isActive
+                ? isPlaying
+                  ? "توقف ویدیوی تستی"
+                  : "پخش ویدیوی تستی"
+                : `رفتن به درس ${padLessonNumber(lesson.number)}`
+          }
+          className={`flex aspect-video w-full flex-col items-center justify-center gap-1.5 rounded-2xl border-0 transition-colors motion-reduce:transition-none ${
+            isComingSoon
+              ? "bg-surface-secondary/50 text-muted"
+              : "bg-surface-secondary text-foreground hover:bg-surface-tertiary"
+          }`}
+          data-video-frame={lesson.number}
+          type="button"
+          onClick={() => {
+            if (isComingSoon) {
+              if (!isActive) onSelect(lesson.number);
+
+              return;
+            }
+
+            if (isActive) {
+              onTogglePlay(lesson.number);
+            } else {
+              onSelect(lesson.number);
+            }
+          }}
+        >
+          {isComingSoon ? (
+            <span className="text-xs text-muted">به‌زودی</span>
+          ) : (
+            <>
+              <span className="text-xs font-medium text-foreground">
+                {isPlaying ? "در حال پخش" : "ویدیو"}
+              </span>
+              <span className="font-tabular text-[11px] text-muted" dir="ltr">
+                {formatMmSs(currentSec)} / {formatMmSs(lesson.durationSec)}
+              </span>
+            </>
+          )}
+        </button>
+
+        <div className="flex flex-col gap-0.5 text-start">
+          <h2 className="text-base font-semibold leading-snug text-foreground">
+            {lesson.titleFa}
+          </h2>
+          <p
+            className="text-xs text-muted"
+            dir="ltr"
+            lang="de"
+            style={{ fontFeatureSettings: "normal" }}
+          >
+            {lesson.subtitleDe}
+          </p>
+        </div>
+
+        {isActive && !isComingSoon && (
+          <div className="flex flex-col gap-2.5 pt-1">
+            <div className="flex items-center gap-3">
+              <div
+                aria-label={`پیشرفت ویدیوی درس ${padLessonNumber(lesson.number)}`}
+                aria-valuemax={100}
+                aria-valuemin={0}
+                aria-valuenow={progress}
+                className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-tertiary"
+                role="progressbar"
+              >
+                <div
+                  className="h-full rounded-full bg-foreground transition-all duration-300 motion-reduce:transition-none"
+                  style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
+                />
+              </div>
+              <span className="font-tabular text-[11px] text-muted">
+                {Math.round(progress)}%
+              </span>
+            </div>
+
+            <Button
+              aria-disabled={videoCompleted}
+              className="font-tabular min-h-11 w-full rounded-2xl border-0 bg-surface-secondary px-3 text-xs font-medium text-foreground shadow-none hover:bg-surface-tertiary"
+              size="sm"
+              variant="secondary"
+              onPress={() => onSimulate80(lesson.number)}
+            >
+              {videoCompleted
+                ? "ویدیو تمام شد (80%+)"
+                : "شبیه‌سازی پایان (80%)"}
+            </Button>
+          </div>
+        )}
+      </article>
+    </div>
+  );
+});
+
+export function LofiVideoRail({
+  lessons,
+  activeLessonNumber,
+  lessonStates,
+  isCollapsed,
+  mobileFrame,
+  onSelectLesson,
+  onTogglePlay,
+  onSimulate80,
+  onExpandRail,
+}: LofiVideoRailProps) {
+  const railRef = useRef<HTMLDivElement | null>(null);
+  const cardRefs = useRef<Map<number, HTMLDivElement>>(new Map());
+  const scrollTimerRef = useRef<number | null>(null);
+  const programmaticUntilRef = useRef<number>(0);
+
+  const registerRef = useCallback(
+    (lessonNumber: number, el: HTMLDivElement | null) => {
+      if (el) {
+        cardRefs.current.set(lessonNumber, el);
+      } else {
+        cardRefs.current.delete(lessonNumber);
+      }
+    },
+    [],
+  );
+
+  const scrollCardToCenter = useCallback(
+    (lessonNumber: number, behavior: ScrollBehavior) => {
+      const cardEl = cardRefs.current.get(lessonNumber);
+
+      if (!cardEl) return;
+      programmaticUntilRef.current =
+        Date.now() + (behavior === "smooth" ? 650 : 120);
+      cardEl.scrollIntoView({
+        behavior,
+        block: "nearest",
+        inline: "center",
+      });
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (isCollapsed) return;
+    scrollCardToCenter(activeLessonNumber, "smooth");
+  }, [activeLessonNumber, isCollapsed, scrollCardToCenter]);
+
+  useEffect(() => {
+    if (isCollapsed) return;
+    const id = window.requestAnimationFrame(() => {
+      scrollCardToCenter(activeLessonNumber, "auto");
+    });
+
+    return () => window.cancelAnimationFrame(id);
+  }, [isCollapsed, mobileFrame]);
+
+  useEffect(() => {
+    return () => {
+      if (scrollTimerRef.current !== null) {
+        window.clearTimeout(scrollTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleRailScroll = () => {
+    if (Date.now() < programmaticUntilRef.current) return;
+
+    if (scrollTimerRef.current !== null) {
+      window.clearTimeout(scrollTimerRef.current);
+    }
+
+    scrollTimerRef.current = window.setTimeout(() => {
+      const rail = railRef.current;
+
+      if (!rail) return;
+      const railRect = rail.getBoundingClientRect();
+      const railCenterX = railRect.left + railRect.width / 2;
+
+      let closestLesson = activeLessonNumber;
+      let closestDistance = Number.POSITIVE_INFINITY;
+
+      cardRefs.current.forEach((el, num) => {
+        const rect = el.getBoundingClientRect();
+        const cardCenterX = rect.left + rect.width / 2;
+        const distance = Math.abs(cardCenterX - railCenterX);
+
+        if (distance < closestDistance) {
+          closestDistance = distance;
+          closestLesson = num;
+        }
+      });
+
+      if (closestLesson !== activeLessonNumber) {
+        onSelectLesson(closestLesson);
+      }
+    }, 90);
+  };
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName.toLowerCase();
+
+      if (tag === "input" || tag === "textarea" || target?.isContentEditable) {
+        return;
+      }
+
+      if (event.key === "ArrowLeft") {
+        if (activeLessonNumber < 60) {
+          event.preventDefault();
+          onSelectLesson(activeLessonNumber + 1);
+        }
+      } else if (event.key === "ArrowRight") {
+        if (activeLessonNumber > 1) {
+          event.preventDefault();
+          onSelectLesson(activeLessonNumber - 1);
+        }
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeLessonNumber, onSelectLesson]);
+
+  const activeLesson =
+    lessons.find((lesson) => lesson.number === activeLessonNumber) ??
+    lessons[0]!;
+  const activeState = lessonStates[activeLesson.number];
+
+  if (isCollapsed) {
+    return (
+      <div
+        data-lofi-mini-bar
+        className="shrink-0 bg-surface px-3 py-2"
+        dir="rtl"
+      >
+        <div className="mx-auto flex w-full max-w-[500px] items-center justify-between gap-2">
+          <Button
+            className="min-h-11 rounded-xl border-0 bg-surface-secondary px-3 text-xs text-foreground shadow-none"
+            isDisabled={activeLessonNumber <= 1}
+            size="sm"
+            variant="secondary"
+            onPress={() => onSelectLesson(activeLessonNumber - 1)}
+          >
+            قبلی
+          </Button>
+
+          <button
+            className="flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center rounded-xl bg-surface-secondary px-3 text-center"
+            type="button"
+            onClick={onExpandRail}
+          >
+            <span className="font-tabular text-[11px] text-muted">
+              {padLessonNumber(activeLesson.number)} / 60
+            </span>
+            <span className="w-full truncate text-xs font-semibold text-foreground">
+              {activeLesson.titleFa}
+            </span>
+          </button>
+
+          <div className="flex shrink-0 items-center gap-1">
+            {activeLesson.status !== "coming-soon" && (
+              <Button
+                className="min-h-11 rounded-xl border-0 bg-surface-secondary px-3 text-xs text-foreground shadow-none"
+                size="sm"
+                variant="secondary"
+                onPress={() => onTogglePlay(activeLesson.number)}
+              >
+                {activeState?.isPlaying ? "توقف" : "پخش"}
+              </Button>
+            )}
+
+            <Button
+              className="min-h-11 rounded-xl border-0 bg-surface-secondary px-3 text-xs text-foreground shadow-none"
+              isDisabled={activeLessonNumber >= 60}
+              size="sm"
+              variant="secondary"
+              onPress={() => onSelectLesson(activeLessonNumber + 1)}
+            >
+              بعدی
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <section
+      data-lofi-video-rail
+      aria-label="ریل افقی ۶۰ کارت ویدیو"
+      className="shrink-0 bg-background pt-5 pb-3"
+      dir="rtl"
+    >
+      {/* Centered clipped stage matching primary card proportion: 1 full centered card + clear peek of neighbors */}
+      <div
+        className={`relative mx-auto w-full overflow-hidden ${
+          mobileFrame ? "max-w-[390px]" : "max-w-[612px]"
+        }`}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-background to-transparent backdrop-blur-[1.5px]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-background to-transparent backdrop-blur-[1.5px]"
+        />
+
+        <div
+          ref={railRef}
+          className={`flex snap-x snap-mandatory items-center gap-3 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+            mobileFrame ? "px-10" : "px-10 sm:px-14"
+          }`}
+          style={{ scrollSnapType: "x mandatory", touchAction: "pan-x" }}
+          onScroll={handleRailScroll}
+        >
+          {lessons.map((lesson) => {
+            const state = lessonStates[lesson.number];
+
+            return (
+              <LofiVideoCard
+                key={lesson.number}
+                isActive={lesson.number === activeLessonNumber}
+                isPlaying={Boolean(state?.isPlaying)}
+                lesson={lesson}
+                progress={state?.videoProgress ?? 0}
+                registerRef={registerRef}
+                videoCompleted={Boolean(state?.videoCompleted)}
+                onSelect={onSelectLesson}
+                onSimulate80={onSimulate80}
+                onTogglePlay={onTogglePlay}
+              />
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
