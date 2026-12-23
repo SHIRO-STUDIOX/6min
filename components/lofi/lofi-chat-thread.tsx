@@ -11,7 +11,12 @@ import {
   type LofiLessonState,
 } from "./lofi-mock-data";
 
-export interface LofiChatThreadProps {
+export interface LofiPreCardThreadProps {
+  lesson: LofiLesson;
+  mobileFrame: boolean;
+}
+
+export interface LofiPostCardThreadProps {
   lesson: LofiLesson;
   state: LofiLessonState;
   mobileFrame: boolean;
@@ -73,7 +78,51 @@ function StreamEntry({ entry }: { entry: LofiChatBubble }) {
   );
 }
 
-export function LofiChatThread({
+/** Editorial context/chat text rendered ABOVE the vertically centered video card. */
+export function LofiPreCardThread({
+  lesson,
+  mobileFrame,
+}: LofiPreCardThreadProps) {
+  const columnStyle = {
+    maxWidth: mobileFrame ? "350px" : "min(500px, calc(100vw - 40px))",
+  };
+
+  if (lesson.status === "coming-soon") {
+    return null;
+  }
+
+  const introLines = lesson.lupiWelcome;
+
+  if (introLines.length === 0) return null;
+
+  return (
+    <div
+      data-lofi-pre-card
+      className="mx-auto flex w-full flex-col justify-end gap-2 pt-3 pb-3"
+      dir="rtl"
+      style={{
+        ...columnStyle,
+        minHeight: mobileFrame
+          ? "max(0px, calc((100% - 350px - 80px) / 2))"
+          : "max(0px, calc((100% - min(500px, calc(100vw - 40px)) - 80px) / 2))",
+      }}
+    >
+      {introLines.map((msg, idx) => (
+        <StreamEntry
+          key={`welcome-${lesson.number}-${idx}`}
+          entry={{
+            id: `welcome-${lesson.number}-${idx}`,
+            role: "lupi",
+            text: msg,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** Continuation editorial prose, exercises, and feedback rendered BELOW the video card. */
+export function LofiPostCardThread({
   lesson,
   state,
   mobileFrame,
@@ -81,7 +130,7 @@ export function LofiChatThread({
   onSubmitExerciseAnswer,
   onSkipToNextExercise,
   onGoNextLesson,
-}: LofiChatThreadProps) {
+}: LofiPostCardThreadProps) {
   const columnStyle = {
     maxWidth: mobileFrame ? "350px" : "min(500px, calc(100vw - 40px))",
   };
@@ -90,7 +139,7 @@ export function LofiChatThread({
     return (
       <div
         data-lofi-chat-thread
-        className="mx-auto flex w-full flex-col gap-3 py-6 pb-28"
+        className="mx-auto flex w-full flex-col gap-3 pt-4 pb-28"
         dir="rtl"
         style={columnStyle}
       >
@@ -111,24 +160,10 @@ export function LofiChatThread({
   return (
     <div
       data-lofi-chat-thread
-      className="mx-auto flex w-full flex-col gap-5 py-4 pb-28"
+      className="mx-auto flex w-full flex-col gap-5 pt-4 pb-28"
       dir="rtl"
       style={columnStyle}
     >
-      {/* Plain editorial welcome prose directly on L0 background */}
-      <div className="flex flex-col gap-2.5">
-        {lesson.lupiWelcome.map((msg, idx) => (
-          <StreamEntry
-            key={`welcome-${lesson.number}-${idx}`}
-            entry={{
-              id: `welcome-${lesson.number}-${idx}`,
-              role: "lupi",
-              text: msg,
-            }}
-          />
-        ))}
-      </div>
-
       {/* Before video completion action */}
       {!state.videoCompleted && (
         <div className="flex flex-col items-start">

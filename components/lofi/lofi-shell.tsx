@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { LofiChatThread } from "./lofi-chat-thread";
+import { LofiPostCardThread, LofiPreCardThread } from "./lofi-chat-thread";
 import { LofiComposer } from "./lofi-composer";
 import { LofiLupiIntro } from "./lofi-lupi-intro";
 import {
@@ -13,7 +13,7 @@ import {
   type LofiLessonState,
 } from "./lofi-mock-data";
 import { LofiTopBar } from "./lofi-top-bar";
-import { LofiVideoRail } from "./lofi-video-rail";
+import { LofiStickyMiniBar, LofiVideoRail } from "./lofi-video-rail";
 
 const INTRO_STORAGE_KEY = "shish-lofi-intro-seen";
 
@@ -38,6 +38,7 @@ export function LofiShell() {
   >(() => buildInitialStates());
 
   const chatScrollRef = useRef<HTMLDivElement | null>(null);
+  const railAnchorRef = useRef<HTMLDivElement | null>(null);
   const msgCounterRef = useRef(0);
 
   const nextId = useCallback((prefix: string) => {
@@ -378,24 +379,27 @@ export function LofiShell() {
   };
 
   const handleChatScroll = () => {
-    const el = chatScrollRef.current;
+    const scrollEl = chatScrollRef.current;
+    const railEl = railAnchorRef.current;
 
-    if (!el) return;
-    const nextTop = el.scrollTop;
+    if (!scrollEl || !railEl) return;
+    const scrollRect = scrollEl.getBoundingClientRect();
+    const railRect = railEl.getBoundingClientRect();
+    const passedCard = railRect.bottom < scrollRect.top + 8;
 
-    if (!chatScrolled && nextTop > 180) {
-      setChatScrolled(true);
-    } else if (chatScrolled && nextTop < 40) {
-      setChatScrolled(false);
+    if (passedCard !== chatScrolled) {
+      setChatScrolled(passedCard);
     }
   };
 
-  const handleExpandRail = () => {
-    setChatScrolled(false);
-    chatScrollRef.current?.scrollTo({ behavior: "smooth", top: 0 });
+  const handleScrollToCard = () => {
+    const railEl = railAnchorRef.current;
+
+    if (!railEl) return;
+    railEl.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
-  const isRailCollapsed = stickyMiniBar && chatScrolled && !showIntro;
+  const showMiniBar = stickyMiniBar && chatScrolled && !showIntro;
 
   return (
     <div
@@ -423,17 +427,16 @@ export function LofiShell() {
           <LofiLupiIntro onStart={handleStartFromIntro} />
         ) : (
           <>
-            <LofiVideoRail
-              activeLessonNumber={activeLessonNumber}
-              isCollapsed={isRailCollapsed}
-              lessonStates={lessonStates}
-              lessons={LOFI_LESSONS}
-              mobileFrame={mobileFrame}
-              onExpandRail={handleExpandRail}
-              onSelectLesson={handleSelectLesson}
-              onSimulate80={handleSimulate80}
-              onTogglePlay={handleTogglePlay}
-            />
+            {showMiniBar && (
+              <LofiStickyMiniBar
+                isPlaying={activeState.isPlaying}
+                lesson={activeLesson}
+                mobileFrame={mobileFrame}
+                onScrollToCard={handleScrollToCard}
+                onSelectLesson={handleSelectLesson}
+                onTogglePlay={handleTogglePlay}
+              />
+            )}
 
             <div
               ref={chatScrollRef}
@@ -442,7 +445,24 @@ export function LofiShell() {
               style={{ touchAction: "pan-y" }}
               onScroll={handleChatScroll}
             >
-              <LofiChatThread
+              <LofiPreCardThread
+                lesson={activeLesson}
+                mobileFrame={mobileFrame}
+              />
+
+              <div ref={railAnchorRef} className="w-full">
+                <LofiVideoRail
+                  activeLessonNumber={activeLessonNumber}
+                  lessonStates={lessonStates}
+                  lessons={LOFI_LESSONS}
+                  mobileFrame={mobileFrame}
+                  onSelectLesson={handleSelectLesson}
+                  onSimulate80={handleSimulate80}
+                  onTogglePlay={handleTogglePlay}
+                />
+              </div>
+
+              <LofiPostCardThread
                 lesson={activeLesson}
                 mobileFrame={mobileFrame}
                 state={activeState}

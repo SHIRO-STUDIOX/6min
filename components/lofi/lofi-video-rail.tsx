@@ -16,12 +16,19 @@ export interface LofiVideoRailProps {
   lessons: LofiLesson[];
   activeLessonNumber: number;
   lessonStates: Record<number, LofiLessonState>;
-  isCollapsed: boolean;
   mobileFrame: boolean;
   onSelectLesson: (lessonNumber: number) => void;
   onTogglePlay: (lessonNumber: number) => void;
   onSimulate80: (lessonNumber: number) => void;
-  onExpandRail: () => void;
+}
+
+export interface LofiStickyMiniBarProps {
+  lesson: LofiLesson;
+  isPlaying: boolean;
+  mobileFrame: boolean;
+  onSelectLesson: (lessonNumber: number) => void;
+  onTogglePlay: (lessonNumber: number) => void;
+  onScrollToCard: () => void;
 }
 
 interface LofiVideoCardProps {
@@ -196,16 +203,85 @@ const LofiVideoCard = memo(function LofiVideoCard({
   );
 });
 
+/** Overlaid floating mini-bar pill — never removes the card from flow (zero scroll bounce). */
+export function LofiStickyMiniBar({
+  lesson,
+  isPlaying,
+  mobileFrame,
+  onSelectLesson,
+  onTogglePlay,
+  onScrollToCard,
+}: LofiStickyMiniBarProps) {
+  return (
+    <div
+      data-lofi-mini-bar
+      className="pointer-events-none absolute inset-x-0 top-2 z-30 px-3"
+      dir="rtl"
+    >
+      <div
+        className="pointer-events-auto mx-auto flex w-full items-center justify-between gap-1.5 rounded-full bg-surface/85 p-1.5 backdrop-blur-xl"
+        style={{
+          maxWidth: mobileFrame ? "366px" : "min(500px, calc(100vw - 24px))",
+        }}
+      >
+        <Button
+          className="h-9 min-h-9 rounded-full border-0 bg-surface-secondary/80 px-3 text-xs text-foreground shadow-none"
+          isDisabled={lesson.number <= 1}
+          size="sm"
+          variant="secondary"
+          onPress={() => onSelectLesson(lesson.number - 1)}
+        >
+          قبلی
+        </Button>
+
+        <button
+          className="flex h-9 min-h-9 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-transparent px-3 text-center hover:bg-surface-secondary"
+          type="button"
+          onClick={onScrollToCard}
+        >
+          <span className="font-tabular shrink-0 text-[11px] text-muted">
+            {padLessonNumber(lesson.number)} / 60
+          </span>
+          <span className="truncate text-xs font-semibold text-foreground">
+            {lesson.titleFa}
+          </span>
+        </button>
+
+        <div className="flex shrink-0 items-center gap-1">
+          {lesson.status !== "coming-soon" && (
+            <Button
+              className="h-9 min-h-9 rounded-full border-0 bg-surface-secondary/80 px-3 text-xs text-foreground shadow-none"
+              size="sm"
+              variant="secondary"
+              onPress={() => onTogglePlay(lesson.number)}
+            >
+              {isPlaying ? "توقف" : "پخش"}
+            </Button>
+          )}
+
+          <Button
+            className="h-9 min-h-9 rounded-full border-0 bg-surface-secondary/80 px-3 text-xs text-foreground shadow-none"
+            isDisabled={lesson.number >= 60}
+            size="sm"
+            variant="secondary"
+            onPress={() => onSelectLesson(lesson.number + 1)}
+          >
+            بعدی
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function LofiVideoRail({
   lessons,
   activeLessonNumber,
   lessonStates,
-  isCollapsed,
   mobileFrame,
   onSelectLesson,
   onTogglePlay,
   onSimulate80,
-  onExpandRail,
 }: LofiVideoRailProps) {
   const railRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<Map<number, HTMLDivElement>>(new Map());
@@ -240,18 +316,16 @@ export function LofiVideoRail({
   );
 
   useEffect(() => {
-    if (isCollapsed) return;
     scrollCardToCenter(activeLessonNumber, "smooth");
-  }, [activeLessonNumber, isCollapsed, scrollCardToCenter]);
+  }, [activeLessonNumber, scrollCardToCenter]);
 
   useEffect(() => {
-    if (isCollapsed) return;
     const id = window.requestAnimationFrame(() => {
       scrollCardToCenter(activeLessonNumber, "auto");
     });
 
     return () => window.cancelAnimationFrame(id);
-  }, [isCollapsed, mobileFrame]);
+  }, [mobileFrame]);
 
   useEffect(() => {
     return () => {
@@ -322,69 +396,6 @@ export function LofiVideoRail({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [activeLessonNumber, onSelectLesson]);
 
-  const activeLesson =
-    lessons.find((lesson) => lesson.number === activeLessonNumber) ??
-    lessons[0]!;
-  const activeState = lessonStates[activeLesson.number];
-
-  if (isCollapsed) {
-    return (
-      <div
-        data-lofi-mini-bar
-        className="shrink-0 bg-background px-3 py-2"
-        dir="rtl"
-      >
-        <div className="mx-auto flex w-full max-w-[500px] items-center justify-between gap-1.5 rounded-full bg-surface/85 p-1.5 backdrop-blur-xl">
-          <Button
-            className="h-9 min-h-9 rounded-full border-0 bg-surface-secondary px-3 text-xs text-foreground shadow-none"
-            isDisabled={activeLessonNumber <= 1}
-            size="sm"
-            variant="secondary"
-            onPress={() => onSelectLesson(activeLessonNumber - 1)}
-          >
-            قبلی
-          </Button>
-
-          <button
-            className="flex h-9 min-h-9 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-transparent px-3 text-center hover:bg-surface-secondary"
-            type="button"
-            onClick={onExpandRail}
-          >
-            <span className="font-tabular shrink-0 text-[11px] text-muted">
-              {padLessonNumber(activeLesson.number)} / 60
-            </span>
-            <span className="truncate text-xs font-semibold text-foreground">
-              {activeLesson.titleFa}
-            </span>
-          </button>
-
-          <div className="flex shrink-0 items-center gap-1">
-            {activeLesson.status !== "coming-soon" && (
-              <Button
-                className="h-9 min-h-9 rounded-full border-0 bg-surface-secondary px-3 text-xs text-foreground shadow-none"
-                size="sm"
-                variant="secondary"
-                onPress={() => onTogglePlay(activeLesson.number)}
-              >
-                {activeState?.isPlaying ? "توقف" : "پخش"}
-              </Button>
-            )}
-
-            <Button
-              className="h-9 min-h-9 rounded-full border-0 bg-surface-secondary px-3 text-xs text-foreground shadow-none"
-              isDisabled={activeLessonNumber >= 60}
-              size="sm"
-              variant="secondary"
-              onPress={() => onSelectLesson(activeLessonNumber + 1)}
-            >
-              بعدی
-            </Button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   // Exact classroom.tsx dimensions & progressive fade blur formula
   const stageVars = {
     "--card-width": mobileFrame ? "350px" : "min(500px, calc(100vw - 40px))",
@@ -397,7 +408,7 @@ export function LofiVideoRail({
     <section
       data-lofi-video-rail
       aria-label="ریل افقی ۶۰ کارت ویدیو"
-      className="shrink-0 w-full bg-background pt-2 pb-2 sm:pt-4"
+      className="w-full shrink-0 bg-background py-2"
       dir="rtl"
     >
       <div
@@ -435,7 +446,7 @@ export function LofiVideoRail({
           })}
         </div>
 
-        {/* Exact progressive 16px backdrop blur + gradient fade from classroom.tsx (next card on left edge in RTL) */}
+        {/* Progressive 16px backdrop blur on left edge (next card in RTL) */}
         <div
           aria-hidden="true"
           className={`pointer-events-none absolute top-0 bottom-0 left-0 z-30 select-none overflow-hidden ${
@@ -456,7 +467,7 @@ export function LofiVideoRail({
           <div className="absolute inset-0 bg-gradient-to-l from-transparent via-background/25 to-background/90" />
         </div>
 
-        {/* Matching progressive blur on right edge when previous card exists */}
+        {/* Progressive 16px backdrop blur on right edge when previous card exists */}
         {activeLessonNumber > 1 && (
           <div
             aria-hidden="true"
