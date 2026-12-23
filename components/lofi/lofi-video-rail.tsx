@@ -1,5 +1,7 @@
 "use client";
 
+import type { CSSProperties } from "react";
+
 import { memo, useCallback, useEffect, useRef } from "react";
 import { Button } from "@heroui/react";
 
@@ -28,6 +30,7 @@ interface LofiVideoCardProps {
   progress: number;
   isPlaying: boolean;
   videoCompleted: boolean;
+  mobileFrame: boolean;
   registerRef: (lessonNumber: number, el: HTMLDivElement | null) => void;
   onSelect: (lessonNumber: number) => void;
   onTogglePlay: (lessonNumber: number) => void;
@@ -40,6 +43,7 @@ const LofiVideoCard = memo(function LofiVideoCard({
   progress,
   isPlaying,
   videoCompleted,
+  mobileFrame,
   registerRef,
   onSelect,
   onTogglePlay,
@@ -52,34 +56,55 @@ const LofiVideoCard = memo(function LofiVideoCard({
     <div
       ref={(el) => registerRef(lesson.number, el)}
       aria-current={isActive ? "true" : undefined}
-      className={`w-full shrink-0 snap-center transition-all duration-300 motion-reduce:transition-none ${
-        isActive
-          ? "scale-100 opacity-100"
-          : "scale-[0.94] opacity-40 hover:opacity-65"
+      className={`shrink-0 snap-center transition-opacity duration-200 motion-reduce:transition-none ${
+        isActive ? "opacity-100" : "opacity-60 hover:opacity-85"
       }`}
       data-lesson-card={lesson.number}
+      dir="rtl"
+      style={{
+        height: "var(--card-width)",
+        width: "var(--card-width)",
+      }}
     >
       <article
-        className={`flex flex-col gap-3 rounded-3xl p-4 ${
-          isComingSoon ? "bg-surface/60" : "bg-surface"
-        }`}
+        className={`flex h-full w-full flex-col justify-between rounded-3xl ${
+          mobileFrame ? "p-4" : "p-4 sm:p-6"
+        } ${isComingSoon ? "bg-surface/65" : "bg-surface/90"}`}
       >
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-tabular text-xs font-medium text-muted">
-            {padLessonNumber(lesson.number)} / 60
-          </span>
-          <span className="text-xs text-muted">
-            {isComingSoon
-              ? "به‌زودی"
-              : lesson.status === "locked"
-                ? "قفل"
-                : isActive
-                  ? "فعال"
-                  : ""}
-          </span>
+        {/* Top metadata + heading */}
+        <div className="flex flex-col gap-0.5 text-start">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-tabular text-[11px] font-medium text-muted">
+              {padLessonNumber(lesson.number)} / 60
+            </span>
+            <span className="text-[11px] text-muted">
+              {isComingSoon
+                ? "به‌زودی"
+                : lesson.status === "locked"
+                  ? "قفل"
+                  : isActive
+                    ? "فعال"
+                    : ""}
+            </span>
+          </div>
+          <h2
+            className={`font-semibold leading-snug text-foreground ${
+              mobileFrame ? "text-base" : "text-lg sm:text-xl"
+            }`}
+          >
+            {lesson.titleFa}
+          </h2>
+          <p
+            className="text-xs text-muted"
+            dir="ltr"
+            lang="de"
+            style={{ fontFeatureSettings: "normal" }}
+          >
+            {lesson.subtitleDe}
+          </p>
         </div>
 
-        {/* Pure 16:9 video surface block */}
+        {/* Centered 16:9 pure video surface */}
         <button
           aria-label={
             isComingSoon
@@ -90,7 +115,7 @@ const LofiVideoCard = memo(function LofiVideoCard({
                   : "پخش ویدیوی تستی"
                 : `رفتن به درس ${padLessonNumber(lesson.number)}`
           }
-          className={`flex aspect-video w-full flex-col items-center justify-center gap-1.5 rounded-2xl border-0 transition-colors motion-reduce:transition-none ${
+          className={`my-auto flex aspect-video w-full flex-col items-center justify-center gap-1 rounded-2xl border-0 transition-colors motion-reduce:transition-none ${
             isComingSoon
               ? "bg-surface-secondary/50 text-muted"
               : "bg-surface-secondary text-foreground hover:bg-surface-tertiary"
@@ -125,29 +150,22 @@ const LofiVideoCard = memo(function LofiVideoCard({
           )}
         </button>
 
-        <div className="flex flex-col gap-0.5 text-start">
-          <h2 className="text-base font-semibold leading-snug text-foreground">
-            {lesson.titleFa}
-          </h2>
-          <p
-            className="text-xs text-muted"
-            dir="ltr"
-            lang="de"
-            style={{ fontFeatureSettings: "normal" }}
-          >
-            {lesson.subtitleDe}
-          </p>
-        </div>
-
-        {isActive && !isComingSoon && (
-          <div className="flex flex-col gap-2.5 pt-1">
-            <div className="flex items-center gap-3">
+        {/* Bottom progress + action matching BaseCard footer rhythm */}
+        <div className="flex flex-col gap-2">
+          {!isComingSoon && (
+            <>
+              <div className="flex items-center justify-between text-[11px] text-muted">
+                <span>پیشرفت ویدیو</span>
+                <span className="font-tabular font-semibold text-foreground">
+                  {Math.round(progress)}%
+                </span>
+              </div>
               <div
                 aria-label={`پیشرفت ویدیوی درس ${padLessonNumber(lesson.number)}`}
                 aria-valuemax={100}
                 aria-valuemin={0}
                 aria-valuenow={progress}
-                className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-tertiary"
+                className="h-1.5 w-full overflow-hidden rounded-full bg-surface-tertiary"
                 role="progressbar"
               >
                 <div
@@ -155,24 +173,24 @@ const LofiVideoCard = memo(function LofiVideoCard({
                   style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
                 />
               </div>
-              <span className="font-tabular text-[11px] text-muted">
-                {Math.round(progress)}%
-              </span>
-            </div>
-
-            <Button
-              aria-disabled={videoCompleted}
-              className="font-tabular min-h-11 w-full rounded-2xl border-0 bg-surface-secondary px-3 text-xs font-medium text-foreground shadow-none hover:bg-surface-tertiary"
-              size="sm"
-              variant="secondary"
-              onPress={() => onSimulate80(lesson.number)}
-            >
-              {videoCompleted
-                ? "ویدیو تمام شد (80%+)"
-                : "شبیه‌سازی پایان (80%)"}
-            </Button>
-          </div>
-        )}
+              {isActive && (
+                <div className="flex justify-end pt-1">
+                  <Button
+                    aria-disabled={videoCompleted}
+                    className="font-tabular h-9 min-h-9 rounded-full border-0 bg-surface-secondary px-4 text-xs font-medium text-foreground shadow-none hover:bg-surface-tertiary"
+                    size="sm"
+                    variant="secondary"
+                    onPress={() => onSimulate80(lesson.number)}
+                  >
+                    {videoCompleted
+                      ? "تکمیل شد (80%+)"
+                      : "شبیه‌سازی پایان (80%)"}
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
       </article>
     </div>
   );
@@ -313,12 +331,12 @@ export function LofiVideoRail({
     return (
       <div
         data-lofi-mini-bar
-        className="shrink-0 bg-surface px-3 py-2"
+        className="shrink-0 bg-background px-3 py-2"
         dir="rtl"
       >
-        <div className="mx-auto flex w-full max-w-[500px] items-center justify-between gap-2">
+        <div className="mx-auto flex w-full max-w-[500px] items-center justify-between gap-1.5 rounded-full bg-surface/85 p-1.5 backdrop-blur-xl">
           <Button
-            className="min-h-11 rounded-xl border-0 bg-surface-secondary px-3 text-xs text-foreground shadow-none"
+            className="h-9 min-h-9 rounded-full border-0 bg-surface-secondary px-3 text-xs text-foreground shadow-none"
             isDisabled={activeLessonNumber <= 1}
             size="sm"
             variant="secondary"
@@ -328,14 +346,14 @@ export function LofiVideoRail({
           </Button>
 
           <button
-            className="flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center rounded-xl bg-surface-secondary px-3 text-center"
+            className="flex h-9 min-h-9 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-transparent px-3 text-center hover:bg-surface-secondary"
             type="button"
             onClick={onExpandRail}
           >
-            <span className="font-tabular text-[11px] text-muted">
+            <span className="font-tabular shrink-0 text-[11px] text-muted">
               {padLessonNumber(activeLesson.number)} / 60
             </span>
-            <span className="w-full truncate text-xs font-semibold text-foreground">
+            <span className="truncate text-xs font-semibold text-foreground">
               {activeLesson.titleFa}
             </span>
           </button>
@@ -343,7 +361,7 @@ export function LofiVideoRail({
           <div className="flex shrink-0 items-center gap-1">
             {activeLesson.status !== "coming-soon" && (
               <Button
-                className="min-h-11 rounded-xl border-0 bg-surface-secondary px-3 text-xs text-foreground shadow-none"
+                className="h-9 min-h-9 rounded-full border-0 bg-surface-secondary px-3 text-xs text-foreground shadow-none"
                 size="sm"
                 variant="secondary"
                 onPress={() => onTogglePlay(activeLesson.number)}
@@ -353,7 +371,7 @@ export function LofiVideoRail({
             )}
 
             <Button
-              className="min-h-11 rounded-xl border-0 bg-surface-secondary px-3 text-xs text-foreground shadow-none"
+              className="h-9 min-h-9 rounded-full border-0 bg-surface-secondary px-3 text-xs text-foreground shadow-none"
               isDisabled={activeLessonNumber >= 60}
               size="sm"
               variant="secondary"
@@ -367,34 +385,33 @@ export function LofiVideoRail({
     );
   }
 
+  // Exact classroom.tsx dimensions & progressive fade blur formula
+  const stageVars = {
+    "--card-width": mobileFrame ? "350px" : "min(500px, calc(100vw - 40px))",
+    "--stage-width": mobileFrame ? "366px" : "min(812px, calc(100vw - 24px))",
+    "--stage-pad": "calc((var(--stage-width) - var(--card-width)) / 2)",
+    maxWidth: "var(--stage-width)",
+  } as CSSProperties;
+
   return (
     <section
       data-lofi-video-rail
       aria-label="ریل افقی ۶۰ کارت ویدیو"
-      className="shrink-0 bg-background pt-5 pb-3"
+      className="shrink-0 w-full bg-background pt-2 pb-2 sm:pt-4"
       dir="rtl"
     >
-      {/* Centered clipped stage matching primary card proportion: 1 full centered card + clear peek of neighbors */}
       <div
-        className={`relative mx-auto w-full overflow-hidden ${
-          mobileFrame ? "max-w-[390px]" : "max-w-[612px]"
-        }`}
+        className="relative mx-auto w-full overflow-hidden rounded-3xl"
+        style={stageVars}
       >
         <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-background to-transparent backdrop-blur-[1.5px]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-background to-transparent backdrop-blur-[1.5px]"
-        />
-
-        <div
           ref={railRef}
-          className={`flex snap-x snap-mandatory items-center gap-3 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
-            mobileFrame ? "px-10" : "px-10 sm:px-14"
-          }`}
-          style={{ scrollSnapType: "x mandatory", touchAction: "pan-x" }}
+          className="flex snap-x snap-mandatory items-stretch gap-[6px] overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          style={{
+            paddingInline: "var(--stage-pad)",
+            scrollSnapType: "x mandatory",
+            touchAction: "pan-x",
+          }}
           onScroll={handleRailScroll}
         >
           {lessons.map((lesson) => {
@@ -406,6 +423,7 @@ export function LofiVideoRail({
                 isActive={lesson.number === activeLessonNumber}
                 isPlaying={Boolean(state?.isPlaying)}
                 lesson={lesson}
+                mobileFrame={mobileFrame}
                 progress={state?.videoProgress ?? 0}
                 registerRef={registerRef}
                 videoCompleted={Boolean(state?.videoCompleted)}
@@ -416,6 +434,50 @@ export function LofiVideoRail({
             );
           })}
         </div>
+
+        {/* Exact progressive 16px backdrop blur + gradient fade from classroom.tsx (next card on left edge in RTL) */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute top-0 bottom-0 left-0 z-30 select-none overflow-hidden ${
+            mobileFrame ? "w-12" : "w-24 sm:w-32 md:w-40"
+          }`}
+        >
+          <div
+            className="absolute inset-0"
+            style={{
+              WebkitBackdropFilter: "blur(16px)",
+              WebkitMaskImage:
+                "linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.25) 30%, rgba(0, 0, 0, 0.7) 65%, black 100%)",
+              backdropFilter: "blur(16px)",
+              maskImage:
+                "linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.25) 30%, rgba(0, 0, 0, 0.7) 65%, black 100%)",
+            }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-l from-transparent via-background/25 to-background/90" />
+        </div>
+
+        {/* Matching progressive blur on right edge when previous card exists */}
+        {activeLessonNumber > 1 && (
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute top-0 bottom-0 right-0 z-30 select-none overflow-hidden ${
+              mobileFrame ? "w-12" : "w-24 sm:w-32 md:w-40"
+            }`}
+          >
+            <div
+              className="absolute inset-0"
+              style={{
+                WebkitBackdropFilter: "blur(16px)",
+                WebkitMaskImage:
+                  "linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.25) 30%, rgba(0, 0, 0, 0.7) 65%, black 100%)",
+                backdropFilter: "blur(16px)",
+                maskImage:
+                  "linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.25) 30%, rgba(0, 0, 0, 0.7) 65%, black 100%)",
+              }}
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-background/25 to-background/90" />
+          </div>
+        )}
       </div>
     </section>
   );

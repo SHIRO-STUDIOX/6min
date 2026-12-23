@@ -10,15 +10,18 @@ const GERMAN_CHARS = ["ä", "ö", "ü", "ß"] as const;
 export interface LofiComposerProps {
   germanMode: boolean;
   placeholder: string;
+  mobileFrame: boolean;
   disabled?: boolean;
   contextHintFa?: string | null;
   onSendText: (text: string) => void;
   onSendVoice: (durationSec: number) => void;
 }
 
+/** Floating pill composer matching bottom-dock.tsx spacing, radius, and glass blur. */
 export function LofiComposer({
   germanMode,
   placeholder,
+  mobileFrame,
   disabled = false,
   contextHintFa,
   onSendText,
@@ -117,18 +120,20 @@ export function LofiComposer({
   return (
     <div
       data-lofi-composer
-      className="shrink-0 bg-surface px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+      className="pointer-events-none fixed inset-x-0 bottom-4 z-40 px-3"
       dir="rtl"
+      style={{ marginBottom: "env(safe-area-inset-bottom)" }}
     >
-      <div className="mx-auto flex w-full max-w-[500px] flex-col gap-2">
-        {contextHintFa && (
-          <p className="text-[11px] text-muted">{contextHintFa}</p>
-        )}
-
+      <div
+        className="pointer-events-auto mx-auto flex w-full flex-col items-center gap-2"
+        style={{
+          maxWidth: mobileFrame ? "366px" : "min(500px, calc(100vw - 24px))",
+        }}
+      >
         {germanMode && !isRecording && (
           <div
             aria-label="کاراکترهای ویژه آلمانی"
-            className="flex flex-wrap items-center gap-1.5"
+            className="flex items-center gap-1 rounded-full bg-surface/85 p-1 backdrop-blur-xl"
             dir="ltr"
             role="group"
             style={{ fontFeatureSettings: "normal" }}
@@ -137,7 +142,7 @@ export function LofiComposer({
               <Button
                 key={char}
                 aria-label={`درج ${char}`}
-                className="min-h-11 min-w-11 rounded-xl border-0 bg-surface-secondary text-sm font-medium text-foreground shadow-none hover:bg-surface-tertiary"
+                className="h-9 min-h-9 min-w-9 rounded-full border-0 bg-surface-secondary/80 text-sm font-medium text-foreground shadow-none hover:bg-surface-tertiary"
                 isDisabled={disabled}
                 size="sm"
                 variant="secondary"
@@ -150,9 +155,15 @@ export function LofiComposer({
           </div>
         )}
 
+        {contextHintFa && (
+          <p className="rounded-full bg-surface/80 px-3 py-1 text-[11px] text-muted backdrop-blur-xl">
+            {contextHintFa}
+          </p>
+        )}
+
         {isRecording ? (
-          <div className="flex items-center justify-between gap-2 rounded-2xl bg-surface-secondary px-3 py-1.5">
-            <div className="flex items-center gap-2">
+          <div className="flex w-full items-center justify-between gap-2 rounded-full bg-surface/85 p-[6px] backdrop-blur-xl">
+            <div className="flex items-center gap-2 px-3">
               <span
                 aria-hidden="true"
                 className="size-2 rounded-full bg-danger motion-safe:animate-pulse"
@@ -167,7 +178,7 @@ export function LofiComposer({
 
             <div className="flex items-center gap-1.5">
               <Button
-                className="min-h-11 rounded-xl border-0 bg-surface px-3 text-xs text-muted shadow-none"
+                className="h-10 min-h-10 rounded-full border-0 bg-surface-secondary/80 px-3.5 text-xs text-muted shadow-none"
                 size="sm"
                 variant="secondary"
                 onPress={handleCancelRecording}
@@ -175,7 +186,7 @@ export function LofiComposer({
                 لغو
               </Button>
               <Button
-                className="min-h-11 rounded-xl border-0 bg-foreground px-4 text-xs font-semibold text-background shadow-none"
+                className="h-10 min-h-10 rounded-full border-0 bg-foreground px-4 text-xs font-semibold text-background shadow-none"
                 size="sm"
                 variant="primary"
                 onPress={handleSendRecording}
@@ -185,10 +196,10 @@ export function LofiComposer({
             </div>
           </div>
         ) : (
-          <div className="flex items-center gap-2">
+          <div className="flex w-full items-center gap-1.5 rounded-full bg-surface/85 p-[6px] backdrop-blur-xl">
             <Button
               aria-label="ضبط ویس تستی"
-              className="min-h-11 shrink-0 rounded-2xl border-0 bg-surface-secondary px-3 text-xs font-medium text-foreground shadow-none hover:bg-surface-tertiary"
+              className="h-10 min-h-10 shrink-0 rounded-full border-0 bg-surface-secondary/80 px-3.5 text-xs font-medium text-foreground shadow-none hover:bg-surface-tertiary"
               isDisabled={disabled}
               size="sm"
               variant="secondary"
@@ -201,7 +212,7 @@ export function LofiComposer({
               ref={inputRef}
               aria-label={placeholder}
               autoComplete="off"
-              className="min-h-11 min-w-0 flex-1 rounded-2xl border-0 bg-surface-secondary px-4 text-sm text-foreground placeholder:text-muted focus:bg-surface-tertiary focus:outline-none disabled:opacity-50"
+              className="h-10 min-h-10 min-w-0 flex-1 rounded-full border-0 bg-transparent px-3 text-sm text-foreground placeholder:text-muted focus:outline-none disabled:opacity-50"
               dir={germanMode ? "ltr" : "rtl"}
               disabled={disabled}
               lang={germanMode ? "de" : "fa"}
@@ -221,7 +232,7 @@ export function LofiComposer({
 
             <Button
               aria-label="ارسال پیام"
-              className="min-h-11 shrink-0 rounded-2xl border-0 bg-foreground px-4 text-xs font-semibold text-background shadow-none disabled:opacity-40"
+              className="h-10 min-h-10 shrink-0 rounded-full border-0 bg-foreground px-4 text-xs font-semibold text-background shadow-none disabled:opacity-40"
               isDisabled={disabled || !text.trim()}
               size="sm"
               variant="primary"

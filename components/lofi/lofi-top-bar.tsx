@@ -37,36 +37,45 @@ export function LofiTopBar({
   return (
     <header
       data-lofi-top-bar
-      className="shrink-0 bg-surface px-3 py-2"
+      className="shrink-0 bg-background p-3 sm:px-6"
       dir="rtl"
     >
-      <div className="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1">
-          {QUICK_JUMP_LESSONS.map((num) => {
-            const isActive = num === activeLessonNumber;
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        {/* RTL Start (Right): Brand wordmark matching app-frame.tsx */}
+        <div className="flex items-center gap-2.5">
+          <span className="text-xl font-black text-foreground">شیش</span>
 
-            return (
-              <Button
-                key={num}
-                aria-current={isActive ? "true" : undefined}
-                className={`font-tabular min-h-11 min-w-11 rounded-xl border-0 px-2 text-xs font-semibold shadow-none transition-colors motion-reduce:transition-none ${
-                  isActive
-                    ? "bg-foreground text-background"
-                    : "bg-surface-secondary text-muted hover:text-foreground"
-                }`}
-                size="sm"
-                variant="secondary"
-                onPress={() => onJumpToLesson(num)}
-              >
-                {padLessonNumber(num)}
-              </Button>
-            );
-          })}
+          <nav
+            aria-label="پرش سریع به درس‌ها"
+            className="flex flex-wrap items-center gap-1 rounded-full bg-surface/80 p-1 backdrop-blur-xl"
+          >
+            {QUICK_JUMP_LESSONS.map((num) => {
+              const isActive = num === activeLessonNumber;
+
+              return (
+                <Button
+                  key={num}
+                  aria-current={isActive ? "true" : undefined}
+                  className={`font-tabular h-8 min-h-8 min-w-8 rounded-full border-0 px-2 text-[11px] font-semibold shadow-none transition-colors motion-reduce:transition-none ${
+                    isActive
+                      ? "bg-foreground text-background"
+                      : "bg-transparent text-muted hover:bg-surface-secondary hover:text-foreground"
+                  }`}
+                  size="sm"
+                  variant="secondary"
+                  onPress={() => onJumpToLesson(num)}
+                >
+                  {padLessonNumber(num)}
+                </Button>
+              );
+            })}
+          </nav>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1">
+        {/* RTL End (Left): Floating pill controls matching app-frame.tsx rhythm */}
+        <div className="flex items-center gap-1 rounded-full bg-surface/80 p-1 backdrop-blur-xl">
           <Button
-            className="min-h-11 rounded-xl border-0 bg-surface-secondary px-3 text-xs font-medium text-foreground shadow-none hover:bg-surface-tertiary"
+            className="h-8 min-h-8 rounded-full border-0 bg-transparent px-3 text-[11px] font-medium text-muted shadow-none hover:bg-surface-secondary hover:text-foreground"
             size="sm"
             variant="secondary"
             onPress={onReplayIntro}
@@ -76,10 +85,10 @@ export function LofiTopBar({
 
           <Button
             aria-pressed={stickyMiniBar}
-            className={`min-h-11 rounded-xl border-0 px-3 text-xs font-medium shadow-none transition-colors motion-reduce:transition-none ${
+            className={`h-8 min-h-8 rounded-full border-0 px-3 text-[11px] font-medium shadow-none transition-colors motion-reduce:transition-none ${
               stickyMiniBar
                 ? "bg-foreground text-background"
-                : "bg-surface-secondary text-muted hover:text-foreground"
+                : "bg-transparent text-muted hover:bg-surface-secondary hover:text-foreground"
             }`}
             size="sm"
             variant="secondary"
@@ -89,7 +98,7 @@ export function LofiTopBar({
           </Button>
 
           <Button
-            className="min-h-11 rounded-xl border-0 bg-surface-secondary px-3 text-xs font-medium text-foreground shadow-none hover:bg-surface-tertiary"
+            className="h-8 min-h-8 rounded-full border-0 bg-transparent px-3 text-[11px] font-medium text-muted shadow-none hover:bg-surface-secondary hover:text-foreground"
             size="sm"
             variant="secondary"
             onPress={() => setTheme(isDark ? "light" : "dark")}
@@ -99,10 +108,10 @@ export function LofiTopBar({
 
           <Button
             aria-pressed={mobileFrame}
-            className={`font-tabular hidden min-h-11 rounded-xl border-0 px-3 text-xs font-medium shadow-none transition-colors motion-reduce:transition-none md:inline-flex ${
+            className={`font-tabular hidden h-8 min-h-8 rounded-full border-0 px-3 text-[11px] font-medium shadow-none transition-colors motion-reduce:transition-none md:inline-flex ${
               mobileFrame
                 ? "bg-foreground text-background"
-                : "bg-surface-secondary text-muted hover:text-foreground"
+                : "bg-transparent text-muted hover:bg-surface-secondary hover:text-foreground"
             }`}
             size="sm"
             variant="secondary"

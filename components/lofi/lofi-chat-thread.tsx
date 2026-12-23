@@ -14,6 +14,7 @@ import {
 export interface LofiChatThreadProps {
   lesson: LofiLesson;
   state: LofiLessonState;
+  mobileFrame: boolean;
   onStartExercises: () => void;
   onSubmitExerciseAnswer: (
     exerciseId: string,
@@ -54,7 +55,7 @@ function StreamEntry({ entry }: { entry: LofiChatBubble }) {
 
   return (
     <div
-      className="flex flex-col items-start rounded-2xl bg-surface px-4 py-3 text-sm text-foreground"
+      className="flex flex-col items-start rounded-2xl bg-surface/90 px-4 py-3 text-sm text-foreground"
       data-entry="user"
     >
       {entry.kind === "voice" ? (
@@ -75,17 +76,23 @@ function StreamEntry({ entry }: { entry: LofiChatBubble }) {
 export function LofiChatThread({
   lesson,
   state,
+  mobileFrame,
   onStartExercises,
   onSubmitExerciseAnswer,
   onSkipToNextExercise,
   onGoNextLesson,
 }: LofiChatThreadProps) {
+  const columnStyle = {
+    maxWidth: mobileFrame ? "350px" : "min(500px, calc(100vw - 40px))",
+  };
+
   if (lesson.status === "coming-soon") {
     return (
       <div
         data-lofi-chat-thread
-        className="mx-auto flex w-full max-w-[532px] flex-col gap-3 px-4 py-8 pb-28"
+        className="mx-auto flex w-full flex-col gap-3 py-6 pb-28"
         dir="rtl"
+        style={columnStyle}
       >
         <p className="text-base font-semibold text-foreground">
           این قسمت در فاز دوم اضافه می‌شود
@@ -104,11 +111,12 @@ export function LofiChatThread({
   return (
     <div
       data-lofi-chat-thread
-      className="mx-auto flex w-full max-w-[532px] flex-col gap-6 px-4 py-6 pb-32"
+      className="mx-auto flex w-full flex-col gap-5 py-4 pb-28"
       dir="rtl"
+      style={columnStyle}
     >
       {/* Plain editorial welcome prose directly on L0 background */}
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2.5">
         {lesson.lupiWelcome.map((msg, idx) => (
           <StreamEntry
             key={`welcome-${lesson.number}-${idx}`}
@@ -123,10 +131,10 @@ export function LofiChatThread({
 
       {/* Before video completion action */}
       {!state.videoCompleted && (
-        <div className="flex flex-col items-start gap-3">
+        <div className="flex flex-col items-start">
           <Button
             data-lofi-open-exercises
-            className="min-h-12 rounded-2xl border-0 bg-surface px-5 text-sm font-semibold text-foreground shadow-none hover:bg-surface-secondary"
+            className="h-11 min-h-11 rounded-full border-0 bg-surface px-5 text-sm font-semibold text-foreground shadow-none hover:bg-surface-secondary"
             size="sm"
             variant="secondary"
             onPress={onStartExercises}
@@ -143,7 +151,7 @@ export function LofiChatThread({
         const failedCount = state.failedAttemptCount[exercise.id] ?? 0;
 
         return (
-          <div key={exercise.id} className="flex flex-col gap-4">
+          <div key={exercise.id} className="flex flex-col gap-3.5">
             <StreamEntry
               entry={{
                 id: `intro-${exercise.id}`,
@@ -161,7 +169,7 @@ export function LofiChatThread({
             />
 
             {stepEntries.length > 0 && (
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-2.5">
                 {stepEntries.map((entry) => (
                   <StreamEntry key={entry.id} entry={entry} />
                 ))}
@@ -171,7 +179,7 @@ export function LofiChatThread({
             {!isSolved && failedCount > 0 && (
               <div className="flex justify-end">
                 <Button
-                  className="min-h-11 rounded-2xl border-0 bg-surface px-4 text-xs text-muted shadow-none hover:text-foreground"
+                  className="h-10 min-h-10 rounded-full border-0 bg-surface px-4 text-xs text-muted shadow-none hover:text-foreground"
                   size="sm"
                   variant="secondary"
                   onPress={() => onSkipToNextExercise(exercise.id)}
@@ -186,7 +194,7 @@ export function LofiChatThread({
 
       {/* Free test entries sent from the bottom composer */}
       {state.freeMessages.length > 0 && (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2.5">
           {state.freeMessages.map((entry) => (
             <StreamEntry key={entry.id} entry={entry} />
           ))}
@@ -197,14 +205,14 @@ export function LofiChatThread({
       {state.lessonFinished && (
         <div
           data-lofi-lesson-summary
-          className="flex flex-col items-start gap-4 rounded-3xl bg-surface p-5"
+          className="flex flex-col items-start gap-4 rounded-3xl bg-surface/90 p-5"
         >
           <p className="text-sm leading-relaxed text-foreground">
             {lesson.closingSummaryFa}
           </p>
           {lesson.number < 60 && (
             <Button
-              className="font-tabular min-h-11 rounded-2xl border-0 bg-foreground px-5 text-sm font-semibold text-background shadow-none"
+              className="font-tabular h-11 min-h-11 rounded-full border-0 bg-foreground px-5 text-sm font-semibold text-background shadow-none"
               size="sm"
               variant="primary"
               onPress={onGoNextLesson}

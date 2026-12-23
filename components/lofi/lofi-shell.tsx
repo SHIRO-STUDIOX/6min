@@ -381,10 +381,12 @@ export function LofiShell() {
     const el = chatScrollRef.current;
 
     if (!el) return;
-    const scrolledDown = el.scrollTop > 120;
+    const nextTop = el.scrollTop;
 
-    if (scrolledDown !== chatScrolled) {
-      setChatScrolled(scrolledDown);
+    if (!chatScrolled && nextTop > 180) {
+      setChatScrolled(true);
+    } else if (chatScrolled && nextTop < 40) {
+      setChatScrolled(false);
     }
   };
 
@@ -398,7 +400,7 @@ export function LofiShell() {
   return (
     <div
       data-lofi-root
-      className="flex h-screen w-screen flex-col overflow-hidden bg-background text-foreground"
+      className="flex h-dvh w-full flex-col overflow-hidden bg-background text-foreground"
       dir="rtl"
     >
       <LofiTopBar
@@ -412,7 +414,7 @@ export function LofiShell() {
       />
 
       <div
-        className={`flex min-h-0 flex-1 flex-col overflow-hidden transition-all duration-300 motion-reduce:transition-none ${
+        className={`relative flex min-h-0 flex-1 flex-col overflow-hidden transition-all duration-300 motion-reduce:transition-none ${
           mobileFrame ? "mx-auto w-[390px] max-w-full bg-background" : "w-full"
         }`}
         data-lofi-frame={mobileFrame ? "mobile-390" : "full"}
@@ -436,12 +438,13 @@ export function LofiShell() {
             <div
               ref={chatScrollRef}
               data-lofi-chat-scroll
-              className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-x-contain"
+              className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-x-contain"
               style={{ touchAction: "pan-y" }}
               onScroll={handleChatScroll}
             >
               <LofiChatThread
                 lesson={activeLesson}
+                mobileFrame={mobileFrame}
                 state={activeState}
                 onGoNextLesson={() =>
                   handleSelectLesson(activeLessonNumber + 1)
@@ -456,15 +459,14 @@ export function LofiShell() {
 
             <LofiComposer
               contextHintFa={
-                activeContextExercise
-                  ? "پاسخ تمرین مکالمه فعال است — متن آلمانی یا ویس تستی بفرست."
-                  : null
+                activeContextExercise ? "پاسخ تمرین مکالمه فعال است" : null
               }
               disabled={activeLesson.status === "coming-soon"}
               germanMode={Boolean(activeContextExercise)}
+              mobileFrame={mobileFrame}
               placeholder={
                 activeLesson.status === "coming-soon"
-                  ? "این درس در فاز دوم فعال می‌شود"
+                  ? "در فاز دوم فعال می‌شود"
                   : activeContextExercise
                     ? activeContextExercise.placeholderDe
                     : "پیام تستی به لوپی..."
