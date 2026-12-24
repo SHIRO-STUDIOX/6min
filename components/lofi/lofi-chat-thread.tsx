@@ -40,7 +40,10 @@ function StreamEntry({ entry }: { entry: LofiChatBubble }) {
           : "text-foreground/90";
 
     return (
-      <div className="flex flex-col gap-1.5 text-start" data-entry="lupi">
+      <div
+        className="flex flex-col gap-1.5 rounded-2xl bg-surface/65 px-4 py-3 text-start backdrop-blur-xl"
+        data-entry="lupi"
+      >
         <p className={`text-[15px] leading-[1.85] ${toneClass}`}>
           {entry.text}
         </p>
@@ -60,7 +63,7 @@ function StreamEntry({ entry }: { entry: LofiChatBubble }) {
 
   return (
     <div
-      className="flex flex-col items-start rounded-2xl bg-surface/90 px-4 py-3 text-sm text-foreground"
+      className="flex flex-col items-start rounded-2xl bg-surface/80 px-4 py-3 text-sm text-foreground backdrop-blur-xl"
       data-entry="user"
     >
       {entry.kind === "voice" ? (
@@ -107,16 +110,18 @@ export function LofiPreCardThread({
           : "max(0px, calc((100% - min(500px, calc(100vw - 40px)) - 80px) / 2))",
       }}
     >
-      {introLines.map((msg, idx) => (
-        <StreamEntry
-          key={`welcome-${lesson.number}-${idx}`}
-          entry={{
-            id: `welcome-${lesson.number}-${idx}`,
-            role: "lupi",
-            text: msg,
-          }}
-        />
-      ))}
+      <div className="flex flex-col gap-2">
+        {introLines.map((msg, idx) => (
+          <StreamEntry
+            key={`welcome-${lesson.number}-${idx}`}
+            entry={{
+              id: `welcome-${lesson.number}-${idx}`,
+              role: "lupi",
+              text: msg,
+            }}
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -139,16 +144,18 @@ export function LofiPostCardThread({
     return (
       <div
         data-lofi-chat-thread
-        className="mx-auto flex w-full flex-col gap-3 pt-4 pb-28"
+        className="mx-auto flex w-full flex-col gap-2 pt-4 pb-28"
         dir="rtl"
         style={columnStyle}
       >
-        <p className="text-base font-semibold text-foreground">
-          این قسمت در فاز دوم اضافه می‌شود
-        </p>
-        <p className="text-sm leading-relaxed text-muted">
-          درس‌های ۰۱ تا ۳۰ برای تست جریان ویدیو و تمرین فعال هستند.
-        </p>
+        <div className="flex flex-col gap-2 rounded-3xl bg-surface/65 p-5 backdrop-blur-xl">
+          <p className="text-base font-semibold text-foreground">
+            این قسمت در فاز دوم اضافه می‌شود
+          </p>
+          <p className="text-sm leading-relaxed text-muted">
+            درس‌های ۰۱ تا ۳۰ برای تست جریان ویدیو و تمرین فعال هستند.
+          </p>
+        </div>
       </div>
     );
   }

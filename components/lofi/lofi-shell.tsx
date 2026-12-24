@@ -404,98 +404,114 @@ export function LofiShell() {
   return (
     <div
       data-lofi-root
-      className="flex h-dvh w-full flex-col overflow-hidden bg-background text-foreground"
+      className="relative flex h-dvh w-full flex-col overflow-hidden bg-background text-foreground"
       dir="rtl"
     >
-      <LofiTopBar
-        activeLessonNumber={activeLessonNumber}
-        mobileFrame={mobileFrame}
-        stickyMiniBar={stickyMiniBar}
-        onJumpToLesson={handleSelectLesson}
-        onReplayIntro={handleReplayIntro}
-        onToggleMobileFrame={() => setMobileFrame((prev) => !prev)}
-        onToggleStickyMiniBar={() => setStickyMiniBar((prev) => !prev)}
+      {/* Full-bleed Hiroshi Nagai coastline background with adaptive semantic scrim */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 bg-cover bg-bottom bg-no-repeat"
+        style={{
+          backgroundImage: 'url("/images/hiroshi-nagai-coastline.webp")',
+          backgroundPosition: "center bottom",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-b from-background/50 via-background/20 to-background/55"
       />
 
-      <div
-        className={`relative flex min-h-0 flex-1 flex-col overflow-hidden transition-all duration-300 motion-reduce:transition-none ${
-          mobileFrame ? "mx-auto w-[390px] max-w-full bg-background" : "w-full"
-        }`}
-        data-lofi-frame={mobileFrame ? "mobile-390" : "full"}
-      >
-        {showIntro ? (
-          <LofiLupiIntro onStart={handleStartFromIntro} />
-        ) : (
-          <>
-            {showMiniBar && (
-              <LofiStickyMiniBar
-                isPlaying={activeState.isPlaying}
-                lesson={activeLesson}
-                mobileFrame={mobileFrame}
-                onScrollToCard={handleScrollToCard}
-                onSelectLesson={handleSelectLesson}
-                onTogglePlay={handleTogglePlay}
-              />
-            )}
+      <div className="relative z-10 flex min-h-0 flex-1 flex-col">
+        <LofiTopBar
+          activeLessonNumber={activeLessonNumber}
+          mobileFrame={mobileFrame}
+          stickyMiniBar={stickyMiniBar}
+          onJumpToLesson={handleSelectLesson}
+          onReplayIntro={handleReplayIntro}
+          onToggleMobileFrame={() => setMobileFrame((prev) => !prev)}
+          onToggleStickyMiniBar={() => setStickyMiniBar((prev) => !prev)}
+        />
 
-            <div
-              ref={chatScrollRef}
-              data-lofi-chat-scroll
-              className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-x-contain"
-              style={{ touchAction: "pan-y" }}
-              onScroll={handleChatScroll}
-            >
-              <LofiPreCardThread
-                lesson={activeLesson}
-                mobileFrame={mobileFrame}
-              />
-
-              <div ref={railAnchorRef} className="w-full">
-                <LofiVideoRail
-                  activeLessonNumber={activeLessonNumber}
-                  lessonStates={lessonStates}
-                  lessons={LOFI_LESSONS}
+        <div
+          className={`relative flex min-h-0 flex-1 flex-col overflow-hidden transition-all duration-300 motion-reduce:transition-none ${
+            mobileFrame ? "mx-auto w-[390px] max-w-full" : "w-full"
+          }`}
+          data-lofi-frame={mobileFrame ? "mobile-390" : "full"}
+        >
+          {showIntro ? (
+            <LofiLupiIntro onStart={handleStartFromIntro} />
+          ) : (
+            <>
+              {showMiniBar && (
+                <LofiStickyMiniBar
+                  isPlaying={activeState.isPlaying}
+                  lesson={activeLesson}
                   mobileFrame={mobileFrame}
+                  onScrollToCard={handleScrollToCard}
                   onSelectLesson={handleSelectLesson}
-                  onSimulate80={handleSimulate80}
                   onTogglePlay={handleTogglePlay}
+                />
+              )}
+
+              <div
+                ref={chatScrollRef}
+                data-lofi-chat-scroll
+                className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-x-contain"
+                style={{ touchAction: "pan-y" }}
+                onScroll={handleChatScroll}
+              >
+                <LofiPreCardThread
+                  lesson={activeLesson}
+                  mobileFrame={mobileFrame}
+                />
+
+                <div ref={railAnchorRef} className="w-full">
+                  <LofiVideoRail
+                    activeLessonNumber={activeLessonNumber}
+                    lessonStates={lessonStates}
+                    lessons={LOFI_LESSONS}
+                    mobileFrame={mobileFrame}
+                    onSelectLesson={handleSelectLesson}
+                    onSimulate80={handleSimulate80}
+                    onTogglePlay={handleTogglePlay}
+                  />
+                </div>
+
+                <LofiPostCardThread
+                  lesson={activeLesson}
+                  mobileFrame={mobileFrame}
+                  state={activeState}
+                  onGoNextLesson={() =>
+                    handleSelectLesson(activeLessonNumber + 1)
+                  }
+                  onSkipToNextExercise={handleSkipToNextExercise}
+                  onStartExercises={() => handleSimulate80(activeLessonNumber)}
+                  onSubmitExerciseAnswer={(id, payload) =>
+                    handleSubmitExerciseAnswer(id, payload)
+                  }
                 />
               </div>
 
-              <LofiPostCardThread
-                lesson={activeLesson}
+              <LofiComposer
+                contextHintFa={
+                  activeContextExercise ? "پاسخ تمرین مکالمه فعال است" : null
+                }
+                disabled={activeLesson.status === "coming-soon"}
+                germanMode={Boolean(activeContextExercise)}
                 mobileFrame={mobileFrame}
-                state={activeState}
-                onGoNextLesson={() =>
-                  handleSelectLesson(activeLessonNumber + 1)
+                placeholder={
+                  activeLesson.status === "coming-soon"
+                    ? "در فاز دوم فعال می‌شود"
+                    : activeContextExercise
+                      ? activeContextExercise.placeholderDe
+                      : "پیام تستی به لوپی..."
                 }
-                onSkipToNextExercise={handleSkipToNextExercise}
-                onStartExercises={() => handleSimulate80(activeLessonNumber)}
-                onSubmitExerciseAnswer={(id, payload) =>
-                  handleSubmitExerciseAnswer(id, payload)
-                }
+                onSendText={handleComposerText}
+                onSendVoice={handleComposerVoice}
               />
-            </div>
-
-            <LofiComposer
-              contextHintFa={
-                activeContextExercise ? "پاسخ تمرین مکالمه فعال است" : null
-              }
-              disabled={activeLesson.status === "coming-soon"}
-              germanMode={Boolean(activeContextExercise)}
-              mobileFrame={mobileFrame}
-              placeholder={
-                activeLesson.status === "coming-soon"
-                  ? "در فاز دوم فعال می‌شود"
-                  : activeContextExercise
-                    ? activeContextExercise.placeholderDe
-                    : "پیام تستی به لوپی..."
-              }
-              onSendText={handleComposerText}
-              onSendVoice={handleComposerVoice}
-            />
-          </>
-        )}
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

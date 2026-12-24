@@ -74,9 +74,9 @@ const LofiVideoCard = memo(function LofiVideoCard({
       }}
     >
       <article
-        className={`flex h-full w-full flex-col justify-between rounded-3xl ${
+        className={`flex h-full w-full flex-col justify-between rounded-3xl backdrop-blur-2xl ${
           mobileFrame ? "p-4" : "p-4 sm:p-6"
-        } ${isComingSoon ? "bg-surface/65" : "bg-surface/90"}`}
+        } ${isComingSoon ? "bg-surface/55" : "bg-surface/75"}`}
       >
         {/* Top metadata + heading */}
         <div className="flex flex-col gap-0.5 text-start">
@@ -408,7 +408,7 @@ export function LofiVideoRail({
     <section
       data-lofi-video-rail
       aria-label="ریل افقی ۶۰ کارت ویدیو"
-      className="w-full shrink-0 bg-background py-2"
+      className="w-full shrink-0 bg-transparent py-2"
       dir="rtl"
     >
       <div
@@ -464,7 +464,7 @@ export function LofiVideoRail({
                 "linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.25) 30%, rgba(0, 0, 0, 0.7) 65%, black 100%)",
             }}
           />
-          <div className="absolute inset-0 bg-gradient-to-l from-transparent via-background/25 to-background/90" />
+          <div className="absolute inset-0 bg-gradient-to-l from-transparent to-background/20" />
         </div>
 
         {/* Progressive 16px backdrop blur on right edge when previous card exists */}
@@ -486,7 +486,7 @@ export function LofiVideoRail({
                   "linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.25) 30%, rgba(0, 0, 0, 0.7) 65%, black 100%)",
               }}
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-background/25 to-background/90" />
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent to-background/20" />
           </div>
         )}
       </div>
