@@ -49,7 +49,7 @@ export function LofiTopBar({
       dir="rtl"
     >
       {/* RTL Start (Right): Brand wordmark matching app-frame.tsx */}
-      <span className="text-xl font-black text-foreground">شیش</span>
+      <span className="text-xl font-black text-white">شیش</span>
 
       {/* RTL End (Left): Streak, Mistakes, More — matching app-frame.tsx */}
       <div className="flex items-center gap-2">

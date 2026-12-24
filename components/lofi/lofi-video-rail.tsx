@@ -63,20 +63,19 @@ const LofiVideoCard = memo(function LofiVideoCard({
     <div
       ref={(el) => registerRef(lesson.number, el)}
       aria-current={isActive ? "true" : undefined}
-      className={`shrink-0 snap-center transition-opacity duration-200 motion-reduce:transition-none ${
-        isActive ? "opacity-100" : "opacity-60 hover:opacity-85"
-      }`}
+      className="shrink-0 snap-center opacity-100"
       data-lesson-card={lesson.number}
       dir="rtl"
       style={{
+        filter: isActive ? undefined : "blur(3px)",
         height: "var(--card-width)",
         width: "var(--card-width)",
       }}
     >
       <article
-        className={`flex h-full w-full flex-col justify-between rounded-3xl ${
+        className={`flex h-full w-full flex-col justify-between rounded-3xl bg-surface ${
           mobileFrame ? "p-4" : "p-4 sm:p-6"
-        } ${isComingSoon ? "bg-surface/65" : "bg-surface/90"}`}
+        }`}
       >
         {/* Top metadata + heading */}
         <div className="flex flex-col gap-0.5 text-start">
@@ -124,7 +123,7 @@ const LofiVideoCard = memo(function LofiVideoCard({
           }
           className={`my-auto flex aspect-video w-full flex-col items-center justify-center gap-1 rounded-2xl border-0 transition-colors motion-reduce:transition-none ${
             isComingSoon
-              ? "bg-surface-secondary/50 text-muted"
+              ? "bg-surface-secondary text-muted"
               : "bg-surface-secondary text-foreground hover:bg-surface-tertiary"
           }`}
           data-video-frame={lesson.number}
@@ -404,6 +403,14 @@ export function LofiVideoRail({
     maxWidth: "var(--stage-width)",
   } as CSSProperties;
 
+  const edgeMask = mobileFrame
+    ? activeLessonNumber > 1
+      ? "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 3%, black 7%, black 93%, rgba(0,0,0,0.45) 97%, transparent 100%)"
+      : "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 3%, black 7%, black 100%)"
+    : activeLessonNumber > 1
+      ? "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.12) 5%, rgba(0,0,0,0.48) 12%, black 19%, black 81%, rgba(0,0,0,0.48) 88%, rgba(0,0,0,0.12) 95%, transparent 100%)"
+      : "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.12) 5%, rgba(0,0,0,0.48) 12%, black 19%, black 100%)";
+
   return (
     <section
       data-lofi-video-rail
@@ -411,14 +418,13 @@ export function LofiVideoRail({
       className="w-full shrink-0 bg-transparent py-2"
       dir="rtl"
     >
-      <div
-        className="relative mx-auto w-full overflow-hidden rounded-3xl"
-        style={stageVars}
-      >
+      <div className="relative mx-auto w-full" style={stageVars}>
         <div
           ref={railRef}
           className="flex snap-x snap-mandatory items-stretch gap-[6px] overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           style={{
+            WebkitMaskImage: edgeMask,
+            maskImage: edgeMask,
             paddingInline: "var(--stage-pad)",
             scrollSnapType: "x mandatory",
             touchAction: "pan-x",
@@ -445,50 +451,6 @@ export function LofiVideoRail({
             );
           })}
         </div>
-
-        {/* Progressive 16px backdrop blur on left edge (next card in RTL) */}
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none absolute top-0 bottom-0 left-0 z-30 select-none overflow-hidden ${
-            mobileFrame ? "w-12" : "w-24 sm:w-32 md:w-40"
-          }`}
-        >
-          <div
-            className="absolute inset-0"
-            style={{
-              WebkitBackdropFilter: "blur(16px)",
-              WebkitMaskImage:
-                "linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.25) 30%, rgba(0, 0, 0, 0.7) 65%, black 100%)",
-              backdropFilter: "blur(16px)",
-              maskImage:
-                "linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.25) 30%, rgba(0, 0, 0, 0.7) 65%, black 100%)",
-            }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-l from-transparent via-background/25 to-background/90" />
-        </div>
-
-        {/* Progressive 16px backdrop blur on right edge when previous card exists */}
-        {activeLessonNumber > 1 && (
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute top-0 bottom-0 right-0 z-30 select-none overflow-hidden ${
-              mobileFrame ? "w-12" : "w-24 sm:w-32 md:w-40"
-            }`}
-          >
-            <div
-              className="absolute inset-0"
-              style={{
-                WebkitBackdropFilter: "blur(16px)",
-                WebkitMaskImage:
-                  "linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.25) 30%, rgba(0, 0, 0, 0.7) 65%, black 100%)",
-                backdropFilter: "blur(16px)",
-                maskImage:
-                  "linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.25) 30%, rgba(0, 0, 0, 0.7) 65%, black 100%)",
-              }}
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-background/25 to-background/90" />
-          </div>
-        )}
       </div>
     </section>
   );

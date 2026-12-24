@@ -37,7 +37,7 @@ function StreamEntry({ entry }: { entry: LofiChatBubble }) {
         ? "text-success"
         : entry.tone === "error"
           ? "text-danger"
-          : "text-foreground/90";
+          : "text-white";
 
     return (
       <div className="flex flex-col gap-1.5 text-start" data-entry="lupi">
@@ -46,7 +46,7 @@ function StreamEntry({ entry }: { entry: LofiChatBubble }) {
         </p>
         {entry.ltrText && (
           <p
-            className="text-sm font-medium text-foreground"
+            className="text-sm font-medium text-white"
             dir="ltr"
             lang="de"
             style={{ fontFeatureSettings: "normal" }}
@@ -60,7 +60,7 @@ function StreamEntry({ entry }: { entry: LofiChatBubble }) {
 
   return (
     <div
-      className="flex flex-col items-start rounded-2xl bg-surface/90 px-4 py-3 text-sm text-foreground"
+      className="flex flex-col items-start rounded-2xl bg-surface px-4 py-3 text-sm text-foreground"
       data-entry="user"
     >
       {entry.kind === "voice" ? (
@@ -143,10 +143,10 @@ export function LofiPostCardThread({
         dir="rtl"
         style={columnStyle}
       >
-        <p className="text-base font-semibold text-foreground">
+        <p className="text-base font-semibold text-white">
           این قسمت در فاز دوم اضافه می‌شود
         </p>
-        <p className="text-sm leading-relaxed text-muted">
+        <p className="text-sm leading-relaxed text-white/90">
           درس‌های ۰۱ تا ۳۰ برای تست جریان ویدیو و تمرین فعال هستند.
         </p>
       </div>
@@ -240,7 +240,7 @@ export function LofiPostCardThread({
       {state.lessonFinished && (
         <div
           data-lofi-lesson-summary
-          className="flex flex-col items-start gap-4 rounded-3xl bg-surface/90 p-5"
+          className="flex flex-col items-start gap-4 rounded-3xl bg-surface p-5"
         >
           <p className="text-sm leading-relaxed text-foreground">
             {lesson.closingSummaryFa}

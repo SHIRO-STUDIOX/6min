@@ -54,10 +54,10 @@ export function LofiLupiIntro({ onStart }: LofiLupiIntroProps) {
         </div>
 
         <div className="flex flex-col gap-2">
-          <h1 className="text-lg font-semibold text-foreground">
+          <h1 className="text-lg font-semibold text-white">
             سلام، من لوپی هستم.
           </h1>
-          <p className="text-sm leading-relaxed text-muted">
+          <p className="text-sm leading-relaxed text-white/90">
             ویدیوی کوتاه هر درس در بالاست و ادامهٔ متن و تمرین‌ها همین‌جا پایین
             قرار می‌گیرند.
           </p>
