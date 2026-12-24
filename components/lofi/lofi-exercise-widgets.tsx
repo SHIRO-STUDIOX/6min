@@ -656,7 +656,7 @@ export function LofiExerciseWidget({
 }: LofiExerciseWidgetProps) {
   return (
     <div
-      className="rounded-3xl bg-surface/80 p-4 backdrop-blur-2xl"
+      className="rounded-3xl bg-surface p-4"
       data-lofi-exercise={exercise.kind}
       dir="rtl"
     >

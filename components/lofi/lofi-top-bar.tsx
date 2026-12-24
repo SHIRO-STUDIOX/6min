@@ -49,16 +49,14 @@ export function LofiTopBar({
       dir="rtl"
     >
       {/* RTL Start (Right): Brand wordmark matching app-frame.tsx */}
-      <span className="rounded-full bg-surface/65 px-3.5 py-1 text-xl font-black text-foreground backdrop-blur-xl">
-        شیش
-      </span>
+      <span className="text-xl font-black text-foreground">شیش</span>
 
       {/* RTL End (Left): Streak, Mistakes, More — matching app-frame.tsx */}
       <div className="flex items-center gap-2">
         <Popover>
           <Button
             aria-label="استریک ۵ روزه"
-            className="font-tabular h-10 min-h-10 rounded-full border-0 bg-surface/75 px-3 text-xs font-semibold text-foreground shadow-none backdrop-blur-xl hover:bg-surface/90"
+            className="font-tabular h-10 min-h-10 rounded-full border-0 bg-surface px-3 text-xs font-semibold text-foreground shadow-none hover:bg-surface-secondary"
             size="sm"
             variant="secondary"
           >
@@ -94,7 +92,7 @@ export function LofiTopBar({
         <Popover>
           <Button
             aria-label="اشتباهات"
-            className="h-10 min-h-10 rounded-full border-0 bg-surface/75 px-3 text-xs font-medium text-foreground shadow-none backdrop-blur-xl hover:bg-surface/90"
+            className="h-10 min-h-10 rounded-full border-0 bg-surface px-3 text-xs font-medium text-foreground shadow-none hover:bg-surface-secondary"
             size="sm"
             variant="secondary"
           >
@@ -116,7 +114,7 @@ export function LofiTopBar({
         <Popover isOpen={moreOpen} onOpenChange={setMoreOpen}>
           <Button
             aria-label="بیشتر و کنترل‌های تست"
-            className="h-10 min-h-10 min-w-10 rounded-full border-0 bg-surface/75 px-2.5 text-foreground shadow-none backdrop-blur-xl hover:bg-surface/90"
+            className="h-10 min-h-10 min-w-10 rounded-full border-0 bg-surface px-2.5 text-foreground shadow-none hover:bg-surface-secondary"
             size="sm"
             variant="secondary"
           >

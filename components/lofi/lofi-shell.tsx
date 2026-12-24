@@ -407,7 +407,7 @@ export function LofiShell() {
       className="relative flex h-dvh w-full flex-col overflow-hidden bg-background text-foreground"
       dir="rtl"
     >
-      {/* Full-bleed Hiroshi Nagai coastline background with adaptive semantic scrim */}
+      {/* Full-bleed Hiroshi Nagai coastline background (pure, no scrim overlay) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 bg-cover bg-bottom bg-no-repeat"
@@ -415,10 +415,6 @@ export function LofiShell() {
           backgroundImage: 'url("/images/hiroshi-nagai-coastline.webp")',
           backgroundPosition: "center bottom",
         }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-b from-background/50 via-background/20 to-background/55"
       />
 
       <div className="relative z-10 flex min-h-0 flex-1 flex-col">
