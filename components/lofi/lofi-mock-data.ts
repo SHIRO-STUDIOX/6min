@@ -365,32 +365,28 @@ const LESSON_01: LofiLesson = {
   status: "active",
   isFullSample: true,
   lupiWelcome: [
-    "سلام! من لوپی هستم. توی این درس خیلی کوتاه یاد می‌گیری چطور مؤدبانه یا دوستانه خودت رو معرفی کنی.",
-    "هر وقت ویدیو رو دیدی یا دکمهٔ شبیه‌سازی ۸۰٪ رو زدی، تمرین‌های داخل همین چت باز می‌شن.",
+    "اینجا یاد می‌گیری تو آلمانی چطور شیک یا رفاقتی خودت رو معرفی کنی ✨",
   ],
   exercises: [
     {
       id: "l01-choice",
       kind: "choice",
-      lupiIntroFa: "تمرین اول: حواست به لحن رسمی و غیررسمی باشه.",
-      promptFa:
-        "برای پرسیدن اسم یک فرد غریبه در محیط رسمی، کدام عبارت درست است؟",
+      lupiIntroFa: "یه تست سریع! 😎 به یه غریبه تو محیط رسمی چی می‌گی؟",
+      promptFa: "کدوم عبارت برای پرسیدن اسم در حالت رسمیه؟",
       options: [
         { id: "du", text: "Wie heißt du?" },
         { id: "sie", text: "Wie heißen Sie?" },
       ],
       correctOptionId: "sie",
-      correctFeedbackFa:
-        "دقیقاً! در حالت رسمی از «Sie» و صرف «heißen» استفاده می‌کنیم.",
+      correctFeedbackFa: "ایول، دقیق زدی! 🎯 با «Sie» همیشه محترمانه و شیکه.",
       wrongFeedbackFa:
-        "«Wie heißt du?» دوستانه است. برای مخاطب رسمی از «Wie heißen Sie?» استفاده کن.",
+        "اوه نزدیک بود! 😅 «du» برای رفیق‌هاست؛ حالت رسمی «Wie heißen Sie?» می‌شه.",
     },
     {
       id: "l01-context",
       kind: "context-response",
-      lupiIntroFa: "تمرین دوم: حالا از نوار پایین پیام بده یا ویس تستی بفرست.",
-      promptFa:
-        "خودت را در پاسخ به بهنام معرفی کن (مثلاً: Hallo, ich heiße ...).",
+      lupiIntroFa: "حالا نوبت توئه! بهنام منتظر جوابه 👇",
+      promptFa: "یه سلام کوتاه بده و اسمت رو بگو (مثلاً: Hallo, ich heiße ...).",
       dialogue: [
         { speaker: "Behnam", text: "Hallo, ich heiße Behnam. Und du?" },
       ],
@@ -403,12 +399,12 @@ const LESSON_01: LofiLesson = {
         "hallo",
       ],
       sampleAnswerDe: "Hallo, ich heiße Sara!",
-      correctFeedbackFa: "آفرین! پاسخ طبیعی و درستی فرستادی.",
+      correctFeedbackFa: "دمت گرم! خیلی طبیعی جواب دادی 🙌",
       wrongFeedbackFa:
-        "کافی است با «Ich heiße ...» یا «Ich bin ...» خودت را معرفی کنی.",
+        "فقط کافیه با «Ich heiße ...» یا «Ich bin ...» خودت رو معرفی کنی 😉",
     },
   ],
-  closingSummaryFa: "درس ۰۱ تمام شد! پایهٔ سلام و معرفی را عالی پیش بردی.",
+  closingSummaryFa: "هورااا! 🎉 درس ۰۱ رفت تو جیب! بزن بریم بعدی؟",
 };
 
 const LESSON_12: LofiLesson = {
@@ -419,31 +415,30 @@ const LESSON_12: LofiLesson = {
   status: "open",
   isFullSample: true,
   lupiWelcome: [
-    "خوش اومدی به درس ۱۲! راز جمله‌های خبری آلمانی فقط یک قانونه: فعل صرف‌شده همیشه جایگاه دوم می‌مونه.",
+    "خوش اومدی به درس ۱۲! 🧠 راز آلمانی اینه: فعل همیشه صندلی دوم می‌شینه!",
   ],
   exercises: [
     {
       id: "l12-choice",
       kind: "choice",
-      lupiIntroFa: "اول یک تشخیص سریع بزنیم:",
-      promptFa: "در جملهٔ «Heute ich lerne Deutsch» مشکل کجاست؟",
+      lupiIntroFa: "یه نگاه سریع بنداز 👀",
+      promptFa: "تو جملهٔ «Heute ich lerne Deutsch» چی جابه‌جا شده؟",
       options: [
-        { id: "verb-pos", text: "فعل «lerne» در جایگاه سوم قرار گرفته است." },
-        { id: "capital", text: "کلمهٔ «Deutsch» نباید با حرف بزرگ شروع شود." },
-        { id: "no-issue", text: "هیچ مشکلی ندارد." },
+        { id: "verb-pos", text: "فعل «lerne» رفته جایگاه سوم." },
+        { id: "capital", text: "«Deutsch» نباید با حرف بزرگ باشه." },
+        { id: "no-issue", text: "هیچ مشکلی نداره." },
       ],
       correctOptionId: "verb-pos",
       correctFeedbackFa:
-        "درسته! وقتی «Heute» اول جمله می‌آید، «lerne» باید جایگاه دوم باشد: Heute lerne ich Deutsch.",
+        "آفرین! وقتی «Heute» اول میاد، «lerne» میاد دوم: Heute lerne ich Deutsch. ⚡",
       wrongFeedbackFa:
-        "نکتهٔ اصلی اینجاست که در جملهٔ خبری آلمانی، فعل صرف‌شده باید در جایگاه دوم بنشیند.",
+        "حواست به فعل باشه! تو جملهٔ خبری آلمانی، جایگاه دوم مال فعله 😉",
     },
     {
       id: "l12-order",
       kind: "grammar-order",
-      lupiIntroFa:
-        "حالا با این ۴ کلمه یک جملهٔ درست بساز (دو ترتیب مختلف قبوله):",
-      promptFa: "جملهٔ «من امروز آلمانی یاد می‌گیرم» را مرتب کن.",
+      lupiIntroFa: "حالا با این ۴ تا کلمه پازل بساز 🧩 (دو جواب قبوله!)",
+      promptFa: "«من امروز آلمانی یاد می‌گیرم» رو بچین.",
       promptDe: "Heute lerne ich Deutsch / Ich lerne heute Deutsch",
       tokens: [
         { id: "ich", text: "Ich" },
@@ -455,12 +450,12 @@ const LESSON_12: LofiLesson = {
         ["ich", "lerne", "heute", "deutsch"],
         ["heute", "lerne", "ich", "deutsch"],
       ],
-      correctFeedbackFa: "عالی! هر دو ترتیبِ جایگاه دوم فعل کاملاً درست هستند.",
+      correctFeedbackFa: "بی‌نقص! هر دو ترتیبِ جایگاه دوم فعل عالین 🔥",
       wrongFeedbackFa:
-        "دقت کن فعل «lerne» حتماً دومین چیپ باشد: «Ich lerne heute Deutsch» یا «Heute lerne ich Deutsch».",
+        "بذار «lerne» حتماً دومین چیپ باشه — الان تقریباً حله! 💪",
     },
   ],
-  closingSummaryFa: "درس ۱۲ کامل شد! قاعدهٔ V2 را خوب تثبیت کردی.",
+  closingSummaryFa: "دمت گرم! درس ۱۲ رو قشنگ قورت دادی 🎉",
 };
 
 const LESSON_25: LofiLesson = {
@@ -471,30 +466,28 @@ const LESSON_25: LofiLesson = {
   status: "open",
   isFullSample: true,
   lupiWelcome: [
-    "توی درس ۲۵ با افعال جداشدنی آلمانی کار می‌کنیم؛ یعنی پیشوند فعل آخر جمله می‌نشیند.",
-    "سه تمرین کوتاه داری: تطبیق واژه، پر کردن دو جای خالی و یک پاسخ کوتاه در مکالمه.",
+    "تو درس ۲۵ فعل‌ها دو تیکه می‌شن! ✂️ پیشوند می‌پره ته جمله!",
   ],
   exercises: [
     {
       id: "l25-vocab",
       kind: "vocabulary-match",
-      lupiIntroFa: "تمرین اول: هر فعل جداشدنی را به معنی فارسی‌اش وصل کن.",
-      promptFa: "ابتدا یک واژهٔ آلمانی و سپس معادل فارسی آن را لمس کن.",
+      lupiIntroFa: "اول این سه تا رفیق جداشدنی رو جفت کن 🔗",
+      promptFa: "یه کلمه آلمانی، بعد معنی فارسیش!",
       pairs: [
         { id: "p-aufstehen", de: "aufstehen", fa: "بیدار شدن" },
         { id: "p-einkaufen", de: "einkaufen", fa: "خرید کردن" },
         { id: "p-anrufen", de: "anrufen", fa: "تلفن زدن" },
       ],
-      correctFeedbackFa: "عالی! معنی هر سه فعل جداشدنی را درست جفت کردی.",
+      correctFeedbackFa: "ایول! هر سه تا رو تمیز جفت کردی 🌟",
       wrongFeedbackFa:
-        "بعضی جفت‌ها اشتباه است. یک‌بار دیگر بررسی کن: aufstehen = بیدار شدن، einkaufen = خرید کردن، anrufen = تلفن زدن.",
+        "یه دور دیگه چک کن: aufstehen = بیدار شدن، einkaufen = خرید کردن، anrufen = تلفن زدن 😊",
     },
     {
       id: "l25-fill",
       kind: "fill-blank",
-      lupiIntroFa:
-        "تمرین دوم: جای خالی اول را با چیپ و دومی را با تایپ کوتاه کامل کن.",
-      promptFa: "جملهٔ «من ساعت ۷ بیدار می‌شوم» را کامل کن.",
+      lupiIntroFa: "اولی با چیپ، دومی با تایپ کوتاه ✍️",
+      promptFa: "«من ساعت ۷ بیدار می‌شوم» رو کامل کن.",
       templateDe: "Ich {{s1}} um 7 Uhr {{s2}}.",
       slots: [
         {
@@ -509,32 +502,28 @@ const LESSON_25: LofiLesson = {
         },
         {
           id: "s2",
-          label: "پیشوند آخر جمله",
+          label: "پیشوند آخر",
           mode: "text",
           correctValue: "auf",
         },
       ],
-      correctFeedbackFa:
-        "آفرین! «stehe» در جایگاه دوم و پیشوند «auf» در پایان جمله آمد.",
-      wrongFeedbackFa:
-        "برای «ich» صرف فعل «stehe» است و پیشوند فعل «aufstehen» در آخر جمله می‌شود «auf».",
+      correctFeedbackFa: "عالییی! «stehe» دوم و «auf» آخر جمله نشست 🎯",
+      wrongFeedbackFa: "برای «ich» می‌گیم «stehe» و ته جمله هم «auf» میاد 😉",
     },
     {
       id: "l25-context",
       kind: "context-response",
-      lupiIntroFa: "تمرین سوم: حالا از نوار پایین به سؤال دوستمون جواب بده.",
-      promptFa: "بگو ساعت ۷ بیدار می‌شوی (با فعل جداشدنی در پاسخ).",
+      lupiIntroFa: "و آخرین چالش! لینا منتظر جوابه 👇",
+      promptFa: "بگو ساعت ۷ بیدار می‌شی (با فعل جداشدنی!).",
       dialogue: [{ speaker: "Lina", text: "Wann stehst du morgens auf?" }],
       placeholderDe: "Ich stehe um 7 Uhr auf.",
       acceptedKeywords: ["stehe", "auf"],
       sampleAnswerDe: "Ich stehe um 7 Uhr auf.",
-      correctFeedbackFa:
-        "خیلی خوب! پیشوند «auf» را درست در انتهای جمله گذاشتی.",
-      wrongFeedbackFa:
-        "سعی کن هم «stehe» و هم پیشوند «auf» در انتهای جمله‌ات باشد.",
+      correctFeedbackFa: "عااالی! پیشوند «auf» رو دقیق گذاشتی آخر 🙌",
+      wrongFeedbackFa: "فقط یادت نره هم «stehe» و هم «auf» تو جمله‌ت باشن ✨",
     },
   ],
-  closingSummaryFa: "درس ۲۵ کامل شد! الگوی افعال جداشدنی را کاملاً تمرین کردی.",
+  closingSummaryFa: "ترکوندی! 🚀 درس ۲۵ هم رفت تو کارنامه!",
 };
 
 export const LOFI_LESSONS: LofiLesson[] = Array.from(
@@ -603,3 +592,20 @@ export const LOFI_LESSONS: LofiLesson[] = Array.from(
 );
 
 export const QUICK_JUMP_LESSONS = [1, 12, 25, 30, 31, 60] as const;
+
+export const LOFI_DAILY_GOALS = [
+  { id: "5m", label: "۵ دقیقه ⚡" },
+  { id: "10m", label: "۱۰ دقیقه 🔥" },
+  { id: "chill", label: "هرچی شد 😎" },
+] as const;
+
+export function pickPlayfulLoopyReply(userName?: string, seed = 0): string {
+  const who = userName?.trim() ? ` ${userName.trim()}` : " رفیق";
+  const pool = [
+    `گرفتمش${who}! 💌 لوپی همیشه گوش به زنگه!`,
+    `هه هه باحال بود${who}! 😄 بزن یه تمرین بترکونیم؟`,
+    `دمت گرم${who}! ✨ آماده‌ای ادامه بدیم؟`,
+  ];
+
+  return pool[Math.abs(seed) % pool.length]!;
+}

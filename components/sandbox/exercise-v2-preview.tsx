@@ -42,9 +42,9 @@ const SAMPLE_QUESTIONS: Record<
   }
 > = {
   choice: {
-    title: "انتخاب گزینه (Choice)",
-    cardLabel: "گام ۱: تشخیص الگو (Noticing)",
-    description: "انتخاب گزینهٔ درست با پشتیبانی از کلیپ کوتاه و کیبورد",
+    title: "انتخاب عبارت درست",
+    cardLabel: "گام ۱ · تشخیص در موقعیت",
+    description: "کلیپ کوتاه را بشنو و گزینهٔ مناسب را انتخاب کن.",
     question: {
       id: "sandbox-choice-1",
       revision: 1,
@@ -78,9 +78,9 @@ const SAMPLE_QUESTIONS: Record<
     },
   },
   "vocabulary-match": {
-    title: "تطبیق واژگان (Vocabulary Match)",
-    cardLabel: "گام ۱: یادآوری واژه",
-    description: "سازگاری عقب‌رو با فرمت { id, text }",
+    title: "تطبیق معنی واژه",
+    cardLabel: "گام ۱ · یادآوری واژه",
+    description: "برای هر واژهٔ آلمانی معادل فارسی درست را پیدا کن.",
     question: {
       id: "sandbox-vocab-1",
       revision: 1,
@@ -107,14 +107,15 @@ const SAMPLE_QUESTIONS: Record<
     },
   },
   "grammar-order": {
-    title: "پازل چندترتیبه (Grammar Order)",
-    cardLabel: "گام ۲: ساختار جمله (V2)",
-    description: "هر دو ترتیب درست جایگاه دوم فعل پذیرفته می‌شود",
+    title: "ساخت جملهٔ آلمانی",
+    cardLabel: "گام ۲ · ترتیب کلمات",
+    description: "کلمات را به ترتیب درست کنار هم بگذار.",
     question: {
       id: "sandbox-order-1",
       revision: 1,
       conceptId: "de.a1.verb-position.v2",
-      prompt: "Ich lerne heute Deutsch / Heute lerne ich Deutsch",
+      prompt: "جملهٔ «من امروز آلمانی یاد می‌گیرم» را بساز.",
+      instruction: "هر دو شروع درست با «Ich» یا «Heute» پذیرفته می‌شود.",
       gradingType: "token-order",
       options: [
         { id: "t-ich", text: "Ich" },
@@ -138,9 +139,9 @@ const SAMPLE_QUESTIONS: Record<
     },
   },
   "fill-blank": {
-    title: "تکمیل هدایت‌شده (Fill Blank)",
-    cardLabel: "گام ۲: تمرین هدایت‌شده (Guided)",
-    description: "ترکیب اسلات انتخابی و متنی با نوار حروف آلمانی",
+    title: "تکمیل جمله",
+    cardLabel: "گام ۲ · تمرین هدایت‌شده",
+    description: "بخش‌های خالی جمله را با انتخاب و تایپ کامل کن.",
     question: {
       id: "sandbox-slots-1",
       revision: 1,
@@ -188,9 +189,9 @@ const SAMPLE_QUESTIONS: Record<
     },
   },
   "context-response": {
-    title: "پاسخ در مکالمه (Context Response)",
-    cardLabel: "گام ۳: انتقال (Transfer)",
-    description: "مکالمه، ورودی متن آلمانی، کاراکترهای ویژه و ضبط محلی",
+    title: "پاسخ در مکالمه",
+    cardLabel: "گام ۳ · استفاده در گفت‌وگو",
+    description: "با توجه به مکالمهٔ کوتاه، پاسخ مناسب را بنویس.",
     question: {
       id: "sandbox-context-1",
       revision: 1,
@@ -231,6 +232,12 @@ export function ExerciseV2Preview({
   const spec = SAMPLE_QUESTIONS[exerciseKind];
   const isLocked = previewState === "locked";
   const currentResponse = responses[spec.question.id] ?? null;
+  const reviewState =
+    previewState === "graded-success"
+      ? "correct"
+      : previewState === "graded-error"
+        ? "wrong"
+        : "idle";
 
   const feedbackItems: GradedFeedbackItem[] =
     previewState === "graded-success"
@@ -241,14 +248,15 @@ export function ExerciseV2Preview({
 
   return (
     <div
-      className={`mx-auto flex w-full flex-col gap-3 p-4 ${mobileWidth ? "max-w-[390px]" : "max-w-[540px]"}`}
+      className={`mx-auto flex w-full flex-col gap-3 p-3 sm:p-4 ${mobileWidth ? "max-w-[390px]" : "max-w-[540px]"}`}
     >
       <BaseCard
         cardLabel={spec.cardLabel}
         title={spec.title}
         description={spec.description}
         isLocked={isLocked}
-        scrollContent
+        naturalHeight
+        isCompleted={previewState === "graded-success"}
         progressPercentage={previewState === "graded-success" ? 100 : 40}
         className="w-full"
         footerEnd={
@@ -256,18 +264,20 @@ export function ExerciseV2Preview({
             size="sm"
             variant="primary"
             isDisabled={isLocked}
+            className="min-h-11 rounded-xl px-5"
             data-no-drag
           >
-            بررسی در Sandbox
+            بررسی پاسخ
           </Button>
         }
       >
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3.5">
           <QuestionRenderer
             question={spec.question}
             kind={exerciseKind}
             response={currentResponse}
             disabled={isLocked}
+            reviewState={reviewState}
             onResponse={(next) =>
               setResponses((prev) => ({ ...prev, [spec.question.id]: next }))
             }
@@ -289,7 +299,7 @@ export function ExerciseV2Preview({
 
           {lastJumpMs !== null && (
             <p className="text-[11px] text-muted font-tabular" role="status">
-              درخواست پرش به توضیح مدرس: {lastJumpMs}ms
+              پرش به توضیح مدرس: {Math.round(lastJumpMs / 1000)} ثانیه
             </p>
           )}
         </div>

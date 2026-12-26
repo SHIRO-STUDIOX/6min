@@ -1,6 +1,6 @@
 "use client";
 
-import type { RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { Button } from "@heroui/react";
 
 const GERMAN_CHARS = ["ä", "ö", "ü", "ß"] as const;
@@ -20,6 +20,21 @@ export function GermanCharBar({
   isDisabled = false,
   className = "",
 }: GermanCharBarProps) {
+  const pendingCaretRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const caret = pendingCaretRef.current;
+    const el = inputRef.current;
+    if (caret === null || !el) return;
+    pendingCaretRef.current = null;
+    try {
+      el.focus({ preventScroll: true });
+      el.setSelectionRange(caret, caret);
+    } catch {
+      // Ignore browsers that disallow selection range on certain input states.
+    }
+  }, [value, inputRef]);
+
   const handleInsert = (char: string) => {
     if (isDisabled) return;
     const el = inputRef.current;
@@ -31,11 +46,14 @@ export function GermanCharBar({
       value.slice(0, safeStart) + char + value.slice(safeEnd);
     const nextCaret = safeStart + char.length;
 
+    pendingCaretRef.current = nextCaret;
     onChange(nextValue, char);
 
     if (el) {
       const restore = () => {
-        el.focus();
+        if (document.activeElement !== el) {
+          el.focus({ preventScroll: true });
+        }
         try {
           el.setSelectionRange(nextCaret, nextCaret);
         } catch {
@@ -43,7 +61,10 @@ export function GermanCharBar({
         }
       };
       if (typeof requestAnimationFrame === "function") {
-        requestAnimationFrame(restore);
+        requestAnimationFrame(() => {
+          restore();
+          requestAnimationFrame(restore);
+        });
       } else {
         restore();
       }
@@ -57,7 +78,7 @@ export function GermanCharBar({
       role="group"
       aria-label="کاراکترهای ویژه آلمانی"
       style={{ fontFeatureSettings: "normal" }}
-      className={`flex items-center gap-1.5 ${className}`.trim()}
+      className={`flex flex-wrap items-center gap-1.5 ${className}`.trim()}
     >
       {GERMAN_CHARS.map((char) => (
         <Button
@@ -72,7 +93,7 @@ export function GermanCharBar({
             event.preventDefault();
           }}
           onPress={() => handleInsert(char)}
-          className="min-w-9 px-2.5 font-medium"
+          className="min-h-11 min-w-11 rounded-xl border border-separator/70 bg-surface font-semibold text-foreground transition-colors motion-reduce:transition-none hover:border-accent/60 hover:bg-accent/10"
         >
           {char}
         </Button>

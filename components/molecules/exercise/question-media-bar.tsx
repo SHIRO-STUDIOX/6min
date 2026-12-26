@@ -205,9 +205,10 @@ export function QuestionMediaBar({
           }
           aria-label={isPlaying ? "توقف پخش" : "پخش رسانه"}
           onPress={handleTogglePlay}
+          className="min-h-11 min-w-11 shrink-0 rounded-xl"
           data-no-drag
         >
-          {isPlaying ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
+          {isPlaying ? <Pause className="size-4" /> : <Play className="size-4" />}
         </Button>
 
         {media.kind === "video-segment" && (
@@ -218,18 +219,19 @@ export function QuestionMediaBar({
             isDisabled={isDisabled || !videoUrl}
             aria-label="تکرار بازه"
             onPress={handleRepeatSegment}
+            className="min-h-11 min-w-11 shrink-0 rounded-xl"
             data-no-drag
           >
-            <RotateCcw className="size-3.5" />
+            <RotateCcw className="size-4" />
           </Button>
         )}
 
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2 text-[11px] text-muted">
             <span className="flex items-center gap-1 font-medium text-foreground">
-              <Volume2 className="size-3 shrink-0 text-accent" />
+              <Volume2 className="size-3.5 shrink-0 text-accent" />
               <span>
-                {media.kind === "audio" ? "Audio" : "Clip"}
+                {media.kind === "audio" ? "صوت" : "بخش ویدئو"}
               </span>
             </span>
             <span className="font-tabular">
@@ -258,7 +260,7 @@ export function QuestionMediaBar({
           isDisabled={isDisabled}
           aria-label={`سرعت پخش ${playbackRate} برابر`}
           onPress={() => setPlaybackRate((prev) => (prev === 1 ? 0.75 : 1))}
-          className="font-tabular min-w-12 px-2 text-[11px]"
+          className="font-tabular min-h-11 min-w-12 shrink-0 rounded-xl px-2.5 text-xs font-semibold"
           data-no-drag
         >
           {playbackRate === 1 ? "1x" : "0.75x"}

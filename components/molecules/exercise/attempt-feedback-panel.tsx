@@ -39,14 +39,14 @@ export function AttemptFeedbackPanel({
       data-feedback-panel
       dir="rtl"
       role="status"
-      className={`flex flex-col gap-2.5 rounded-2xl border p-3 text-xs ${
+      className={`flex flex-col gap-3 rounded-2xl border p-3.5 text-xs ${
         allCorrect
-          ? "border-success/40 bg-success/10"
-          : "border-warning/40 bg-surface-secondary/70"
+          ? "border-success/45 bg-success/10"
+          : "border-warning/45 bg-surface-secondary/70"
       } ${className}`.trim()}
     >
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 font-semibold text-foreground">
+        <div className="flex items-center gap-2 font-semibold text-foreground">
           {allCorrect ? (
             <CheckCircle2 className="size-4 text-success shrink-0" />
           ) : (
@@ -71,7 +71,7 @@ export function AttemptFeedbackPanel({
           {wrongItems.map((item) => (
             <li
               key={item.questionId}
-              className="flex flex-col gap-1 rounded-xl border border-separator/70 bg-surface/90 p-2.5 text-start"
+              className="flex flex-col gap-1.5 rounded-xl border border-separator/70 bg-surface p-3 text-start"
             >
               {item.userAnswerText && (
                 <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
@@ -79,19 +79,19 @@ export function AttemptFeedbackPanel({
                   <span
                     dir="ltr"
                     style={{ fontFeatureSettings: "normal" }}
-                    className="rounded-md bg-danger/10 px-1.5 py-0.5 font-medium text-danger"
+                    className="rounded-lg border border-danger/25 bg-danger/10 px-2 py-0.5 font-medium text-danger"
                   >
                     {item.userAnswerText}
                   </span>
                 </div>
               )}
               {item.feedback?.explanationFa && (
-                <p className="leading-relaxed text-foreground">
+                <p className="text-xs leading-relaxed text-foreground">
                   {item.feedback.explanationFa}
                 </p>
               )}
               {item.feedback?.commonMistakeHintFa && (
-                <p className="text-[11px] text-muted">
+                <p className="rounded-lg bg-surface-secondary/70 px-2.5 py-1.5 text-[11px] leading-relaxed text-muted">
                   نکته: {item.feedback.commonMistakeHintFa}
                 </p>
               )}
@@ -105,9 +105,9 @@ export function AttemptFeedbackPanel({
                       onPress={() =>
                         onJumpToTimestamp(item.feedback!.reviewTimestampMs!)
                       }
-                      className="h-7 px-2 text-[11px] text-accent"
+                      className="min-h-10 px-2.5 text-xs text-accent"
                     >
-                      <PlayCircle className="size-3.5" />
+                      <PlayCircle className="size-4" />
                       <span>دیدن توضیح مدرس</span>
                     </Button>
                   </div>
@@ -124,8 +124,9 @@ export function AttemptFeedbackPanel({
             variant="secondary"
             data-no-drag
             onPress={onRetry}
+            className="min-h-11 rounded-xl border border-separator/70 px-4"
           >
-            <RotateCcw className="size-3.5" />
+            <RotateCcw className="size-4" />
             <span>تلاش مجدد</span>
           </Button>
         </div>

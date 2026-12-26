@@ -89,9 +89,9 @@ export function GrammarCardView({
       case "ERROR":
         return "border-danger/60 bg-danger/10 ring-2 ring-danger/20 animate-pulse";
       case "CHECKING":
-        return "border-primary/50 bg-primary/5 ring-1 ring-primary/20";
+        return "border-accent/50 bg-accent/5 ring-1 ring-accent/20";
       case "READY_TO_CHECK":
-        return "border-primary/40 bg-surface-secondary/60";
+        return "border-accent/40 bg-surface-secondary/60";
       default:
         return "border-separator/70 bg-surface-secondary/40 hover:border-separator";
     }
@@ -195,7 +195,7 @@ export function GrammarCardView({
                 variant="ghost"
                 size="sm"
                 isIconOnly
-                onClick={resetCurrentSentence}
+                onPress={resetCurrentSentence}
                 aria-label="پاکسازی خط جمله جاری"
                 isDisabled={effectiveLocked || cardState === "CHECKING"}
                 className="text-muted hover:text-foreground"
@@ -254,10 +254,10 @@ export function GrammarCardView({
               variant="secondary"
               size="sm"
               isIconOnly
-              onClick={playCurrentSentenceAudio}
+              onPress={playCurrentSentenceAudio}
               aria-label="پخش تلفظ صوتی جمله"
               isDisabled={effectiveLocked}
-              className="shrink-0 size-8 rounded-xl text-muted hover:text-primary"
+              className="shrink-0 size-8 rounded-xl text-muted hover:text-accent"
             >
               <Volume2 className="size-4" />
             </Button>
@@ -309,7 +309,7 @@ export function GrammarCardView({
                     }}
                     aria-label={deferred ? `حذف ${token.text}` : undefined}
                     title="لمس برای بازگشت به مخزن"
-                    className={`h-8 px-3 rounded-xl border text-xs sm:text-[13px] font-medium transition-all duration-150 active:scale-95 flex items-center gap-1 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary ${tokenColorClass}`}
+                    className={`h-8 px-3 rounded-xl border text-xs sm:text-[13px] font-medium transition-all duration-150 active:scale-95 flex items-center gap-1 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent ${tokenColorClass}`}
                   >
                     <span>{token.text}</span>
                     {isSuccess && <Check className="size-3" />}
@@ -338,7 +338,7 @@ export function GrammarCardView({
                 return (
                   <div
                     key={`slot-${token.id}`}
-                    className="h-8 px-3 rounded-xl border border-dashed border-separator/60 bg-default-100/20 text-transparent text-xs sm:text-[13px] font-medium select-none pointer-events-none"
+                    className="h-8 px-3 rounded-xl border border-dashed border-separator/60 bg-surface-secondary/20 text-transparent text-xs sm:text-[13px] font-medium select-none pointer-events-none"
                     aria-hidden="true"
                   >
                     {token.text}
@@ -355,7 +355,7 @@ export function GrammarCardView({
                     onInteract?.();
                     selectBankToken(token);
                   }}
-                  className="h-8 px-3 rounded-xl border border-separator/80 bg-surface hover:bg-surface-secondary active:scale-95 text-foreground text-xs sm:text-[13px] font-medium shadow-xs transition-all duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="h-8 px-3 rounded-xl border border-separator/80 bg-surface hover:bg-surface-secondary active:scale-95 text-foreground text-xs sm:text-[13px] font-medium shadow-xs transition-all duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   {token.text}
                 </button>

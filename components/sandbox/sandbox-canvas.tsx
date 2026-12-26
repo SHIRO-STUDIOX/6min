@@ -104,7 +104,7 @@ class CanvasErrorBoundary extends React.Component<
               کامپوننت انتخابی با مقادیر فعلی پراپ‌ها دچار خطای رندرینگ شد.
             </p>
           </div>
-          <pre className="p-3 bg-black/10 dark:bg-black/40 rounded-xl text-[10px] text-danger font-mono text-left max-w-full overflow-x-auto" dir="ltr">
+          <pre className="p-3 bg-black/10 dark:bg-black/40 rounded-xl text-[10px] text-danger font-mono text-end max-w-full overflow-x-auto" dir="ltr">
             {this.state.error?.message}
           </pre>
         </div>
@@ -226,18 +226,18 @@ export function SandboxCanvas() {
   return (
     <main
       ref={containerRef}
-      className="flex-1 h-full overflow-auto relative flex flex-col items-center justify-start p-4 sm:p-8 bg-default-100/40 select-none transition-all"
+      className="flex-1 h-full overflow-auto relative flex flex-col items-center justify-start p-4 sm:p-8 bg-surface-secondary/40 select-none transition-all"
       style={getBackgroundStyle()}
     >
       {/* 1. نشانگر رزولوشن و ابعاد زنده بالای بوم */}
-      <div className="sticky top-2 z-20 flex items-center gap-2 px-3 py-1 rounded-full bg-background/90 backdrop-blur-md border border-default-200/80 shadow-md text-[11px] font-mono text-muted mb-4">
+      <div className="sticky top-2 z-20 flex items-center gap-2 px-3 py-1 rounded-full bg-background/90 backdrop-blur-md border border-separator/80 shadow-md text-[11px] font-mono text-muted mb-4">
         <span className="font-bold text-foreground">ابعاد بوم:</span>
         <span className="font-bold text-accent font-tabular">
           {activeWidthStr === "100%" ? "100% (پاسخگو)" : activeWidthStr}
         </span>
-        <span className="text-default-300">|</span>
+        <span className="text-muted">|</span>
         <span>زوم: {zoom}٪</span>
-        <span className="text-default-300">|</span>
+        <span className="text-muted">|</span>
         <span className="uppercase text-[9px] font-bold text-success">
           {isRTL ? "RTL (فارسی)" : "LTR"}
         </span>
@@ -267,7 +267,7 @@ export function SandboxCanvas() {
             aria-valuenow={customWidth}
             onKeyDown={(event) => { if (event.key === "ArrowLeft" || event.key === "ArrowRight") { event.preventDefault(); setCustomWidth(Math.min(1920, Math.max(320, customWidth + (event.key === "ArrowRight" ? 10 : -10)))); setViewportMode("custom"); } }}
             onMouseDown={() => setIsResizing(true)}
-            className="absolute -left-3.5 top-1/2 -translate-y-1/2 w-7 h-16 rounded-full bg-background/90 border border-default-300 hover:border-accent shadow-lg flex items-center justify-center cursor-ew-resize opacity-0 hover:opacity-100 transition-opacity z-30 group"
+            className="absolute -left-3.5 top-1/2 -translate-y-1/2 w-7 h-16 rounded-full bg-background/90 border border-separator hover:border-accent shadow-lg flex items-center justify-center cursor-ew-resize opacity-0 hover:opacity-100 transition-opacity z-30 group"
             title="درگ جهت تغییر عرض بوم"
           >
             <MoveHorizontal className="size-3.5 text-muted group-hover:text-accent" />
@@ -279,10 +279,10 @@ export function SandboxCanvas() {
             data-brand={brandPreset}
             dir={isRTL ? "rtl" : "ltr"}
             style={brandColorStyles[brandPreset] || {}}
-            className="@container w-full min-h-[360px] rounded-3xl bg-background/95 border border-default-200/80 shadow-2xl overflow-hidden flex flex-col relative transition-all"
+            className="@container w-full min-h-[360px] rounded-3xl bg-background/95 border border-separator/80 shadow-2xl overflow-hidden flex flex-col relative transition-all"
           >
             {/* نوار بالایی ماک‌آپ (نوار عنوان شبیه‌ساز) */}
-            <div className="h-9 px-4 bg-default-100/60 border-b border-default-200/60 flex items-center justify-between text-xs select-none">
+            <div className="h-9 px-4 bg-surface-secondary/60 border-b border-separator/60 flex items-center justify-between text-xs select-none">
               <div className="flex items-center gap-2">
                 <div className="flex items-center gap-1.5">
                   <div className="size-2.5 rounded-full bg-danger/70" />
@@ -328,7 +328,7 @@ export function SandboxCanvas() {
             aria-valuenow={customWidth}
             onKeyDown={(event) => { if (event.key === "ArrowLeft" || event.key === "ArrowRight") { event.preventDefault(); setCustomWidth(Math.min(1920, Math.max(320, customWidth + (event.key === "ArrowRight" ? 10 : -10)))); setViewportMode("custom"); } }}
             onMouseDown={() => setIsResizing(true)}
-            className="absolute -right-3.5 top-1/2 -translate-y-1/2 w-7 h-16 rounded-full bg-background/90 border border-default-300 hover:border-accent shadow-lg flex items-center justify-center cursor-ew-resize opacity-0 hover:opacity-100 transition-opacity z-30 group"
+            className="absolute -right-3.5 top-1/2 -translate-y-1/2 w-7 h-16 rounded-full bg-background/90 border border-separator hover:border-accent shadow-lg flex items-center justify-center cursor-ew-resize opacity-0 hover:opacity-100 transition-opacity z-30 group"
             title="درگ جهت تغییر عرض بوم"
           >
             <MoveHorizontal className="size-3.5 text-muted group-hover:text-accent" />

@@ -4,11 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { LofiPostCardThread, LofiPreCardThread } from "./lofi-chat-thread";
 import { LofiComposer } from "./lofi-composer";
-import { LofiLupiIntro } from "./lofi-lupi-intro";
+import { LofiLupiIntro, type LoopyToneId } from "./lofi-lupi-intro";
 import {
   createInitialLessonState,
   LOFI_LESSONS,
   normalizeGermanText,
+  pickPlayfulLoopyReply,
   type LofiChatBubble,
   type LofiLessonState,
 } from "./lofi-mock-data";
@@ -16,6 +17,8 @@ import { LofiTopBar } from "./lofi-top-bar";
 import { LofiStickyMiniBar, LofiVideoRail } from "./lofi-video-rail";
 
 const INTRO_STORAGE_KEY = "shish-lofi-intro-seen";
+const NAME_STORAGE_KEY = "shish-lofi-user-name";
+const GOAL_STORAGE_KEY = "shish-lofi-daily-goal";
 
 function buildInitialStates(): Record<number, LofiLessonState> {
   const map: Record<number, LofiLessonState> = {};
@@ -29,6 +32,9 @@ function buildInitialStates(): Record<number, LofiLessonState> {
 
 export function LofiShell() {
   const [showIntro, setShowIntro] = useState(true);
+  const [userName, setUserName] = useState("");
+  const [dailyGoalId, setDailyGoalId] = useState<string | null>(null);
+  const [loopyTone, setLoopyTone] = useState<LoopyToneId>("friendly");
   const [activeLessonNumber, setActiveLessonNumber] = useState(1);
   const [stickyMiniBar, setStickyMiniBar] = useState(true);
   const [mobileFrame, setMobileFrame] = useState(false);
@@ -47,14 +53,36 @@ export function LofiShell() {
     return `${prefix}-${msgCounterRef.current}`;
   }, []);
 
-  // Optional sessionStorage memory for Lupi intro.
+  // Restore saved onboarding picks without auto-skipping the intro screen while testing.
   useEffect(() => {
     try {
-      if (window.sessionStorage.getItem(INTRO_STORAGE_KEY) === "1") {
-        setShowIntro(false);
-      }
+      const savedName = window.sessionStorage.getItem(NAME_STORAGE_KEY);
+      const savedGoal = window.sessionStorage.getItem(GOAL_STORAGE_KEY);
+
+      if (savedName) setUserName(savedName);
+      if (savedGoal) setDailyGoalId(savedGoal);
     } catch {
       // Ignore storage access errors in restricted environments.
+    }
+  }, []);
+
+  const handleSaveUserName = useCallback((name: string) => {
+    setUserName(name);
+
+    try {
+      window.sessionStorage.setItem(NAME_STORAGE_KEY, name);
+    } catch {
+      // Ignore storage errors.
+    }
+  }, []);
+
+  const handleSelectDailyGoal = useCallback((goalId: string) => {
+    setDailyGoalId(goalId);
+
+    try {
+      window.sessionStorage.setItem(GOAL_STORAGE_KEY, goalId);
+    } catch {
+      // Ignore storage errors.
     }
   }, []);
 
@@ -91,9 +119,9 @@ export function LofiShell() {
     return () => window.clearInterval(timer);
   }, [activeLessonNumber, activeState.isPlaying, showIntro]);
 
-  const handleStartFromIntro = () => {
+  const handleStartFromIntro = (lessonNumber = 1) => {
     setShowIntro(false);
-    setActiveLessonNumber(1);
+    setActiveLessonNumber(Math.max(1, Math.min(60, lessonNumber)));
     setChatScrolled(false);
 
     try {
@@ -322,7 +350,7 @@ export function LofiShell() {
     const lupiReply: LofiChatBubble = {
       id: nextId("fl"),
       role: "lupi",
-      text: "پیام تستت رسید — فعلاً روی وایرفریم هستیم!",
+      text: pickPlayfulLoopyReply(userName, msgCounterRef.current),
     };
 
     setLessonStates((prev) => {
@@ -360,7 +388,7 @@ export function LofiShell() {
     const lupiReply: LofiChatBubble = {
       id: nextId("vl"),
       role: "lupi",
-      text: "پیام تستت رسید — فعلاً روی وایرفریم هستیم!",
+      text: pickPlayfulLoopyReply(userName, msgCounterRef.current),
     };
 
     setLessonStates((prev) => {
@@ -435,7 +463,15 @@ export function LofiShell() {
           data-lofi-frame={mobileFrame ? "mobile-390" : "full"}
         >
           {showIntro ? (
-            <LofiLupiIntro onStart={handleStartFromIntro} />
+            <LofiLupiIntro
+              dailyGoalId={dailyGoalId}
+              loopyTone={loopyTone}
+              userName={userName}
+              onSaveUserName={handleSaveUserName}
+              onSelectDailyGoal={handleSelectDailyGoal}
+              onSelectTone={setLoopyTone}
+              onStart={handleStartFromIntro}
+            />
           ) : (
             <>
               {showMiniBar && (
@@ -459,6 +495,7 @@ export function LofiShell() {
                 <LofiPreCardThread
                   lesson={activeLesson}
                   mobileFrame={mobileFrame}
+                  userName={userName}
                 />
 
                 <div ref={railAnchorRef} className="w-full">
@@ -477,6 +514,7 @@ export function LofiShell() {
                   lesson={activeLesson}
                   mobileFrame={mobileFrame}
                   state={activeState}
+                  userName={userName}
                   onGoNextLesson={() =>
                     handleSelectLesson(activeLessonNumber + 1)
                   }

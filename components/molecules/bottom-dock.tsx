@@ -59,7 +59,7 @@ export function BottomDock({
           <m.div
             layout
             transition={MORPH_SPRINGS.fluid}
-            className="flex items-center gap-1.5 p-[6px] rounded-full bg-surface/80 backdrop-blur-xl"
+            className="flex items-center gap-1.5 p-1.5 rounded-full bg-surface/80 backdrop-blur-xl"
           >
             {items.map((item) => {
               const isActive = selected === item.id;

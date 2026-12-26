@@ -130,10 +130,10 @@ export function CompletionCard({
             variant="ghost"
             size="sm"
             isIconOnly
-            onClick={replay}
+            onPress={replay}
             aria-label="بازپخش انیمیشن پاداش"
             isDisabled={isPendingTransition}
-            className="text-default-500 hover:text-foreground"
+            className="text-muted hover:text-foreground"
           >
             <RestartIcon className="size-4" />
           </Button>
@@ -151,7 +151,7 @@ export function CompletionCard({
           size="sm"
           isDisabled={cardState === "ENTERING" || isPendingTransition}
           isPending={isPendingTransition}
-          onClick={handleProceedNext}
+          onPress={handleProceedNext}
           className={`font-semibold text-xs sm:text-sm px-4 h-9 sm:h-10 transition-all ${
             isReady ? "shadow-md shadow-primary/25 scale-[1.02]" : ""
           }`}

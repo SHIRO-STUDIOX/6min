@@ -3,7 +3,7 @@
 import type { CSSProperties } from "react";
 
 import { memo, useCallback, useEffect, useRef } from "react";
-import { Button } from "@heroui/react";
+import { Button, ProgressBar } from "@heroui/react";
 
 import {
   formatMmSs,
@@ -166,19 +166,19 @@ const LofiVideoCard = memo(function LofiVideoCard({
                   {Math.round(progress)}%
                 </span>
               </div>
-              <div
+              <ProgressBar
                 aria-label={`پیشرفت ویدیوی درس ${padLessonNumber(lesson.number)}`}
-                aria-valuemax={100}
-                aria-valuemin={0}
-                aria-valuenow={progress}
-                className="h-1.5 w-full overflow-hidden rounded-full bg-surface-tertiary"
-                role="progressbar"
+                className="w-full"
+                color="default"
+                dir="ltr"
+                maxValue={100}
+                minValue={0}
+                value={progress}
               >
-                <div
-                  className="h-full rounded-full bg-foreground transition-all duration-300 motion-reduce:transition-none"
-                  style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
-                />
-              </div>
+                <ProgressBar.Track className="h-1.5 w-full overflow-hidden rounded-full bg-surface-tertiary">
+                  <ProgressBar.Fill className="bg-foreground" />
+                </ProgressBar.Track>
+              </ProgressBar>
               {isActive && (
                 <div className="flex justify-end pt-1">
                   <Button
@@ -421,7 +421,7 @@ export function LofiVideoRail({
       <div className="relative mx-auto w-full" style={stageVars}>
         <div
           ref={railRef}
-          className="flex snap-x snap-mandatory items-stretch gap-[6px] overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory items-stretch gap-1.5 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           style={{
             WebkitMaskImage: edgeMask,
             maskImage: edgeMask,

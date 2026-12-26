@@ -238,7 +238,7 @@ export function MorphPopover({
         role="dialog"
         aria-label={dialogAriaLabel}
         data-morph-card={id}
-        className={`morph-card-surface bg-default/90 backdrop-blur-xl border border-border overflow-hidden shadow-none ${cardClassName}`}
+        className={`morph-card-surface bg-surface-secondary/90 backdrop-blur-xl border border-border overflow-hidden shadow-none ${cardClassName}`}
         style={{ borderRadius: cardRadius }}
       >
         <m.div
@@ -262,7 +262,7 @@ export function MorphPopover({
             <m.div
               layoutId={id}
               transition={MORPH_SPRINGS.collapse}
-              className="absolute inset-0 pointer-events-none bg-default"
+              className="absolute inset-0 pointer-events-none bg-surface-secondary"
               style={{ borderRadius: triggerRadius }}
               aria-hidden="true"
             />

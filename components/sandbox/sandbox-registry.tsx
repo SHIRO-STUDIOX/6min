@@ -1222,7 +1222,7 @@ export const sandboxRegistry: SandboxComponent[] = [
       },
     ],
     render: (props) => (
-      <div className="w-full min-h-[360px] relative rounded-3xl overflow-hidden bg-background flex flex-col items-center justify-start pb-12 border border-default-200/60 shadow-inner">
+      <div className="w-full min-h-[360px] relative rounded-3xl overflow-hidden bg-background flex flex-col items-center justify-start pb-12 border border-separator/60 shadow-inner">
         {/* ۱. پس‌زمینه رنگارنگ برای تست افکت گلس و بلور */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden select-none">
           <div className="absolute -top-10 right-10 size-72 rounded-full bg-gradient-to-br from-accent/40 via-purple-500/30 to-pink-500/20 blur-3xl" />
@@ -1412,7 +1412,7 @@ export const sandboxRegistry: SandboxComponent[] = [
         props.step5Status || "upcoming",
       ];
       return (
-        <div className="w-full min-h-[300px] relative rounded-3xl overflow-hidden bg-background flex flex-col items-center justify-center p-8 border border-default-200/60 shadow-inner">
+        <div className="w-full min-h-[300px] relative rounded-3xl overflow-hidden bg-background flex flex-col items-center justify-center p-8 border border-separator/60 shadow-inner">
           {/* پس‌زمینه ابری/آسمان کلاس درس برای سنجش ترنسپرنسی کپسول شیشه‌ای */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden select-none">
             <div className="absolute top-4 right-1/4 size-72 rounded-full bg-gradient-to-br from-blue-500/25 via-indigo-500/20 to-sky-400/20 blur-3xl" />
@@ -1461,11 +1461,11 @@ export const sandboxRegistry: SandboxComponent[] = [
         type: "select",
         defaultValue: "fill-blank",
         options: [
-          { label: "Choice", value: "choice" },
-          { label: "Vocabulary Match", value: "vocabulary-match" },
-          { label: "Grammar Order", value: "grammar-order" },
-          { label: "Fill Blank (Slots)", value: "fill-blank" },
-          { label: "Context Response", value: "context-response" },
+          { label: "انتخاب گزینه", value: "choice" },
+          { label: "تطبیق واژگان", value: "vocabulary-match" },
+          { label: "ساخت جمله", value: "grammar-order" },
+          { label: "تکمیل جمله", value: "fill-blank" },
+          { label: "پاسخ در مکالمه", value: "context-response" },
         ],
       },
       {
@@ -1474,10 +1474,10 @@ export const sandboxRegistry: SandboxComponent[] = [
         type: "select",
         defaultValue: "ready",
         options: [
-          { label: "Ready", value: "ready" },
-          { label: "Locked", value: "locked" },
-          { label: "Graded-Success", value: "graded-success" },
-          { label: "Graded-Error", value: "graded-error" },
+          { label: "آماده پاسخ", value: "ready" },
+          { label: "قفل‌شده", value: "locked" },
+          { label: "پاسخ درست", value: "graded-success" },
+          { label: "پاسخ غلط", value: "graded-error" },
         ],
       },
       {

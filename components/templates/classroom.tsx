@@ -347,7 +347,7 @@ export function Classroom({
               >
                 <div
                   dir="ltr"
-                  className={`flex gap-[6px] items-stretch ${drag ? "" : "motion-safe:transition-transform motion-safe:duration-200"}`}
+                  className={`flex gap-1.5 items-stretch ${drag ? "" : "motion-safe:transition-transform motion-safe:duration-200"}`}
                   style={{
                     paddingInline: "var(--stage-pad)",
                     transform: `translateX(calc(-${index} * (var(--card-width) + 6px) + ${drag}px))`,

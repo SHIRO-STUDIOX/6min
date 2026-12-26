@@ -26,7 +26,7 @@ it("renders borderless 6px-padded dock with capsule active item and circular ico
 
   const nav = screen.getByRole("navigation", { name: "ناوبری اصلی" });
   const pill = nav.firstElementChild as HTMLElement;
-  expect(pill.className).toContain("p-[6px]");
+  expect(pill.className).toContain("p-1.5");
   expect(pill.className).not.toContain("border-separator");
 
   const mapBtn = screen.getByRole("button", { name: "نقشه" });

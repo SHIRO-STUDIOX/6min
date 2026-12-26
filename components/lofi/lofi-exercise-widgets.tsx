@@ -10,7 +10,7 @@ import type {
 } from "./lofi-mock-data";
 
 import { useState } from "react";
-import { Button } from "@heroui/react";
+import { Button, Input } from "@heroui/react";
 
 export interface LofiExerciseWidgetProps {
   exercise: LofiExercise;
@@ -507,21 +507,22 @@ function FillBlankWidget({
           const isActive = activeSlotId === slotId;
 
           return (
-            <button
+            <Button
               key={`s-${slotId}`}
-              className={`inline-flex min-h-9 min-w-[4.25rem] items-center justify-center rounded-xl border-0 px-3 text-sm font-semibold ${
+              className={`inline-flex h-9 min-h-9 min-w-[4.25rem] items-center justify-center rounded-xl border-0 px-3 text-sm font-semibold shadow-none ${
                 isActive
                   ? "bg-foreground text-background"
                   : current
                     ? "bg-surface-tertiary text-foreground"
                     : "bg-surface text-muted"
               }`}
-              disabled={isSolved}
-              type="button"
-              onClick={() => setActiveSlotId(slotId)}
+              isDisabled={isSolved}
+              size="sm"
+              variant="secondary"
+              onPress={() => setActiveSlotId(slotId)}
             >
               {current || slot?.label || "___"}
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -569,17 +570,16 @@ function FillBlankWidget({
           }
 
           return (
-            <input
+            <Input
               key={slot.id}
               aria-label={slot.label}
               autoComplete="off"
-              className="min-h-11 w-full rounded-2xl border-0 bg-surface-secondary px-4 text-sm text-foreground placeholder:text-muted focus:bg-surface-tertiary focus:outline-none"
+              className="min-h-11 w-full rounded-2xl border-0 bg-surface-secondary px-4 text-sm text-foreground shadow-none placeholder:text-muted focus:bg-surface-tertiary focus:outline-none"
               dir="ltr"
               disabled={isSolved}
               lang="de"
               placeholder={slot.label}
               spellCheck={false}
-              style={{ fontFeatureSettings: "normal" }}
               type="text"
               value={val}
               onChange={(event) => {

@@ -23,6 +23,7 @@ const compat = new FlatCompat({
 });
 
 export default defineConfig([globalIgnores([
+    "panel/**",
     ".now/*",
     ".heroui-docs/**",
     "test-results/**",

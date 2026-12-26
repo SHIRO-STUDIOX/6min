@@ -54,7 +54,7 @@ export function SandboxInspectDrawer() {
 
   if (!isInspectOpen) {
     return (
-      <div className="h-8 px-4 border-t border-default-200/70 bg-background/90 backdrop-blur-md flex items-center justify-between z-30 select-none">
+      <div className="h-8 px-4 border-t border-separator/70 bg-background/90 backdrop-blur-md flex items-center justify-between z-30 select-none">
         <div className="flex items-center gap-2">
           <Code2 className="size-3.5 text-accent" />
           <span className="text-xs font-bold text-foreground">
@@ -78,12 +78,12 @@ export function SandboxInspectDrawer() {
   }
 
   return (
-    <footer className="h-64 border-t border-default-200/70 bg-background/95 backdrop-blur-xl flex flex-col shrink-0 z-30 select-none overflow-hidden transition-all duration-300">
+    <footer className="h-64 border-t border-separator/70 bg-background/95 backdrop-blur-xl flex flex-col shrink-0 z-30 select-none overflow-hidden transition-all duration-300">
       {/* 1. نوار ابزار بالای دراور بازرسی */}
-      <div className="h-10 px-4 border-b border-default-200/60 flex items-center justify-between gap-3 bg-default-50/70">
+      <div className="h-10 px-4 border-b border-separator/60 flex items-center justify-between gap-3 bg-surface-secondary/70">
         <div className="flex items-center gap-3">
           {/* تب‌های دراور */}
-          <div className="flex items-center gap-1 p-0.5 rounded-xl bg-default-200/50">
+          <div className="flex items-center gap-1 p-0.5 rounded-xl bg-surface-tertiary/50">
             <button
               type="button"
               onClick={() => setInspectTab("code")}
@@ -124,12 +124,12 @@ export function SandboxInspectDrawer() {
             </button>
           </div>
 
-          <div className="h-4 w-px bg-default-200 hidden md:block" />
+          <div className="h-4 w-px bg-surface-tertiary hidden md:block" />
 
           {/* مسیر فایل در پروژه */}
           <div className="hidden lg:flex items-center gap-1.5 text-xs text-muted">
             <span className="font-medium text-foreground">مسیر فایل:</span>
-            <span className="font-mono text-[11px] bg-default-100 px-2 py-0.5 rounded-lg text-foreground/80" dir="ltr">
+            <span className="font-mono text-[11px] bg-surface-secondary px-2 py-0.5 rounded-lg text-foreground/80" dir="ltr">
               {selectedComponent.filePath}
             </span>
           </div>
@@ -141,7 +141,7 @@ export function SandboxInspectDrawer() {
           <button
             type="button"
             onClick={() => handleCopy(selectedComponent.filePath, "path")}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-default-100 hover:bg-default-200 text-xs font-medium text-foreground transition-colors cursor-pointer"
+            className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-surface-secondary hover:bg-surface-tertiary text-xs font-medium text-foreground transition-colors cursor-pointer"
             title="کپی مسیر فایل در سورس پروژه"
           >
             {copiedKey === "path" ? (
@@ -161,7 +161,7 @@ export function SandboxInspectDrawer() {
           <button
             type="button"
             onClick={() => handleCopy(importStatement, "import")}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-default-100 hover:bg-default-200 text-xs font-medium text-foreground transition-colors cursor-pointer"
+            className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-surface-secondary hover:bg-surface-tertiary text-xs font-medium text-foreground transition-colors cursor-pointer"
             title="کپی دستور Import کامپوننت"
           >
             {copiedKey === "import" ? (
@@ -201,7 +201,7 @@ export function SandboxInspectDrawer() {
           <button
             type="button"
             onClick={() => setIsInspectOpen(false)}
-            className="p-1 rounded-lg text-muted hover:text-foreground hover:bg-default-100 transition-colors cursor-pointer"
+            className="p-1 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary transition-colors cursor-pointer"
             title="بستن پنل بازرسی"
           >
             <ChevronDown className="size-4" />
@@ -215,7 +215,7 @@ export function SandboxInspectDrawer() {
         {inspectTab === "code" && (
           <div className="h-full flex flex-col">
             <pre
-              className="p-4 rounded-2xl bg-default-100/60 dark:bg-black/40 border border-default-200/60 font-mono text-xs text-foreground overflow-x-auto leading-relaxed"
+              className="p-4 rounded-2xl bg-surface-secondary/60 dark:bg-black/40 border border-separator/60 font-mono text-xs text-foreground overflow-x-auto leading-relaxed"
               dir="ltr"
             >
               <code>{generatedCode}</code>
@@ -231,9 +231,9 @@ export function SandboxInspectDrawer() {
                 این کامپوننت از ساختار کپسوله‌شده و استیت‌های اختصاصی بهره می‌برد و پراپ ورودی تعریف‌شده ندارد.
               </p>
             ) : (
-              <table className="w-full text-right text-xs border-collapse">
+              <table className="w-full text-start text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-default-200 text-muted font-bold text-[11px]">
+                  <tr className="border-b border-separator text-muted font-bold text-[11px]">
                     <th className="py-2 px-3">نام پراپ</th>
                     <th className="py-2 px-3">نوع داده (Type)</th>
                     <th className="py-2 px-3">مقدار پیش‌فرض</th>
@@ -245,7 +245,7 @@ export function SandboxInspectDrawer() {
                   {selectedComponent.propDefinitions.map((prop) => (
                     <tr
                       key={prop.name}
-                      className="border-b border-default-100 hover:bg-default-100/40 transition-colors"
+                      className="border-b border-separator hover:bg-surface-secondary/40 transition-colors"
                     >
                       <td className="py-2 px-3 font-mono font-bold text-accent" dir="ltr">
                         {prop.name}
@@ -280,7 +280,7 @@ export function SandboxInspectDrawer() {
               {selectedComponent.dependencies.map((dep) => (
                 <div
                   key={dep}
-                  className="px-3 py-1.5 rounded-xl bg-default-100 border border-default-200/80 flex items-center gap-1.5 text-xs text-foreground font-mono"
+                  className="px-3 py-1.5 rounded-xl bg-surface-secondary border border-separator/80 flex items-center gap-1.5 text-xs text-foreground font-mono"
                 >
                   <Package className="size-3 text-accent" />
                   <span>{dep}</span>

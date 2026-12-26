@@ -148,7 +148,7 @@ export function VideoCard({
               variant="ghost"
               size="sm"
               isIconOnly
-              onClick={handleRestart}
+              onPress={handleRestart}
               aria-label="مشاهده مجدد ویدیو"
               className="text-muted hover:text-foreground"
             >

@@ -92,11 +92,11 @@ export function DictationCard({
       case "ERROR":
         return "border-danger/60 bg-danger/5 ring-2 ring-danger/20 animate-pulse";
       case "EVALUATING":
-        return "border-primary/50 bg-primary/5 ring-1 ring-primary/20";
+        return "border-accent/50 bg-accent/5 ring-1 ring-accent/20";
       case "TYPING":
         return "border-accent/60 bg-background ring-1 ring-accent/20";
       default:
-        return "border-default-200/80 bg-content2/30 hover:border-default-300";
+        return "border-separator/80 bg-surface-secondary/30 hover:border-separator";
     }
   }, [cardState]);
 
@@ -190,10 +190,10 @@ export function DictationCard({
             variant="ghost"
             size="sm"
             isIconOnly
-            onClick={resetAll}
+            onPress={resetAll}
             aria-label="شروع مجدد املای صوتی"
             isDisabled={effectiveLocked}
-            className="text-default-500 hover:text-foreground"
+            className="text-muted hover:text-foreground"
           >
             <RestartIcon className="size-4" />
           </Button>
@@ -204,7 +204,7 @@ export function DictationCard({
               variant="ghost"
               size="sm"
               isIconOnly
-              onClick={resetCurrent}
+              onPress={resetCurrent}
               aria-label="پاکسازی ورودی جاری"
               isDisabled={effectiveLocked || cardState === "EVALUATING"}
               className="text-muted hover:text-foreground"
@@ -277,13 +277,13 @@ export function DictationCard({
             <Button
               variant={isAudioPlaying ? "primary" : "secondary"}
               size="md"
-              onClick={() => playAudio()}
+              onPress={() => playAudio()}
               isDisabled={effectiveLocked && !isAudioPlaying}
               aria-label="پخش تلفظ صوتی"
               className={`h-9 px-3 rounded-xl font-medium text-xs flex items-center gap-1.5 transition-all ${
                 isAudioPlaying
                   ? "shadow-md shadow-primary/30 animate-pulse"
-                  : "text-foreground hover:text-primary"
+                  : "text-foreground hover:text-accent"
               }`}
             >
               {isAudioPlaying ? (
@@ -384,7 +384,7 @@ export function DictationCard({
                   disabled={effectiveLocked || isCompleted}
                   onClick={() => insertSpecialCharacter(char)}
                   title={`افزودن کاراکتر ${char}`}
-                  className="h-6 min-w-6 px-1.5 rounded-lg border border-separator/80 bg-surface-secondary hover:bg-surface-tertiary active:scale-95 text-foreground font-mono text-xs font-bold transition-all cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-primary select-none flex items-center justify-center shadow-2xs"
+                  className="h-6 min-w-6 px-1.5 rounded-lg border border-separator/80 bg-surface-secondary hover:bg-surface-tertiary active:scale-95 text-foreground font-mono text-xs font-bold transition-all cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-accent select-none flex items-center justify-center shadow-2xs"
                 >
                   {char}
                 </button>
@@ -424,7 +424,7 @@ export function DictationCard({
             size="md"
             fullWidth
             isDisabled={isSubmitDisabled}
-            onClick={submitAnswer}
+            onPress={submitAnswer}
             className={`font-semibold text-xs sm:text-sm h-10 transition-all ${
               inputBuffer.trim().length > 0 && cardState === "TYPING"
                 ? "shadow-md shadow-primary/20"

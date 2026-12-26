@@ -52,9 +52,9 @@ export function SandboxSidebarCatalog() {
   }, []);
 
   return (
-    <aside className="w-full h-full border-l border-default-200/70 bg-background/95 backdrop-blur-xl flex flex-col shrink-0 select-none z-30 overflow-hidden">
+    <aside className="w-full h-full border-l border-separator/70 bg-background/95 backdrop-blur-xl flex flex-col shrink-0 select-none z-30 overflow-hidden">
       {/* 1. سربرگ کاتالوگ و سرچ */}
-      <div className="p-3.5 border-b border-default-200/60 flex flex-col gap-3">
+      <div className="p-3.5 border-b border-separator/60 flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Layers className="size-4 text-accent" />
@@ -75,7 +75,7 @@ export function SandboxSidebarCatalog() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="جستجو بر اساس نام یا ویژگی..."
-            className="w-full py-1.5 px-2 bg-default-100/70 rounded-xl text-xs placeholder:text-muted/70 focus:outline-none"
+            className="w-full py-1.5 px-2 bg-surface-secondary/70 rounded-xl text-xs placeholder:text-muted/70 focus:outline-none"
           />
           {searchQuery ? (
             <button
@@ -87,7 +87,7 @@ export function SandboxSidebarCatalog() {
             </button>
           ) : (
             <InputGroup.Suffix className="px-2">
-              <Kbd className="text-[9px] py-0.5 px-1 bg-default-200/60 text-muted">⌘K</Kbd>
+              <Kbd className="text-[9px] py-0.5 px-1 bg-surface-tertiary/60 text-muted">⌘K</Kbd>
             </InputGroup.Suffix>
           )}
         </InputGroup>
@@ -105,7 +105,7 @@ export function SandboxSidebarCatalog() {
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 ${
                   isActive
                     ? "bg-accent text-accent-foreground font-bold shadow-xs"
-                    : "bg-default-100/60 text-muted hover:text-foreground hover:bg-default-100"
+                    : "bg-surface-secondary/60 text-muted hover:text-foreground hover:bg-surface-secondary"
                 }`}
               >
                 <Icon className="size-3" />
@@ -149,7 +149,7 @@ export function SandboxSidebarCatalog() {
                 className={`group relative p-2.5 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col gap-1.5 ${
                   isSelected
                     ? "bg-accent/10 border-accent/60 shadow-xs ring-1 ring-accent/30"
-                    : "bg-default-50/50 hover:bg-default-100/70 border-default-200/50 hover:border-default-300/80"
+                    : "bg-surface-secondary/50 hover:bg-surface-secondary/70 border-separator/50 hover:border-separator/80"
                 }`}
               >
                 {/* ردیف بالا: نام و ستاره */}
@@ -186,7 +186,7 @@ export function SandboxSidebarCatalog() {
                 {/* ردیف وسط: نام انگلیسی و مسیر */}
                 <div className="flex items-center justify-between text-[11px] text-muted">
                   <span className="font-mono text-[10px] text-muted/80">{`<${comp.name} />`}</span>
-                  <span className="text-[9px] uppercase px-1.5 py-0.5 rounded bg-default-200/50 text-muted-foreground font-semibold">
+                  <span className="text-[9px] uppercase px-1.5 py-0.5 rounded bg-surface-tertiary/50 text-muted-foreground font-semibold">
                     {comp.category}
                   </span>
                 </div>
@@ -197,7 +197,7 @@ export function SandboxSidebarCatalog() {
                     {comp.tags.slice(0, 3).map((tag) => (
                       <span
                         key={tag}
-                        className="text-[9px] px-1.5 py-0.2 rounded-md bg-default-200/40 text-muted/80"
+                        className="text-[9px] px-1.5 py-0.2 rounded-md bg-surface-tertiary/40 text-muted/80"
                       >
                         #{tag}
                       </span>
@@ -211,7 +211,7 @@ export function SandboxSidebarCatalog() {
       </div>
 
       {/* 3. پاورقی کاتالوگ: مسیر جاری */}
-      <div className="p-2.5 border-t border-default-200/60 bg-default-100/40 flex items-center justify-between text-[10px] text-muted">
+      <div className="p-2.5 border-t border-separator/60 bg-surface-secondary/40 flex items-center justify-between text-[10px] text-muted">
         <span className="truncate max-w-[200px]" dir="ltr">
           {filteredComponents.find((c) => c.id === selectedId)?.filePath}
         </span>

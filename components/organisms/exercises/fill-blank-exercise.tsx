@@ -2,9 +2,11 @@
 
 import { useMemo, useRef, useState } from "react";
 import { Button, InputGroup, Label, TextField } from "@heroui/react";
+import { X } from "lucide-react";
 import type { PublicQuestion, SlotDefinition } from "@/lib/contracts/content";
 import { QuestionMediaBar } from "@/components/molecules/exercise/question-media-bar";
 import { GermanCharBar } from "@/components/molecules/exercise/german-char-bar";
+import type { ExerciseReviewState } from "./choice-exercise";
 
 type TemplatePart =
   | { type: "text"; value: string }
@@ -39,6 +41,7 @@ export interface FillBlankExerciseProps {
   onSlotsChange?: (nextSlots: Record<string, string>) => void;
   videoUrl?: string;
   isDisabled?: boolean;
+  reviewState?: ExerciseReviewState;
   className?: string;
 }
 
@@ -50,6 +53,7 @@ export function FillBlankExercise({
   onSlotsChange,
   videoUrl,
   isDisabled = false,
+  reviewState = "idle",
   className = "",
 }: FillBlankExerciseProps) {
   const isSlotsMode =
@@ -88,6 +92,13 @@ export function FillBlankExercise({
     onSlotsChange({ ...slotsValue, [slotId]: value });
   };
 
+  const clearSlot = (slotId: string) => {
+    if (!onSlotsChange) return;
+    const next = { ...slotsValue };
+    delete next[slotId];
+    onSlotsChange(next);
+  };
+
   const hasAnyTextSlot = slots.some((slot) => slot.inputMode === "text");
   const focusedTextSlot =
     activeSlot?.inputMode === "text"
@@ -98,11 +109,18 @@ export function FillBlankExercise({
     ? (slotInputRefs.current[focusedTextSlot.id] ?? null)
     : null;
 
+  const sentenceFrameClass =
+    reviewState === "correct"
+      ? "border-success/50 bg-success/8"
+      : reviewState === "wrong"
+        ? "border-danger/50 bg-danger/8"
+        : "border-separator/70 bg-surface-secondary/45";
+
   return (
     <div
       data-no-drag
       data-exercise-view="fill-blank"
-      className={`flex flex-col gap-3 ${className}`.trim()}
+      className={`flex flex-col gap-3.5 ${className}`.trim()}
     >
       {question.media && (
         <QuestionMediaBar
@@ -113,22 +131,25 @@ export function FillBlankExercise({
       )}
 
       <div className="flex flex-col gap-1 text-start" dir="rtl">
-        <p className="text-sm font-semibold text-foreground leading-relaxed">
+        <p className="text-sm sm:text-[15px] font-semibold text-foreground leading-relaxed">
           {question.prompt}
         </p>
         {question.instruction && (
-          <p className="text-xs text-muted">{question.instruction}</p>
+          <p className="text-xs text-muted leading-relaxed">{question.instruction}</p>
         )}
       </div>
 
       {!isSlotsMode ? (
-        <div className="flex flex-col gap-2" data-no-drag>
+        <div
+          className="flex flex-col gap-2 rounded-2xl border border-separator/70 bg-surface-secondary/40 p-3"
+          data-no-drag
+        >
           <TextField
             value={textValue}
             onChange={(next) => onTextChange?.(next)}
             isDisabled={isDisabled}
           >
-            <Label className="text-xs text-muted">پاسخ آلمانی</Label>
+            <Label className="text-xs font-medium text-muted">پاسخ آلمانی</Label>
             <InputGroup>
               <InputGroup.Input
                 ref={plainInputRef}
@@ -138,6 +159,13 @@ export function FillBlankExercise({
                 spellCheck={false}
                 data-no-drag
                 style={{ fontFeatureSettings: "normal" }}
+                className={`min-h-11 text-sm ${
+                  reviewState === "correct"
+                    ? "border-success/60"
+                    : reviewState === "wrong"
+                      ? "border-danger/60"
+                      : ""
+                }`}
                 placeholder="Antwort eingeben..."
               />
             </InputGroup>
@@ -156,7 +184,7 @@ export function FillBlankExercise({
             dir="ltr"
             lang="de"
             style={{ fontFeatureSettings: "normal" }}
-            className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-separator/70 bg-surface-secondary/50 p-3 text-sm leading-relaxed text-foreground"
+            className={`flex flex-wrap items-center gap-x-2 gap-y-2.5 rounded-2xl border p-4 text-[15px] font-medium leading-loose text-foreground transition-colors motion-reduce:transition-none ${sentenceFrameClass}`}
           >
             {templateParts.map((part, index) => {
               if (part.type === "text") {
@@ -182,20 +210,32 @@ export function FillBlankExercise({
                   data-slot-id={slot.id}
                   data-active={isActive ? "true" : "false"}
                   onClick={() => {
+                    if (isActive && currentValue) {
+                      clearSlot(slot.id);
+                      return;
+                    }
                     setActiveSlotId(slot.id);
                     if (slot.inputMode === "text") {
                       slotInputRefs.current[slot.id]?.focus();
                     }
                   }}
-                  className={`inline-flex min-w-16 items-center justify-center rounded-xl border px-2.5 py-0.5 text-xs font-semibold transition-colors ${
+                  aria-label={
+                    currentValue
+                      ? `${slot.label ?? slot.id}: ${displayLabel}`
+                      : `جای خالی ${slot.label ?? slot.id}`
+                  }
+                  className={`inline-flex min-h-9 min-w-[4.5rem] items-center justify-center gap-1 rounded-xl border-2 px-3 py-1 text-sm font-semibold transition-all motion-reduce:transition-none ${
                     isActive
-                      ? "border-accent bg-accent/15 text-accent ring-1 ring-accent/30"
+                      ? "border-accent bg-accent/15 text-accent ring-2 ring-accent/25"
                       : currentValue
-                        ? "border-separator bg-surface text-foreground"
-                        : "border-dashed border-separator bg-surface/60 text-muted"
+                        ? "border-separator bg-surface text-foreground hover:border-accent/50"
+                        : "border-dashed border-separator bg-surface/70 text-muted hover:border-accent/40"
                   }`}
                 >
-                  {displayLabel}
+                  <span>{displayLabel}</span>
+                  {currentValue && !isDisabled && (
+                    <X className="size-3 shrink-0 opacity-60" aria-hidden="true" />
+                  )}
                 </button>
               );
             })}
@@ -210,10 +250,10 @@ export function FillBlankExercise({
                 return (
                   <div
                     key={slot.id}
-                    className={`rounded-2xl border p-2.5 transition-colors ${
+                    className={`flex flex-col gap-2 rounded-2xl border p-3 transition-colors motion-reduce:transition-none ${
                       isActive
-                        ? "border-accent/60 bg-accent/5"
-                        : "border-separator/70 bg-surface-secondary/30"
+                        ? "border-accent/60 bg-accent/6"
+                        : "border-separator/70 bg-surface-secondary/35"
                     }`}
                   >
                     <TextField
@@ -221,7 +261,7 @@ export function FillBlankExercise({
                       onChange={(next) => updateSlot(slot.id, next)}
                       isDisabled={isDisabled}
                     >
-                      <Label className="text-xs text-muted">
+                      <Label className="text-xs font-medium text-muted">
                         {slot.label ?? slot.id}
                       </Label>
                       <InputGroup>
@@ -237,10 +277,20 @@ export function FillBlankExercise({
                           data-slot-input={slot.id}
                           style={{ fontFeatureSettings: "normal" }}
                           onFocus={() => setActiveSlotId(slot.id)}
+                          className="min-h-11 text-sm"
                           placeholder="..."
                         />
                       </InputGroup>
                     </TextField>
+
+                    {focusedTextSlot?.id === slot.id && hasAnyTextSlot && (
+                      <GermanCharBar
+                        inputRef={activeTextSlotRef}
+                        value={slotsValue[slot.id] ?? ""}
+                        onChange={(next) => updateSlot(slot.id, next)}
+                        isDisabled={isDisabled}
+                      />
+                    )}
                   </div>
                 );
               }
@@ -248,16 +298,16 @@ export function FillBlankExercise({
               return (
                 <div
                   key={slot.id}
-                  className={`flex flex-col gap-1.5 rounded-2xl border p-2.5 transition-colors ${
+                  className={`flex flex-col gap-2 rounded-2xl border p-3 transition-colors motion-reduce:transition-none ${
                     isActive
-                      ? "border-accent/60 bg-accent/5"
-                      : "border-separator/70 bg-surface-secondary/30"
+                      ? "border-accent/60 bg-accent/6"
+                      : "border-separator/70 bg-surface-secondary/35"
                   }`}
                 >
-                  <span className="text-start text-xs text-muted" dir="rtl">
-                    {slot.label ?? slot.id}
+                  <span className="text-start text-xs font-medium text-muted" dir="rtl">
+                    انتخاب برای «{slot.label ?? slot.id}»
                   </span>
-                  <div className="flex flex-wrap gap-1.5" dir="ltr">
+                  <div className="flex flex-wrap gap-2" dir="ltr">
                     {(slot.options ?? []).map((opt) => {
                       const selected = currentValue === opt.id;
                       return (
@@ -272,6 +322,11 @@ export function FillBlankExercise({
                             updateSlot(slot.id, opt.id);
                           }}
                           style={{ fontFeatureSettings: "normal" }}
+                          className={`min-h-11 min-w-20 rounded-xl border px-4 text-sm font-semibold shadow-none transition-all motion-reduce:transition-none ${
+                            selected
+                              ? "border-accent bg-accent text-accent-foreground"
+                              : "border-separator/70 bg-surface text-foreground hover:border-accent/50"
+                          }`}
                         >
                           {opt.text}
                         </Button>
@@ -282,15 +337,6 @@ export function FillBlankExercise({
               );
             })}
           </div>
-
-          {hasAnyTextSlot && focusedTextSlot && (
-            <GermanCharBar
-              inputRef={activeTextSlotRef}
-              value={slotsValue[focusedTextSlot.id] ?? ""}
-              onChange={(next) => updateSlot(focusedTextSlot.id, next)}
-              isDisabled={isDisabled}
-            />
-          )}
         </div>
       )}
     </div>

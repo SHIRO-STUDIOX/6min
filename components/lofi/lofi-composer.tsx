@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@heroui/react";
+import { Button, Input } from "@heroui/react";
 
 import { formatMmSs } from "./lofi-mock-data";
 
@@ -162,7 +162,7 @@ export function LofiComposer({
         )}
 
         {isRecording ? (
-          <div className="flex w-full items-center justify-between gap-2 rounded-full bg-surface/85 p-[6px] backdrop-blur-xl">
+          <div className="flex w-full items-center justify-between gap-2 rounded-full bg-surface/85 p-1.5 backdrop-blur-xl">
             <div className="flex items-center gap-2 px-3">
               <span
                 aria-hidden="true"
@@ -196,7 +196,7 @@ export function LofiComposer({
             </div>
           </div>
         ) : (
-          <div className="flex w-full items-center gap-1.5 rounded-full bg-surface/85 p-[6px] backdrop-blur-xl">
+          <div className="flex w-full items-center gap-1.5 rounded-full bg-surface/85 p-1.5 backdrop-blur-xl">
             <Button
               aria-label="ضبط ویس تستی"
               className="h-10 min-h-10 shrink-0 rounded-full border-0 bg-surface-secondary/80 px-3.5 text-xs font-medium text-foreground shadow-none hover:bg-surface-tertiary"
@@ -208,17 +208,16 @@ export function LofiComposer({
               ویس
             </Button>
 
-            <input
+            <Input
               ref={inputRef}
               aria-label={placeholder}
               autoComplete="off"
-              className="h-10 min-h-10 min-w-0 flex-1 rounded-full border-0 bg-transparent px-3 text-sm text-foreground placeholder:text-muted focus:outline-none disabled:opacity-50"
+              className="h-10 min-h-10 min-w-0 flex-1 rounded-full border-0 bg-transparent px-3 text-sm text-foreground shadow-none placeholder:text-muted focus:outline-none disabled:opacity-50"
               dir={germanMode ? "ltr" : "rtl"}
               disabled={disabled}
               lang={germanMode ? "de" : "fa"}
               placeholder={placeholder}
               spellCheck={false}
-              style={germanMode ? { fontFeatureSettings: "normal" } : undefined}
               type="text"
               value={text}
               onChange={(event) => setText(event.target.value)}

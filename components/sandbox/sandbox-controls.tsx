@@ -37,9 +37,9 @@ export function SandboxControls() {
   const { propDefinitions, presets } = selectedComponent;
 
   return (
-    <aside className="w-full h-full border-r border-default-200/70 bg-background/95 backdrop-blur-xl flex flex-col shrink-0 select-none z-30 overflow-hidden">
+    <aside className="w-full h-full border-r border-separator/70 bg-background/95 backdrop-blur-xl flex flex-col shrink-0 select-none z-30 overflow-hidden">
       {/* 1. سربرگ پنل کنترل */}
-      <div className="p-3.5 border-b border-default-200/60 flex items-center justify-between">
+      <div className="p-3.5 border-b border-separator/60 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <SlidersHorizontal className="size-4 text-accent" />
           <h2 className="text-xs font-black text-foreground">کنترل پراپ‌ها و وضعیت</h2>
@@ -48,7 +48,7 @@ export function SandboxControls() {
         <button
           type="button"
           onClick={resetProps}
-          className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-muted hover:text-foreground hover:bg-default-100 transition-colors cursor-pointer"
+          className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-muted hover:text-foreground hover:bg-surface-secondary transition-colors cursor-pointer"
           title="بازنشانی تمام پراپ‌ها به حالت پیش‌فرض"
         >
           <RotateCcw className="size-3" />
@@ -58,7 +58,7 @@ export function SandboxControls() {
 
       {/* 2. پریست‌های سریع وضعیت (Quick Presets) */}
       {presets && presets.length > 0 && (
-        <div className="p-3 border-b border-default-200/50 bg-default-100/30 flex flex-col gap-2">
+        <div className="p-3 border-b border-separator/50 bg-surface-secondary/30 flex flex-col gap-2">
           <span className="text-[10px] font-bold text-muted">پریست‌های آماده وضعیت:</span>
           <div className="flex flex-wrap gap-1.5">
             {presets.map((preset) => (
@@ -66,7 +66,7 @@ export function SandboxControls() {
                 key={preset.name}
                 type="button"
                 onClick={() => applyPreset(preset.props)}
-                className="px-2 py-1 rounded-xl text-[11px] font-medium bg-default-200/60 hover:bg-accent/15 hover:text-accent border border-default-300/50 hover:border-accent/40 transition-all cursor-pointer"
+                className="px-2 py-1 rounded-xl text-[11px] font-medium bg-surface-tertiary/60 hover:bg-accent/15 hover:text-accent border border-separator/50 hover:border-accent/40 transition-all cursor-pointer"
               >
                 {preset.label}
               </button>
@@ -78,7 +78,7 @@ export function SandboxControls() {
       {/* 3. لیست کنترل‌های داینامیک */}
       <div className="flex-1 overflow-y-auto p-3.5 flex flex-col gap-4">
         {selectedComponent.id === "liquid-button" && (
-          <div className="p-3 rounded-2xl bg-default-50/70 border border-default-200/60 flex flex-col gap-2">
+          <div className="p-3 rounded-2xl bg-surface-secondary/70 border border-separator/60 flex flex-col gap-2">
             <span className="text-xs font-bold">ذخیره و بازیابی تنظیمات</span>
             <div className="flex gap-2 flex-wrap">
               <Button size="sm" variant="secondary" onPress={() => { setJsonText(JSON.stringify(componentProps, null, 2)); setJsonMessage("JSON آماده است."); }}>ساخت JSON</Button>
@@ -101,12 +101,12 @@ export function SandboxControls() {
                 } catch { setJsonMessage("JSON یا مقدار پراپ نامعتبر است."); }
               }}>اعمال JSON</Button>
             </div>
-            <textarea aria-label="تنظیمات JSON" dir="ltr" value={jsonText} onChange={(event) => setJsonText(event.target.value)} rows={4} className="w-full rounded-lg border border-default-200 bg-background p-2 font-mono text-xs" />
+            <textarea aria-label="تنظیمات JSON" dir="ltr" value={jsonText} onChange={(event) => setJsonText(event.target.value)} rows={4} className="w-full rounded-lg border border-separator bg-background p-2 font-mono text-xs" />
             <span role="status" className="text-xs text-muted">{jsonMessage}</span>
           </div>
         )}
         {propDefinitions.length === 0 ? (
-          <div className="flex flex-col items-center justify-center p-6 text-center gap-3 my-auto bg-default-50 rounded-2xl border border-default-200/60 text-muted">
+          <div className="flex flex-col items-center justify-center p-6 text-center gap-3 my-auto bg-surface-secondary rounded-2xl border border-separator/60 text-muted">
             <div className="p-3 rounded-2xl bg-accent/10 text-accent">
               <Sparkles className="size-6" />
             </div>
@@ -116,7 +116,7 @@ export function SandboxControls() {
                 این کامپوننت دارای منطق داخلی و استیت‌های تعاملی کامل است و به صورت خودکار با کاربر در بوم مرکزی تعامل می‌کند.
               </p>
             </div>
-            <div className="text-[10px] font-mono bg-default-200/60 px-2 py-1 rounded text-muted-foreground" dir="ltr">
+            <div className="text-[10px] font-mono bg-surface-tertiary/60 px-2 py-1 rounded text-muted-foreground" dir="ltr">
               {selectedComponent.filePath}
             </div>
           </div>
@@ -127,7 +127,7 @@ export function SandboxControls() {
             return (
               <div
                 key={propDef.name}
-                className="p-3 rounded-2xl bg-default-50/70 border border-default-200/60 flex flex-col gap-2.5"
+                className="p-3 rounded-2xl bg-surface-secondary/70 border border-separator/60 flex flex-col gap-2.5"
               >
                 {/* ردیف برچسب و نام فنی */}
                 <div className="flex items-center justify-between">
@@ -147,9 +147,11 @@ export function SandboxControls() {
                       onChange={(val) => updateProp(propDef.name, val)}
                       aria-label={propDef.label}
                     >
-                      <Switch.Control>
-                        <Switch.Thumb />
-                      </Switch.Control>
+                      <Switch.Content>
+                        <Switch.Control>
+                          <Switch.Thumb />
+                        </Switch.Control>
+                      </Switch.Content>
                     </Switch>
                   </div>
                 )}
@@ -160,7 +162,7 @@ export function SandboxControls() {
                     <select
                       value={String(currentValue)}
                       onChange={(e) => updateProp(propDef.name, e.target.value)}
-                      className="w-full py-1.5 px-2.5 rounded-xl bg-background border border-default-200 text-xs font-medium text-foreground focus:outline-none focus:border-accent"
+                      className="w-full py-1.5 px-2.5 rounded-xl bg-background border border-separator text-xs font-medium text-foreground focus:outline-none focus:border-accent"
                     >
                       {propDef.options.map((opt) => (
                         <option key={String(opt.value)} value={String(opt.value)}>
@@ -178,7 +180,7 @@ export function SandboxControls() {
                       value={String(currentValue || "")}
                       onChange={(e) => updateProp(propDef.name, e.target.value)}
                       placeholder={propDef.placeholder || "مقدار متنی را وارد کنید..."}
-                      className="w-full py-1.5 px-2.5 rounded-xl bg-background border border-default-200 text-xs"
+                      className="w-full py-1.5 px-2.5 rounded-xl bg-background border border-separator text-xs"
                     />
 
                     {/* نمونه‌های متنی فارسی */}
@@ -189,7 +191,7 @@ export function SandboxControls() {
                           key={sample}
                           type="button"
                           onClick={() => updateProp(propDef.name, sample)}
-                          className="text-[9px] px-1.5 py-0.5 rounded bg-default-200/50 hover:bg-accent/15 hover:text-accent text-muted whitespace-nowrap cursor-pointer"
+                          className="text-[9px] px-1.5 py-0.5 rounded bg-surface-tertiary/50 hover:bg-accent/15 hover:text-accent text-muted whitespace-nowrap cursor-pointer"
                         >
                           {sample}
                         </button>
@@ -222,7 +224,7 @@ export function SandboxControls() {
                         const value = Number(event.target.value);
                         if (Number.isFinite(value)) updateProp(propDef.name, Math.max(propDef.min ?? -Infinity, Math.min(propDef.max ?? Infinity, value)));
                       }}
-                      className="w-20 rounded-lg border border-default-200 bg-background px-2 py-1 text-xs font-tabular"
+                      className="w-20 rounded-lg border border-separator bg-background px-2 py-1 text-xs font-tabular"
                     />
                   </div>
                 )}
@@ -238,7 +240,7 @@ export function SandboxControls() {
       </div>
 
       {/* 4. پاورقی پنل کنترل: اطلاعات سریع */}
-      <div className="p-3 border-t border-default-200/60 bg-default-100/30 flex items-center justify-between text-[11px]">
+      <div className="p-3 border-t border-separator/60 bg-surface-secondary/30 flex items-center justify-between text-[11px]">
         <span className="text-muted">تعداد پراپ‌های فعال:</span>
         <span className="font-bold text-accent font-tabular">
           {Object.keys(componentProps).length}

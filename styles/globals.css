@@ -103,66 +103,46 @@
    ========================================================================== */
 @layer base {
   [data-brand="default"] {
-    --accent: oklch(0.58 0.22 260);
-    --accent-foreground: oklch(1 0 0);
-    --primary: oklch(0.58 0.22 260);
-    --primary-foreground: oklch(1 0 0);
-    --focus: oklch(0.58 0.22 260);
-    --link: oklch(0.58 0.22 260);
+    --accent: oklch(0.6204 0.195 253.83);
+    --accent-foreground: oklch(0.9911 0 0);
+    --focus: var(--accent);
+    --link: var(--foreground);
   }
 
   [data-brand="emerald"] {
     --accent: oklch(0.65 0.20 155);
     --accent-foreground: oklch(1 0 0);
-    --primary: oklch(0.65 0.20 155);
-    --primary-foreground: oklch(1 0 0);
-    --focus: oklch(0.65 0.20 155);
-    --link: oklch(0.65 0.20 155);
+    --focus: var(--accent);
   }
 
   [data-brand="indigo"] {
     --accent: oklch(0.58 0.23 275);
     --accent-foreground: oklch(1 0 0);
-    --primary: oklch(0.58 0.23 275);
-    --primary-foreground: oklch(1 0 0);
-    --focus: oklch(0.58 0.23 275);
-    --link: oklch(0.58 0.23 275);
+    --focus: var(--accent);
   }
 
   [data-brand="violet"] {
     --accent: oklch(0.60 0.25 300);
     --accent-foreground: oklch(1 0 0);
-    --primary: oklch(0.60 0.25 300);
-    --primary-foreground: oklch(1 0 0);
-    --focus: oklch(0.60 0.25 300);
-    --link: oklch(0.60 0.25 300);
+    --focus: var(--accent);
   }
 
   [data-brand="amber"] {
     --accent: oklch(0.75 0.18 65);
     --accent-foreground: oklch(0.18 0.05 65);
-    --primary: oklch(0.75 0.18 65);
-    --primary-foreground: oklch(0.18 0.05 65);
-    --focus: oklch(0.75 0.18 65);
-    --link: oklch(0.75 0.18 65);
+    --focus: var(--accent);
   }
 
   [data-brand="rose"] {
     --accent: oklch(0.62 0.24 15);
     --accent-foreground: oklch(1 0 0);
-    --primary: oklch(0.62 0.24 15);
-    --primary-foreground: oklch(1 0 0);
-    --focus: oklch(0.62 0.24 15);
-    --link: oklch(0.62 0.24 15);
+    --focus: var(--accent);
   }
 
   [data-brand="cyan"] {
     --accent: oklch(0.70 0.16 210);
     --accent-foreground: oklch(0.15 0.05 210);
-    --primary: oklch(0.70 0.16 210);
-    --primary-foreground: oklch(0.15 0.05 210);
-    --focus: oklch(0.70 0.16 210);
-    --link: oklch(0.70 0.16 210);
+    --focus: var(--accent);
   }
 }
 

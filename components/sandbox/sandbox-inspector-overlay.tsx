@@ -304,9 +304,9 @@ export function SandboxInspectorOverlay({
           left: `${Math.max(10, Math.min(rect.left, (containerRef.current?.clientWidth || 800) - 340))}px`,
         }}
       >
-        <div className="w-80 p-3.5 rounded-3xl bg-background/95 dark:bg-default-900/95 backdrop-blur-3xl border border-default-200/80 shadow-2xl flex flex-col gap-2.5 text-xs text-foreground ring-1 ring-black/10 dark:ring-white/10 animate-in fade-in zoom-in-95 duration-100">
+        <div className="w-80 p-3.5 rounded-3xl bg-background/95 dark:bg-surface/95 backdrop-blur-3xl border border-separator/80 shadow-2xl flex flex-col gap-2.5 text-xs text-foreground ring-1 ring-black/10 dark:ring-white/10 animate-in fade-in zoom-in-95 duration-100">
           {/* هدر کارت: تگ، ابعاد و دکمه بستن */}
-          <div className="flex items-center justify-between pb-2 border-b border-default-200/60">
+          <div className="flex items-center justify-between pb-2 border-b border-separator/60">
             <div className="flex items-center gap-2">
               <span className="px-2 py-0.5 rounded-lg bg-accent/15 text-accent font-mono font-bold text-[11px]">
                 &lt;{tagName}&gt;
@@ -326,7 +326,7 @@ export function SandboxInspectorOverlay({
                 <button
                   type="button"
                   onClick={() => setIsPinned(false)}
-                  className="p-1 rounded-lg text-muted hover:text-foreground hover:bg-default-100 transition-colors cursor-pointer"
+                  className="p-1 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary transition-colors cursor-pointer"
                   title="خروج از حالت قفل"
                 >
                   <X className="size-3.5" />
@@ -337,7 +337,7 @@ export function SandboxInspectorOverlay({
 
           {/* بخش ابعاد و پدینگ/مارجین */}
           <div className="grid grid-cols-2 gap-2 text-[11px]">
-            <div className="p-2 rounded-xl bg-default-100/60 flex flex-col gap-0.5">
+            <div className="p-2 rounded-xl bg-surface-secondary/60 flex flex-col gap-0.5">
               <span className="text-[9px] text-muted uppercase font-bold flex items-center gap-1">
                 <Box className="size-3 text-accent" />
                 پدینگ (Padding)
@@ -347,7 +347,7 @@ export function SandboxInspectorOverlay({
               </span>
             </div>
 
-            <div className="p-2 rounded-xl bg-default-100/60 flex flex-col gap-0.5">
+            <div className="p-2 rounded-xl bg-surface-secondary/60 flex flex-col gap-0.5">
               <span className="text-[9px] text-muted uppercase font-bold flex items-center gap-1">
                 <Layers className="size-3 text-cyan-500" />
                 ردیوس (Radius)
@@ -359,7 +359,7 @@ export function SandboxInspectorOverlay({
           </div>
 
           {/* بخش رنگ‌ها (پس‌زمینه و کادر) */}
-          <div className="flex flex-col gap-1.5 pt-1 border-t border-default-200/50">
+          <div className="flex flex-col gap-1.5 pt-1 border-t border-separator/50">
             <span className="text-[9px] text-muted uppercase font-bold flex items-center gap-1">
               <Palette className="size-3 text-pink-500" />
               رنگ‌ها و سطوح (Colors & Borders)
@@ -367,7 +367,7 @@ export function SandboxInspectorOverlay({
 
             <div className="flex flex-col gap-1">
               {/* رنگ پس‌زمینه */}
-              <div className="flex items-center justify-between p-1.5 rounded-xl hover:bg-default-100/50 transition-colors">
+              <div className="flex items-center justify-between p-1.5 rounded-xl hover:bg-surface-secondary/50 transition-colors">
                 <div className="flex items-center gap-2">
                   <span
                     className="size-4 rounded-md border border-black/20 shadow-xs flex-shrink-0"
@@ -388,7 +388,7 @@ export function SandboxInspectorOverlay({
 
               {/* رنگ کادر */}
               {styles.borderWidth !== "0px" && (
-                <div className="flex items-center justify-between p-1.5 rounded-xl hover:bg-default-100/50 transition-colors">
+                <div className="flex items-center justify-between p-1.5 rounded-xl hover:bg-surface-secondary/50 transition-colors">
                   <div className="flex items-center gap-2">
                     <span
                       className="size-4 rounded-md border border-black/20 shadow-xs flex-shrink-0"
@@ -411,7 +411,7 @@ export function SandboxInspectorOverlay({
           </div>
 
           {/* بخش تایپوگرافی (اگر متن داشته باشد) */}
-          <div className="flex flex-col gap-1 pt-1 border-t border-default-200/50">
+          <div className="flex flex-col gap-1 pt-1 border-t border-separator/50">
             <span className="text-[9px] text-muted uppercase font-bold flex items-center gap-1">
               <Type className="size-3 text-amber-500" />
               تایپوگرافی (Typography)
@@ -424,7 +424,7 @@ export function SandboxInspectorOverlay({
 
           {/* بخش افکت‌ها و فیلترها (اگر داشته باشد) */}
           {(styles.backdropFilter !== "none" || styles.boxShadow !== "none") && (
-            <div className="flex flex-col gap-1 pt-1 border-t border-default-200/50">
+            <div className="flex flex-col gap-1 pt-1 border-t border-separator/50">
               <span className="text-[9px] text-muted uppercase font-bold flex items-center gap-1">
                 <Sparkles className="size-3 text-violet-500" />
                 افکت‌ها و فیلترها (Effects)
@@ -445,7 +445,7 @@ export function SandboxInspectorOverlay({
           )}
 
           {/* راهنمای کلیک */}
-          <div className="text-[9px] text-muted/80 text-center pt-1 border-t border-default-200/40">
+          <div className="text-[9px] text-muted/80 text-center pt-1 border-t border-separator/40">
             {isPinned ? "کلید Esc یا کلیک بیرون جهت رهاسازی" : "کلیک روی المان برای قفل کردن این کارت"}
           </div>
         </div>

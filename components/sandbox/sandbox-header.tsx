@@ -78,12 +78,12 @@ export function SandboxHeader() {
   const isDark = resolvedTheme === "dark";
 
   return (
-    <header className="h-14 w-full overflow-x-auto px-4 border-b border-default-200/70 bg-background/80 backdrop-blur-xl flex items-center justify-between gap-4 z-40 select-none shrink-0">
+    <header className="h-14 w-full overflow-x-auto px-4 border-b border-separator/70 bg-background/80 backdrop-blur-xl flex items-center justify-between gap-4 z-40 select-none shrink-0">
       {/* 1. بخش راست: لوگو و نام کامپوننت انتخابی */}
       <div className="flex items-center gap-3 min-w-[240px]">
         <Link
           href="/"
-          className="flex items-center gap-2 px-2 py-1 rounded-xl hover:bg-default-100 transition-colors text-foreground group"
+          className="flex items-center gap-2 px-2 py-1 rounded-xl hover:bg-surface-secondary transition-colors text-foreground group"
           title="بازگشت به صفحه اصلی"
         >
           <div className="size-8 rounded-xl bg-gradient-to-tr from-accent to-accent/60 flex items-center justify-center text-accent-foreground font-black text-xs shadow-md shadow-accent/20">
@@ -104,7 +104,7 @@ export function SandboxHeader() {
           </div>
         </Link>
 
-        <div className="h-4 w-px bg-default-200 hidden sm:block" />
+        <div className="h-4 w-px bg-surface-tertiary hidden sm:block" />
 
         <div className="hidden lg:flex items-center gap-2">
           <span className="text-xs font-bold text-foreground truncate max-w-[160px]">
@@ -119,7 +119,7 @@ export function SandboxHeader() {
       {/* 2. بخش وسط: کنترل‌های ویوپورت و بوم */}
       <div className="flex items-center gap-2 sm:gap-3">
         {/* کنترل‌های رزولوشن ویوپورت */}
-        <div className="flex items-center p-0.5 rounded-xl bg-default-100/80 border border-default-200/60 shadow-inner">
+        <div className="flex items-center p-0.5 rounded-xl bg-surface-secondary/80 border border-separator/60 shadow-inner">
           <button
             type="button"
             onClick={() => setViewportMode("mobile")}
@@ -178,7 +178,7 @@ export function SandboxHeader() {
         </div>
 
         {/* زوم بوم */}
-        <div className="hidden xl:flex items-center gap-1 px-1.5 py-0.5 rounded-xl bg-default-100/70 border border-default-200/50">
+        <div className="hidden xl:flex items-center gap-1 px-1.5 py-0.5 rounded-xl bg-surface-secondary/70 border border-separator/50">
           <button
             type="button"
             disabled={zoom <= 50}
@@ -203,7 +203,7 @@ export function SandboxHeader() {
         </div>
 
         {/* سبک پس‌زمینه بوم */}
-        <div className="hidden 2xl:flex items-center gap-1 px-1 py-0.5 rounded-xl bg-default-100/70 border border-default-200/50 text-xs">
+        <div className="hidden 2xl:flex items-center gap-1 px-1 py-0.5 rounded-xl bg-surface-secondary/70 border border-separator/50 text-xs">
           {(["grid", "dots", "blueprint", "clean"] as CanvasBackground[]).map((bg) => (
             <button
               key={bg}
@@ -231,7 +231,7 @@ export function SandboxHeader() {
           <button
             type="button"
             onClick={() => setIsBrandOpen(!isBrandOpen)}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-default-100/80 hover:bg-default-200/70 border border-default-200/60 text-xs font-medium text-foreground transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-surface-secondary/80 hover:bg-surface-tertiary/70 border border-separator/60 text-xs font-medium text-foreground transition-colors cursor-pointer"
             title="تغییر تم رنگی برند HeroUI"
           >
             <Palette className="size-3.5 text-accent" />
@@ -247,7 +247,7 @@ export function SandboxHeader() {
 
           {/* دراپ‌داون پالت رنگی */}
           {isBrandOpen && (
-            <div className="absolute left-0 mt-1.5 w-48 p-1.5 rounded-2xl bg-background border border-default-200 shadow-2xl z-50 flex flex-col gap-1 animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute left-0 mt-1.5 w-48 p-1.5 rounded-2xl bg-background border border-separator shadow-2xl z-50 flex flex-col gap-1 animate-in fade-in zoom-in-95 duration-150">
               <span className="text-[10px] text-muted px-2 py-1 font-bold">پالت رنگی برند HeroUI:</span>
               {brandColors.map((brand) => (
                 <button
@@ -257,10 +257,10 @@ export function SandboxHeader() {
                     setBrandPreset(brand.id);
                     setIsBrandOpen(false);
                   }}
-                  className={`flex items-center justify-between w-full px-2.5 py-1.5 rounded-xl text-xs text-right transition-colors cursor-pointer ${
+                  className={`flex items-center justify-between w-full px-2.5 py-1.5 rounded-xl text-xs text-start transition-colors cursor-pointer ${
                     brandPreset === brand.id
                       ? "bg-accent/15 text-accent font-bold"
-                      : "hover:bg-default-100 text-foreground"
+                      : "hover:bg-surface-secondary text-foreground"
                   }`}
                 >
                   <span>{brand.name}</span>
@@ -280,7 +280,7 @@ export function SandboxHeader() {
           onClick={() => setIsRTL(!isRTL)}
           className={`px-2 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
             isRTL
-              ? "bg-default-100 text-foreground border-default-200"
+              ? "bg-surface-secondary text-foreground border-separator"
               : "bg-accent/15 text-accent border-accent/40"
           }`}
           title="سوئیچ جهت صفحه بین RTL و LTR"
@@ -292,7 +292,7 @@ export function SandboxHeader() {
         <button
           type="button"
           onClick={refreshCanvas}
-          className="p-2 rounded-xl text-muted hover:text-foreground hover:bg-default-100 transition-colors cursor-pointer"
+          className="p-2 rounded-xl text-muted hover:text-foreground hover:bg-surface-secondary transition-colors cursor-pointer"
           title="بازنشانی و رفرش پیش‌نمایش"
         >
           <RotateCcw className="size-4" />
@@ -302,7 +302,7 @@ export function SandboxHeader() {
         <button
           type="button"
           onClick={() => setTheme(isDark ? "light" : "dark")}
-          className="p-2 rounded-xl text-muted hover:text-foreground hover:bg-default-100 transition-colors cursor-pointer"
+          className="p-2 rounded-xl text-muted hover:text-foreground hover:bg-surface-secondary transition-colors cursor-pointer"
           title="تغییر تم"
           aria-label="تغییر تم"
         >
@@ -316,7 +316,7 @@ export function SandboxHeader() {
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
             isInteractiveInspectActive
               ? "bg-cyan-500 text-white border-cyan-500 shadow-md shadow-cyan-500/30 animate-pulse"
-              : "bg-default-100 text-foreground hover:bg-default-200 border-default-200"
+              : "bg-surface-secondary text-foreground hover:bg-surface-tertiary border-separator"
           }`}
           title="فعال/غیرفعال‌سازی بازرسی زنده ماوس (اندازه‌گیری و افکت‌ها مانند فیگما)"
         >
@@ -331,7 +331,7 @@ export function SandboxHeader() {
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
             isInspectOpen
               ? "bg-accent text-accent-foreground border-accent shadow-md shadow-accent/25"
-              : "bg-default-100 text-foreground hover:bg-default-200 border-default-200"
+              : "bg-surface-secondary text-foreground hover:bg-surface-tertiary border-separator"
           }`}
           title="باز / بستن پنل بازرسی سورس و کدها"
         >

@@ -18,7 +18,7 @@ import { PronunciationCard } from "@/components/organisms/pronunciation-card";
  *    - کارت ۴: املای صوتی (DictationCard)
  *    - کارت ۵: تلفظ و شنیداری (PronunciationCard)
  * ۲. جهت حرکت از چپ به راست (LTR) با قرارگیری کارت ویدیو در ابتدا و سایر کارت‌ها در سمت راست آن.
- * ۳. فاصله دقیق ۶ پیکسل بین تمامی کارت‌ها (gap-[6px]).
+ * ۳. فاصله دقیق ۶ پیکسل بین تمامی کارت‌ها (gap-1.5).
  * ۴. استقرار اولیه کارت ویدیو در مرکز دید و مشاهده حدود ۳۰٪ از کارت دوم در سمت راست.
  * ۵. افکت Progressive Blur با ماسک گرادیانت تدریجی روی لبه سمت راست ناحیه اسکرول.
  * ۶. اسکرول افقی کاملاً روان بدون مسدودسازی تعاملات توسط لایه بلور (pointer-events-none).
@@ -73,7 +73,7 @@ export default function ClassroomPage() {
           ref={scrollContainerRef}
           onWheel={handleWheel}
           dir="ltr"
-          className="w-full overflow-x-auto overflow-y-hidden scroll-smooth flex flex-row items-center gap-[6px] py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="w-full overflow-x-auto overflow-y-hidden scroll-smooth flex flex-row items-center gap-1.5 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           style={{
             paddingLeft: "var(--pad-x)",
             paddingRight: "var(--pad-x)",

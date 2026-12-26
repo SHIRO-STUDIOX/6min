@@ -113,10 +113,10 @@ export function PronunciationCard({
             variant="ghost"
             size="sm"
             isIconOnly
-            onClick={resetAll}
+            onPress={resetAll}
             aria-label="شروع مجدد تمرین تلفظ"
             isDisabled={effectiveLocked || isRecording}
-            className="text-default-500 hover:text-foreground"
+            className="text-muted hover:text-foreground"
           >
             <RestartIcon className="size-4" />
           </Button>
@@ -127,7 +127,7 @@ export function PronunciationCard({
               size="sm"
               variant="soft"
               color={attemptCount >= 2 ? "warning" : "default"}
-              className="font-tabular text-[11px] font-medium h-6 px-2 border border-default-300/40"
+              className="font-tabular text-[11px] font-medium h-6 px-2 border border-separator/40"
             >
               <span>تلاش {attemptCount} از ۲</span>
             </Chip>
@@ -147,7 +147,7 @@ export function PronunciationCard({
                       : "real";
                   setSimulationMode(next);
                 }}
-                className="text-[10px] font-mono px-1.5 py-0.5 rounded-md border border-default-200 bg-content2/70 text-default-500 hover:text-foreground transition-colors cursor-pointer"
+                className="text-[10px] font-mono px-1.5 py-0.5 rounded-md border border-separator bg-surface-secondary/70 text-muted hover:text-foreground transition-colors cursor-pointer"
               >
                 {simulationMode === "real" && "🎙️ Real"}
                 {simulationMode === "mock-match" && "✅ Pass"}
@@ -189,7 +189,7 @@ export function PronunciationCard({
         {/* ۲. کادر نمایش واژه، فونتیک، ترجمه و کلید پخش صدای مرجع */}
         <div className="w-full bg-surface-secondary/70 border border-separator/80 rounded-2xl p-3 sm:p-3.5 flex items-center justify-between gap-3 relative overflow-hidden">
           {/* پس‌زمینه لطیف براق */}
-          <div className="absolute -top-10 -end-10 size-24 bg-primary/5 rounded-full blur-2xl pointer-events-none" />
+          <div className="absolute -top-10 -end-10 size-24 bg-accent/5 rounded-full blur-2xl pointer-events-none" />
 
           {/* بخش متنی واژه */}
           <div className="flex flex-col min-w-0 flex-1 text-start">
@@ -221,13 +221,13 @@ export function PronunciationCard({
             <Button
               variant={isReferencePlaying ? "primary" : "secondary"}
               size="md"
-              onClick={() => playReferenceAudio()}
+              onPress={() => playReferenceAudio()}
               isDisabled={effectiveLocked || isRecording}
               aria-label="پخش صدای الگوی استاندارد"
               className={`h-9 px-3 rounded-xl font-medium text-xs flex items-center gap-1.5 transition-all duration-300 ${
                 isReferencePlaying
                   ? "shadow-md shadow-primary/30 animate-pulse"
-                  : "text-foreground hover:text-primary"
+                  : "text-foreground hover:text-accent"
               }`}
             >
               {isReferencePlaying ? (
@@ -286,7 +286,7 @@ export function PronunciationCard({
                 )}
               </div>
 
-              <p className="text-[11px] text-default-600 dark:text-default-400 leading-snug">
+              <p className="text-[11px] text-foreground dark:text-muted leading-snug">
                 {currentItem?.mouthHint || "واژه را شمرده و با هماهنگی کامل بیان نمایید."}
               </p>
             </div>
@@ -304,7 +304,7 @@ export function PronunciationCard({
                     ? "bg-gradient-to-t from-danger to-accent animate-pulse"
                     : cardState === "SUCCESS"
                     ? "bg-success"
-                    : "bg-default-300 dark:bg-default-700"
+                    : "bg-surface-tertiary dark:bg-surface-tertiary"
                 }`}
                 style={{
                   height: `${Math.max(15, Math.min(100, Math.round(level * 100)))}%`,
@@ -351,7 +351,7 @@ export function PronunciationCard({
             size="lg"
             isDisabled={effectiveLocked || isCompleted}
             isPending={isAnalyzing}
-            onClick={toggleRecording}
+            onPress={toggleRecording}
             aria-label={
               isRecording ? "توقف ضبط صدا و ارزیابی" : "شروع ضبط صدا و تلفظ"
             }

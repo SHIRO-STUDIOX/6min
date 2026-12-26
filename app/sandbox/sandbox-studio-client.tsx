@@ -21,7 +21,7 @@ export default function SandboxStudioClient() {
 
         <nav
           aria-label="بخش‌های سندباکس"
-          className="flex shrink-0 items-center justify-center gap-2 border-b border-default-200/60 p-2 lg:hidden"
+          className="flex shrink-0 items-center justify-center gap-2 border-b border-separator/60 p-2 lg:hidden"
         >
           {(
             [
@@ -33,7 +33,7 @@ export default function SandboxStudioClient() {
             <button
               key={panel}
               aria-pressed={mobilePanel === panel}
-              className={`rounded-xl px-3 py-2 text-xs font-bold ${mobilePanel === panel ? "bg-accent text-accent-foreground" : "bg-default-100 text-foreground"}`}
+              className={`rounded-xl px-3 py-2 text-xs font-bold ${mobilePanel === panel ? "bg-accent text-accent-foreground" : "bg-surface-secondary text-foreground"}`}
               type="button"
               onClick={() => setMobilePanel(panel)}
             >

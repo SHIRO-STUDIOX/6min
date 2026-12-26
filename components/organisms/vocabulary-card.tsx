@@ -217,8 +217,8 @@ export function VocabularyCardView({
       if (isSelected) {
         return {
           containerClass:
-            "bg-primary/15 text-primary border-primary shadow-sm shadow-primary/20 scale-[1.01] ring-2 ring-primary/25",
-          badgeClass: "bg-primary text-primary-foreground",
+            "bg-accent/15 text-accent border-accent shadow-sm shadow-primary/20 scale-[1.01] ring-2 ring-accent/25",
+          badgeClass: "bg-accent text-accent-foreground",
           isDone: false,
           status: "selected" as const,
         };
@@ -317,7 +317,7 @@ export function VocabularyCardView({
       {/* ======================================================== */}
       <div className="w-full flex flex-col gap-2.5 py-1">
         {/* هدر ستون‌ها */}
-        <div className="grid grid-cols-2 gap-3 text-[11px] font-semibold text-default-400 px-1">
+        <div className="grid grid-cols-2 gap-3 text-[11px] font-semibold text-muted px-1">
           <div className="text-start flex items-center justify-between">
             <span>{deferred ? "واژگان درس" : "واژگان انگلیسی"}</span>
             <span className="text-[10px] opacity-60">Source</span>
@@ -348,7 +348,7 @@ export function VocabularyCardView({
                       selectItem("source", item.id);
                     }}
                     aria-pressed={selectedSourceId === item.id}
-                    className={`group relative w-full h-[54px] px-3 py-1.5 ${showAudio ? "pe-9" : ""} rounded-2xl border transition-all duration-200 flex items-center justify-between text-start outline-none focus-visible:ring-2 focus-visible:ring-primary ${visual.containerClass}`}
+                    className={`group relative w-full h-[54px] px-3 py-1.5 ${showAudio ? "pe-9" : ""} rounded-2xl border transition-all duration-200 flex items-center justify-between text-start outline-none focus-visible:ring-2 focus-visible:ring-accent ${visual.containerClass}`}
                   >
                     <div className="flex flex-col justify-center min-w-0 flex-1">
                       <span
@@ -359,7 +359,7 @@ export function VocabularyCardView({
                       </span>
                       {item.subText && (
                         <span
-                          className="text-[10px] text-default-400 truncate leading-none mt-0.5"
+                          className="text-[10px] text-muted truncate leading-none mt-0.5"
                           dir="ltr"
                         >
                           {item.subText}
@@ -383,7 +383,7 @@ export function VocabularyCardView({
                         playAudio(item.audioSrc, item);
                       }}
                       aria-label={`پخش تلفظ ${item.text}`}
-                      className="absolute end-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-muted hover:text-primary transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+                      className="absolute end-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-muted hover:text-accent transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50"
                       title="پخش تلفظ صوتی"
                     >
                       <Volume2 className="size-3.5" />
@@ -410,7 +410,7 @@ export function VocabularyCardView({
                     selectItem("target", item.id);
                   }}
                   aria-pressed={selectedTargetId === item.id}
-                  className={`group relative w-full h-[54px] px-3 py-1.5 rounded-2xl border transition-all duration-200 flex items-center justify-between text-start outline-none focus-visible:ring-2 focus-visible:ring-primary ${visual.containerClass}`}
+                  className={`group relative w-full h-[54px] px-3 py-1.5 rounded-2xl border transition-all duration-200 flex items-center justify-between text-start outline-none focus-visible:ring-2 focus-visible:ring-accent ${visual.containerClass}`}
                 >
                   <div className="flex flex-col justify-center min-w-0 flex-1 text-start">
                     <span className="font-semibold text-xs sm:text-[13px] tracking-tight truncate leading-tight">

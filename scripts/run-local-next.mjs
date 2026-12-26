@@ -13,8 +13,8 @@ const child = spawn(
     // Turbopack currently loops on HMR restarts in the local Windows runtime.
     "--webpack",
     "--hostname",
-    // NextRequest normalizes loopback IPs to localhost; keep browser Origin equal.
-    "localhost",
+    // Bind IPv4 loopback directly; Windows IPv6 ::1 loopback can fail with WSAEACCES.
+    "127.0.0.1",
     "--port",
     String(port),
   ],

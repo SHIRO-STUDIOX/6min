@@ -43,6 +43,8 @@ export interface BaseCardProps {
   className?: string;
   /** Scroll the live lesson body while keeping the dev card frame fixed. */
   scrollContent?: boolean;
+  /** اجازهٔ رشد طبیعی ارتفاع کارت (بدون قید مربعی aspect-square) برای دید کامل تمرین. */
+  naturalHeight?: boolean;
   /** مخفی کردن هدر متنی بالای کارت (لیبل، تایتل و دیسکریپشن) */
   hideHeader?: boolean;
   /** پدینگ ۶ پیکسلی اطراف محتوای رسانه‌ای بالای کارت */
@@ -72,6 +74,7 @@ export function BaseCard({
   onNext,
   className = "",
   scrollContent = false,
+  naturalHeight = false,
   hideHeader = false,
   compactPadding = false,
 }: BaseCardProps) {
@@ -79,7 +82,9 @@ export function BaseCard({
 
   return (
     <Card
-      className={`w-full max-w-[500px] aspect-square flex flex-col justify-between ${compactPadding ? "p-2" : "p-6"} bg-surface/90 backdrop-blur-xl border border-separator/40 shadow-none rounded-3xl overflow-hidden transition-all duration-300 select-none relative ${className}`}
+      className={`w-full max-w-[500px] ${
+        naturalHeight ? "min-h-[340px]" : "aspect-square"
+      } flex flex-col justify-between ${compactPadding ? "p-2" : "p-5 sm:p-6"} bg-surface/90 backdrop-blur-xl border border-separator/40 shadow-none rounded-3xl overflow-hidden transition-all duration-300 motion-reduce:transition-none select-none relative ${className}`}
     >
       {/* ======================================================== */}
       {/* ۱. هدر کارت (Card Header) */}
@@ -87,20 +92,28 @@ export function BaseCard({
       {hideHeader ? (
         <h4 className="sr-only">{title}</h4>
       ) : (
-        <Card.Header className="p-0 flex flex-col gap-0.5 shrink-0 text-start">
+        <Card.Header className="p-0 flex flex-col gap-1 shrink-0 text-start">
           {cardLabel && (
-            <span className="text-[11px] font-medium text-muted leading-none mb-0.5">
+            <span className="text-[11px] font-medium text-muted leading-none">
               {cardLabel}
             </span>
           )}
           <Card.Title
             render={(props) => <h4 {...props}>{props.children}</h4>}
-            className="text-xl font-semibold text-foreground tracking-tight leading-[1.33] line-clamp-1"
+            className={`${
+              naturalHeight
+                ? "text-lg sm:text-xl leading-snug"
+                : "text-xl leading-[1.33] line-clamp-1"
+            } font-semibold text-foreground tracking-tight`}
           >
             {title}
           </Card.Title>
           {description && (
-            <Card.Description className="text-xs font-normal text-muted leading-tight line-clamp-1">
+            <Card.Description
+              className={`text-xs font-normal text-muted ${
+                naturalHeight ? "leading-relaxed" : "leading-tight line-clamp-1"
+              }`}
+            >
               {description}
             </Card.Description>
           )}
@@ -110,31 +123,42 @@ export function BaseCard({
       {/* ======================================================== */}
       {/* ۲. بدنه محتوایی کارت (Injected Content Area) */}
       {/* ======================================================== */}
-      <Card.Content
+      <div
         className={
           scrollContent
-            ? `p-0 ${hideHeader ? "mt-0 mb-3" : "my-3"} w-full min-h-0 flex-1 overflow-y-auto relative`
-            : `p-0 ${hideHeader ? "mt-0 mb-auto" : "my-auto"} w-full flex flex-col justify-center relative`
+            ? `relative flex w-full min-h-0 flex-1 flex-col ${hideHeader ? "mt-0 mb-3" : "my-3"}`
+            : `relative flex w-full flex-col justify-center ${hideHeader ? "mt-0 mb-auto" : "my-3 sm:my-4"}`
         }
-        data-app-scroll={scrollContent || undefined}
       >
-        {children}
+        <Card.Content
+          className={
+            scrollContent
+              ? "p-0 w-full min-h-0 flex-1 overflow-y-auto"
+              : "p-0 w-full flex flex-col justify-center"
+          }
+          data-app-scroll={scrollContent || undefined}
+        >
+          {children}
+        </Card.Content>
 
-        {/* لایه قفل سراسری کارت در صورت فعال بودن isLocked عمومی */}
+        {/* لایه قفل خارج از کانتینر اسکرول‌پذیر تا هنگام اسکرول ثابت بماند */}
         {isLocked && lockMessage && (
-          <div className="absolute inset-0 z-40 bg-background/80 backdrop-blur-md rounded-2xl flex flex-col items-center justify-center p-4 text-center">
-            <div className="size-10 rounded-full bg-surface-secondary border border-separator flex items-center justify-center text-muted mb-2">
+          <div
+            data-lock-overlay
+            className="absolute inset-0 z-40 bg-background/85 backdrop-blur-md rounded-2xl border border-separator/50 flex flex-col items-center justify-center p-4 text-center"
+          >
+            <div className="size-11 rounded-full bg-surface-secondary border border-separator flex items-center justify-center text-muted mb-2.5">
               <LockIcon className="size-5" />
             </div>
             <span className="text-xs font-bold text-foreground mb-1">
               جلسه قفل است
             </span>
-            <span className="text-[11px] text-muted max-w-[240px] leading-tight line-clamp-2">
+            <span className="text-[11px] text-muted max-w-[240px] leading-relaxed">
               {lockMessage}
             </span>
           </div>
         )}
-      </Card.Content>
+      </div>
 
       {/* ======================================================== */}
       {/* ۳. بخش پیشرفت (Progress Indicator) */}

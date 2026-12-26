@@ -318,7 +318,7 @@ export function VideoPlayer({
         isFullscreen
           ? "fixed inset-0 z-50 h-screen w-screen rounded-none"
           : "aspect-video rounded-ios-player"
-      } border border-divider bg-content1 shadow-none overflow-hidden select-none flex flex-col justify-between isolate transform-gpu`}
+      } border border-divider bg-surface shadow-none overflow-hidden select-none flex flex-col justify-between isolate transform-gpu`}
     >
       {/* ======================================================== */}
       {/* لایه پس‌زمینه ویدیو با تصویر فلوئید گلس و افکت‌های انکسار نوری */}
@@ -329,7 +329,7 @@ export function VideoPlayer({
         aria-label="پخش یا توقف ویدیو"
         onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); togglePlay(); } }}
         onClick={togglePlay}
-        className="absolute inset-0 bg-default-950 flex items-center justify-center cursor-pointer overflow-hidden"
+        className="absolute inset-0 bg-background flex items-center justify-center cursor-pointer overflow-hidden"
       >
         {/* تصویر پوستر پس‌زمینه با کیفیت بالا و استایل فلوئید گلس */}
         {poster && (
@@ -418,13 +418,13 @@ export function VideoPlayer({
             </div>
             <div className="flex flex-col">
               <span className="text-[9px] sm:text-xs font-bold text-white leading-tight">خوش آمدید مجدد!</span>
-              <span className="text-[7.5px] sm:text-[10px] text-default-300 leading-tight">پخش از آخرین ثانیه تنظیم شد.</span>
+              <span className="text-[7.5px] sm:text-[10px] text-muted leading-tight">پخش از آخرین ثانیه تنظیم شد.</span>
             </div>
           </div>
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setReentryToastVisible(false)}
+            onPress={() => setReentryToastVisible(false)}
             className="text-[8px] sm:text-xs h-5 sm:h-6 px-1.5 sm:px-2 rounded-full text-white/80 hover:text-white"
           >
             متوجه شدم
@@ -466,13 +466,13 @@ export function VideoPlayer({
       {/* ======================================================== */}
       {isLocked && (
         <div className="absolute inset-0 z-40 bg-black/80 backdrop-blur-xl flex flex-col items-center justify-center p-3 sm:p-6 text-center animate-in fade-in duration-300">
-          <div className="size-8 sm:size-14 rounded-full bg-default-800/80 border border-white/10 flex items-center justify-center text-default-400 mb-1.5 sm:mb-3 shadow-2xl">
+          <div className="size-8 sm:size-14 rounded-full bg-surface-secondary/80 border border-white/10 flex items-center justify-center text-muted mb-1.5 sm:mb-3 shadow-2xl">
             <Lock className="size-4 sm:size-6" />
           </div>
           <h3 className="text-xs sm:text-base font-black text-white mb-0.5">
             این جلسه آموزشی قفل است
           </h3>
-          <p className="text-[9px] sm:text-xs text-default-400 max-w-[280px] sm:max-w-sm leading-relaxed mb-2 sm:mb-4 font-medium line-clamp-1 sm:line-clamp-2">
+          <p className="text-[9px] sm:text-xs text-muted max-w-[280px] sm:max-w-sm leading-relaxed mb-2 sm:mb-4 font-medium line-clamp-1 sm:line-clamp-2">
             {lockMessage}
           </p>
           <Button
@@ -496,7 +496,7 @@ export function VideoPlayer({
           <h3 className="text-xs sm:text-base font-black text-white mb-0.5">
             عدم تمرکز روی ویدیو
           </h3>
-          <p className="text-[8.5px] sm:text-xs text-default-300 max-w-xs leading-tight mb-1.5 sm:mb-3 line-clamp-1">
+          <p className="text-[8.5px] sm:text-xs text-muted max-w-xs leading-tight mb-1.5 sm:mb-3 line-clamp-1">
             شما صفحه را ترک کردید یا ویدیو متوقف شد.
           </p>
 
@@ -508,7 +508,7 @@ export function VideoPlayer({
           <Button
             variant="primary"
             size="sm"
-            onClick={dismissFocusPenalty}
+            onPress={dismissFocusPenalty}
             className="rounded-full px-3.5 sm:px-6 font-bold text-[9px] sm:text-xs h-6 sm:h-8 shadow-lg shadow-accent/30"
           >
             ادامه یادگیری
@@ -527,14 +527,14 @@ export function VideoPlayer({
           <h3 className="text-xs sm:text-base font-black text-white mb-0.5">
             تبریک! جلسه تکمیل شد
           </h3>
-          <p className="text-[8.5px] sm:text-xs text-default-400 max-w-xs leading-tight mb-2 sm:mb-4 font-medium">
+          <p className="text-[8.5px] sm:text-xs text-muted max-w-xs leading-tight mb-2 sm:mb-4 font-medium">
             امتیاز یادگیری به پروفایل شما اضافه شد.
           </p>
           <div className="flex items-center gap-1.5 sm:gap-3">
             <Button
               variant="outline"
               size="sm"
-              onClick={togglePlay}
+              onPress={togglePlay}
               className="rounded-full px-2.5 sm:px-4 font-bold text-[9px] sm:text-xs h-6 sm:h-8 text-white border-white/20"
             >
               <RotateCcw className="size-2.5 sm:size-3.5 me-1" />
@@ -567,7 +567,7 @@ export function VideoPlayer({
               variant="ghost"
               size="sm"
               isIconOnly
-              onClick={togglePlay}
+              onPress={togglePlay}
               className="size-6 sm:size-9 min-w-6 sm:min-w-9 rounded-full text-white hover:bg-white/20 active:scale-95 transition-all"
               aria-label={isPlaying ? "توقف ویدیو" : "پخش ویدیو"}
             >
@@ -579,7 +579,7 @@ export function VideoPlayer({
               variant="ghost"
               size="sm"
               isIconOnly
-              onClick={() => setIsMuted(!isMuted)}
+              onPress={() => setIsMuted(!isMuted)}
               className="size-5 sm:size-8 min-w-5 sm:min-w-8 rounded-full text-white/90 hover:text-white hover:bg-white/20 active:scale-95 transition-all"
               aria-label={isMuted ? "وصل صدا" : "قطع صدا"}
             >
@@ -648,7 +648,7 @@ export function VideoPlayer({
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => {
+              onPress={() => {
                 const speeds = [1, 1.25, 1.5, 2];
                 const nextIdx = (speeds.indexOf(playbackSpeed) + 1) % speeds.length;
                 setPlaybackSpeed(speeds[nextIdx]);
@@ -664,7 +664,7 @@ export function VideoPlayer({
               variant="ghost"
               size="sm"
               isIconOnly
-              onClick={toggleFullscreen}
+              onPress={toggleFullscreen}
               className="size-5 sm:size-8 min-w-5 sm:min-w-8 rounded-full text-white/90 hover:text-white hover:bg-white/20 active:scale-95 transition-all"
               aria-label={isFullscreen ? "خروج از تمام‌صفحه" : "تمام‌صفحه"}
             >

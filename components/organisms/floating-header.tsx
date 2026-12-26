@@ -139,7 +139,7 @@ export function FloatingHeader({
             isIconOnly
             className="size-[34px] min-w-[34px] @[640px]:size-10 @[640px]:min-w-10 rounded-full border-separator"
             aria-label="تغییر تم"
-            onClick={() => setTheme(isLight ? "dark" : "light")}
+            onPress={() => setTheme(isLight ? "dark" : "light")}
           >
             {isMounted && isLight ? <Sun className="size-3.5 @[640px]:size-4" /> : <Moon className="size-3.5 @[640px]:size-4" />}
           </Button>
@@ -163,7 +163,7 @@ export function FloatingHeader({
               </Button>
 
               <Dropdown.Popover placement="bottom end" className="rounded-3xl bg-overlay/95 backdrop-blur-2xl border border-separator/50 shadow-2xl p-2 w-60">
-                <Dropdown.Menu aria-label="منوی کاربری" className="text-right">
+                <Dropdown.Menu aria-label="منوی کاربری" className="text-start">
                   <Dropdown.Section>
                     <Dropdown.Item id="user-info" textValue={userName} className="p-3 rounded-2xl bg-surface-secondary/70 border border-separator/40 flex flex-col gap-1 cursor-default pointer-events-none mb-1">
                       <Label className="text-xs font-black text-foreground truncate">
@@ -215,7 +215,7 @@ export function FloatingHeader({
             isIconOnly
             className="@[768px]:hidden size-[34px] min-w-[34px] @[640px]:size-10 @[640px]:min-w-10 rounded-full border-separator"
             aria-label="منوی اصلی"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            onPress={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           >
             {isMobileMenuOpen ? <X className="size-3.5 @[640px]:size-4" /> : <Menu className="size-3.5 @[640px]:size-4" />}
           </Button>
