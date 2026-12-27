@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { LofiPostCardThread, LofiPreCardThread } from "./lofi-chat-thread";
+import { LofiPostCardThread } from "./lofi-chat-thread";
 import { LofiComposer } from "./lofi-composer";
 import { LofiLupiIntro, type LoopyToneId } from "./lofi-lupi-intro";
 import {
@@ -38,7 +38,7 @@ export function LofiShell() {
   const [activeLessonNumber, setActiveLessonNumber] = useState(1);
   const [stickyMiniBar, setStickyMiniBar] = useState(true);
   const [mobileFrame, setMobileFrame] = useState(false);
-  const [chatScrolled, setChatScrolled] = useState(false);
+  const [scrollCollapse, setScrollCollapse] = useState(0);
   const [lessonStates, setLessonStates] = useState<
     Record<number, LofiLessonState>
   >(() => buildInitialStates());
@@ -122,7 +122,7 @@ export function LofiShell() {
   const handleStartFromIntro = (lessonNumber = 1) => {
     setShowIntro(false);
     setActiveLessonNumber(Math.max(1, Math.min(60, lessonNumber)));
-    setChatScrolled(false);
+    setScrollCollapse(0);
 
     try {
       window.sessionStorage.setItem(INTRO_STORAGE_KEY, "1");
@@ -133,7 +133,7 @@ export function LofiShell() {
 
   const handleReplayIntro = () => {
     setShowIntro(true);
-    setChatScrolled(false);
+    setScrollCollapse(0);
     setLessonStates((prev) => {
       const next = { ...prev };
 
@@ -160,7 +160,7 @@ export function LofiShell() {
 
     setShowIntro(false);
     setActiveLessonNumber(clamped);
-    setChatScrolled(false);
+    setScrollCollapse(0);
     setLessonStates((prev) => {
       const next = { ...prev };
 
@@ -413,10 +413,15 @@ export function LofiShell() {
     if (!scrollEl || !railEl) return;
     const scrollRect = scrollEl.getBoundingClientRect();
     const railRect = railEl.getBoundingClientRect();
-    const passedCard = railRect.bottom < scrollRect.top + 8;
+    // Start shrinking smoothly as the card top passes the scroll viewport top,
+    // and dock into the compact sticky video card once ~45% of the card has scrolled past.
+    const passedPx = scrollRect.top + 12 - railRect.top;
+    const thresholdPx = Math.max(120, railRect.height * 0.45);
+    const nextCollapse = Math.max(0, Math.min(1, passedPx / thresholdPx));
+    const rounded = Math.round(nextCollapse * 20) / 20;
 
-    if (passedCard !== chatScrolled) {
-      setChatScrolled(passedCard);
+    if (rounded !== scrollCollapse) {
+      setScrollCollapse(rounded);
     }
   };
 
@@ -427,7 +432,7 @@ export function LofiShell() {
     railEl.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
-  const showMiniBar = stickyMiniBar && chatScrolled && !showIntro;
+  const showMiniBar = stickyMiniBar && scrollCollapse >= 0.85 && !showIntro;
 
   return (
     <div
@@ -474,16 +479,17 @@ export function LofiShell() {
             />
           ) : (
             <>
-              {showMiniBar && (
-                <LofiStickyMiniBar
-                  isPlaying={activeState.isPlaying}
-                  lesson={activeLesson}
-                  mobileFrame={mobileFrame}
-                  onScrollToCard={handleScrollToCard}
-                  onSelectLesson={handleSelectLesson}
-                  onTogglePlay={handleTogglePlay}
-                />
-              )}
+              <LofiStickyMiniBar
+                isPlaying={activeState.isPlaying}
+                lesson={activeLesson}
+                mobileFrame={mobileFrame}
+                progress={activeState.videoProgress}
+                videoCompleted={activeState.videoCompleted}
+                visible={showMiniBar}
+                onScrollToCard={handleScrollToCard}
+                onSelectLesson={handleSelectLesson}
+                onTogglePlay={handleTogglePlay}
+              />
 
               <div
                 ref={chatScrollRef}
@@ -492,10 +498,14 @@ export function LofiShell() {
                 style={{ touchAction: "pan-y" }}
                 onScroll={handleChatScroll}
               >
-                <LofiPreCardThread
-                  lesson={activeLesson}
-                  mobileFrame={mobileFrame}
-                  userName={userName}
+                <div
+                  aria-hidden="true"
+                  className="w-full pt-3"
+                  style={{
+                    minHeight: mobileFrame
+                      ? "max(0px, calc((100% - 350px - 80px) / 2))"
+                      : "max(0px, calc((100% - min(500px, calc(100vw - 40px)) - 80px) / 2))",
+                  }}
                 />
 
                 <div ref={railAnchorRef} className="w-full">
@@ -504,6 +514,7 @@ export function LofiShell() {
                     lessonStates={lessonStates}
                     lessons={LOFI_LESSONS}
                     mobileFrame={mobileFrame}
+                    scrollCollapse={stickyMiniBar ? scrollCollapse : 0}
                     onSelectLesson={handleSelectLesson}
                     onSimulate80={handleSimulate80}
                     onTogglePlay={handleTogglePlay}

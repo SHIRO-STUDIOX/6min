@@ -44,22 +44,23 @@ function StreamEntry({
 }) {
   if (entry.role === "lupi") {
     const toneClass =
-      entry.tone === "success"
-        ? "font-medium text-white"
-        : entry.tone === "error"
-          ? "font-medium text-white"
-          : "text-white";
+      entry.tone === "success" || entry.tone === "error" ? "font-medium" : "";
 
     return (
       <div data-entry="lupi">
-        <LoopyInlineRow avatarLoop={avatarLoop} avatarSize={42} avatarState="wave">
+        <LoopyInlineRow
+          avatarLoop={avatarLoop}
+          avatarSize={42}
+          avatarState="wave"
+          tone={entry.tone ?? "default"}
+        >
           <div className="flex flex-col gap-1">
-            <p className={`text-[15px] leading-[1.8] ${toneClass}`}>
+            <p className={`text-[14.5px] leading-[1.75] ${toneClass}`.trim()}>
               {entry.text}
             </p>
             {entry.ltrText && (
               <p
-                className="text-sm font-medium text-white"
+                className="text-sm font-medium opacity-90"
                 dir="ltr"
                 lang="de"
                 style={{ fontFeatureSettings: "normal" }}
@@ -74,10 +75,10 @@ function StreamEntry({
   }
 
   return (
-    <div className="flex justify-end" data-entry="user">
-      <div className="inline-flex max-w-[85%] flex-col items-start rounded-2xl bg-surface px-4 py-2.5 text-sm text-foreground">
+    <div className="flex justify-start" data-entry="user">
+      <div className="ios-squircle-bubble inline-flex h-auto min-h-[42px] max-w-[85%] flex-col items-start justify-center break-words whitespace-pre-wrap border-0 bg-accent px-4 py-2.5 text-right text-sm leading-[1.7] text-accent-foreground shadow-none">
         {entry.kind === "voice" ? (
-          <p className="font-tabular text-xs font-medium text-muted">
+          <p className="font-tabular text-xs font-medium text-accent-foreground/85">
             ویس تستی · {formatMmSs(entry.durationSec ?? 3)}
           </p>
         ) : entry.ltrText ? (
@@ -169,12 +170,12 @@ export function LofiPostCardThread({
         dir="rtl"
         style={columnStyle}
       >
-        <LoopyInlineRow avatarLoop={false} avatarSize={44} avatarState="idle">
+        <LoopyInlineRow avatarLoop={false} avatarSize={42} avatarState="idle">
           <div className="flex flex-col gap-1">
-            <p className="text-base font-semibold text-white">
+            <p className="text-sm font-semibold text-foreground">
               اینجا فعلاً داره آماده می‌شه ✨
             </p>
-            <p className="text-sm leading-relaxed text-white/90">
+            <p className="text-sm leading-relaxed text-muted">
               درس‌های ۰۱ تا ۳۰ الان بازن و منتظر تو! 🚀
             </p>
           </div>
@@ -197,11 +198,11 @@ export function LofiPostCardThread({
       {/* Inline HeroUI chip choices before starting exercises */}
       {!state.videoCompleted && (
         <div className="flex flex-col gap-2.5">
-          <LoopyInlineRow avatarLoop={false} avatarSize={42} avatarState="wave">
-            <div className="flex flex-col gap-2">
-              <p className="text-[15px] leading-[1.75] text-white">
-                ویدیو رو دیدی؟ هر وقت اوکی بودی بزن بریم! 🎬
-              </p>
+          <LoopyInlineRow
+            avatarLoop={false}
+            avatarSize={42}
+            avatarState="wave"
+            footer={
               <InlineChoiceChips
                 ariaLabel="شروع تمرین"
                 options={[
@@ -219,7 +220,11 @@ export function LofiPostCardThread({
                   }
                 }}
               />
-            </div>
+            }
+          >
+            <p className="text-[14.5px] leading-[1.75] text-foreground">
+              ویدیو رو دیدی؟ هر وقت اوکی بودی بزن بریم! 🎬
+            </p>
           </LoopyInlineRow>
 
           {showMadLibsDemo && (
@@ -303,22 +308,27 @@ export function LofiPostCardThread({
           className="flex flex-col gap-3"
           data-lofi-lesson-summary
         >
-          <LoopyInlineRow avatarLoop avatarSize={44} avatarState="wave">
-            <div className="flex flex-col items-start gap-2.5">
-              <p className="text-[15px] font-medium leading-relaxed text-white">
-                {lesson.closingSummaryFa}
-              </p>
-              {lesson.number < 60 && (
+          <LoopyInlineRow
+            avatarLoop
+            avatarSize={42}
+            avatarState="wave"
+            footer={
+              lesson.number < 60 ? (
                 <Button
-                  className="font-tabular h-10 min-h-10 rounded-full border-0 bg-foreground px-5 text-xs font-semibold text-background shadow-sm"
+                  className="font-tabular h-10 min-h-10 rounded-full border-0 bg-foreground px-5 text-xs font-semibold text-background shadow-none"
                   size="sm"
                   variant="primary"
                   onPress={onGoNextLesson}
                 >
                   بریم درس {padLessonNumber(lesson.number + 1)} 🚀
                 </Button>
-              )}
-            </div>
+              ) : undefined
+            }
+            tone="success"
+          >
+            <p className="text-[14.5px] font-medium leading-[1.75]">
+              {lesson.closingSummaryFa}
+            </p>
           </LoopyInlineRow>
         </div>
       )}

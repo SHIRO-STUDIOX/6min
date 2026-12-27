@@ -50,7 +50,7 @@ export function LoopyAvatar({
 }: LoopyAvatarProps) {
   return (
     <div
-      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-2 ring-white/85 shadow-sm ${className}`.trim()}
+      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-none ${className}`.trim()}
       data-loopy-avatar
       style={{ height: size, width: size }}
     >

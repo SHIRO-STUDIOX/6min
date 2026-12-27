@@ -186,16 +186,68 @@
   }
 
   /* ==========================================================================
-     8. Apple iOS Continuous Corner Smoothing (Squircle Method)
+     8. Apple iOS Continuous Corner Smoothing (CSS corner-shape Squircle)
      ========================================================================== */
+  .ios-squircle {
+    corner-shape: squircle;
+    corner-shape: superellipse(1.7);
+  }
+
+  .ios-squircle-bubble {
+    border-radius: 22px;
+  }
+
+  .ios-squircle-bubble-sm {
+    border-radius: 18px;
+  }
+
+  .ios-squircle-card {
+    border-radius: 28px;
+  }
+
+  .ios-squircle-surface {
+    border-radius: 18px;
+  }
+
   .rounded-ios-player,
   .ios-radius-player {
     border-radius: 32px;
-    -webkit-corner-smoothing: 0.6;
-    corner-smoothing: 60%;
     transform: translateZ(0);
     isolation: isolate;
     overflow: hidden;
+  }
+
+  @supports (corner-shape: squircle) {
+    .ios-squircle-bubble {
+      border-radius: 28px;
+      corner-shape: squircle;
+      corner-shape: superellipse(1.7);
+    }
+
+    .ios-squircle-bubble-sm {
+      border-radius: 22px;
+      corner-shape: squircle;
+      corner-shape: superellipse(1.7);
+    }
+
+    .ios-squircle-card {
+      border-radius: 40px;
+      corner-shape: squircle;
+      corner-shape: superellipse(1.7);
+    }
+
+    .ios-squircle-surface {
+      border-radius: 24px;
+      corner-shape: squircle;
+      corner-shape: superellipse(1.7);
+    }
+
+    .rounded-ios-player,
+    .ios-radius-player {
+      border-radius: 44px;
+      corner-shape: squircle;
+      corner-shape: superellipse(1.7);
+    }
   }
 }
 

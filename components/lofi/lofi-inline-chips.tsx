@@ -9,6 +9,9 @@ import { LoopyAvatar } from "./loopy-mascot";
 
 export interface LoopyInlineRowProps {
   children: ReactNode;
+  /** Optional interactive footer (chips or CTA buttons) rendered cleanly below the bubble. */
+  footer?: ReactNode;
+  tone?: "default" | "neutral" | "success" | "error";
   avatarSize?: number;
   avatarState?: "idle" | "wave";
   avatarLoop?: boolean;
@@ -16,31 +19,58 @@ export interface LoopyInlineRowProps {
 }
 
 /**
- * Lightweight chat row featuring Loopy's animated circular white profile
- * avatar next to short, playful prose and inline HeroUI chips.
+ * Assistant chat row featuring Loopy's circular animated profile avatar
+ * anchored to the bottom of the chat bubble with a 6px gap.
+ * The bubble uses a full-pill radius matching the avatar diameter on single-line
+ * messages and expands smoothly in height as multi-line text grows.
  */
 export function LoopyInlineRow({
   children,
-  avatarSize = 44,
+  footer,
+  tone = "default",
+  avatarSize = 42,
   avatarState = "wave",
   avatarLoop = true,
   className = "",
 }: LoopyInlineRowProps) {
+  const toneSurfaceClass =
+    tone === "success"
+      ? "bg-success-soft text-success-soft-foreground"
+      : tone === "error"
+        ? "bg-danger-soft text-danger-soft-foreground"
+        : "bg-surface text-foreground";
+
   return (
     <div
-      className={`flex items-start gap-2.5 text-start ${className}`.trim()}
+      className={`flex flex-col gap-2 text-start ${className}`.trim()}
       data-loopy-inline-row
     >
-      <LoopyAvatar
-        alt="لوپی"
-        className="mt-0.5"
-        loop={avatarLoop}
-        size={avatarSize}
-        state={avatarState}
-      />
-      <div className="min-w-0 flex-1 text-[15px] leading-[1.9] text-white [text-shadow:0_1px_3px_oklch(0_0_0/0.55)]">
-        {children}
+      <div className="flex items-end gap-[6px]">
+        <LoopyAvatar
+          alt="لوپی"
+          loop={avatarLoop}
+          size={avatarSize}
+          state={avatarState}
+        />
+        <div
+          data-loopy-bubble
+          className={`ios-squircle-bubble inline-flex h-auto w-fit flex-col justify-center break-words whitespace-pre-wrap border-0 px-4 py-2.5 text-[14.5px] leading-[1.75] shadow-none ${toneSurfaceClass}`}
+          style={{
+            maxWidth: `calc(100% - ${avatarSize + 6}px)`,
+            minHeight: avatarSize,
+          }}
+        >
+          {children}
+        </div>
       </div>
+      {footer && (
+        <div
+          className="flex flex-wrap items-center gap-2"
+          style={{ paddingInlineStart: avatarSize + 6 }}
+        >
+          {footer}
+        </div>
+      )}
     </div>
   );
 }

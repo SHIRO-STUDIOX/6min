@@ -42,7 +42,7 @@ export function MadLibsCanvas({
 }: MadLibsCanvasProps) {
   return (
     <div
-      className={`relative flex w-full flex-col gap-5 rounded-[2rem] bg-surface p-6 pb-7 text-foreground shadow-sm ${className}`.trim()}
+      className={`ios-squircle-card relative flex w-full flex-col gap-5 border-0 bg-surface p-6 pb-7 text-foreground shadow-none ${className}`.trim()}
       data-madlibs-canvas
       dir="rtl"
     >
@@ -62,7 +62,7 @@ export function MadLibsCanvas({
         <Button
           isIconOnly
           aria-label={confirmAriaLabel}
-          className={`size-11 min-h-11 min-w-11 shrink-0 rounded-full border-0 shadow-sm transition-transform active:scale-95 motion-reduce:transition-none ${
+          className={`size-11 min-h-11 min-w-11 shrink-0 rounded-full border-0 shadow-none transition-transform active:scale-95 motion-reduce:transition-none ${
             confirmState === "success"
               ? "bg-success text-success-foreground"
               : confirmState === "error"
@@ -221,7 +221,7 @@ export function MadLibsPickerToken({
           </Chip>
         </Button>
 
-        <Popover.Content className="rounded-3xl bg-surface p-2.5 shadow-lg">
+        <Popover.Content className="ios-squircle-surface border-0 bg-surface p-2.5 shadow-none">
           <Popover.Dialog className="flex flex-wrap gap-2" dir="rtl">
             {options.map((opt) => {
               const active = opt.id === selectedId;
@@ -407,10 +407,10 @@ export function InlineExerciseMadLibsSample({
 
   return (
     <div className="flex flex-col gap-2.5" data-madlibs-exercise-demo>
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+      <div className="flex items-end justify-between gap-2">
+        <div className="flex items-end gap-[6px]">
           <LoopyAvatar loop={allOk} size={36} state="wave" />
-          <p className="text-xs font-semibold text-white [text-shadow:0_1px_2px_oklch(0_0_0/0.6)]">
+          <p className="ios-squircle-bubble-sm inline-flex min-h-[36px] items-center border-0 bg-surface px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-none">
             تست جمله‌ساز با Chip رسمی HeroUI ✨
           </p>
         </div>
