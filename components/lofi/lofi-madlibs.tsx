@@ -24,6 +24,7 @@ export interface MadLibsCanvasProps {
   onConfirm: () => void;
   footerHint?: ReactNode;
   className?: string;
+  bare?: boolean;
 }
 
 /**
@@ -39,10 +40,15 @@ export function MadLibsCanvas({
   onConfirm,
   footerHint,
   className = "",
+  bare = false,
 }: MadLibsCanvasProps) {
   return (
     <div
-      className={`ios-squircle-card relative flex w-full flex-col gap-5 border-0 bg-surface p-6 pb-7 text-foreground shadow-none ${className}`.trim()}
+      className={`${
+        bare
+          ? "relative flex w-full flex-col gap-5 bg-transparent p-0 text-foreground"
+          : "ios-squircle-card relative flex w-full flex-col gap-5 border-0 bg-surface p-6 pb-7 text-foreground shadow-none"
+      } ${className}`.trim()}
       data-madlibs-canvas
       dir="rtl"
     >

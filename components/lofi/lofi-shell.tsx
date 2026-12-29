@@ -4,7 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { LofiPostCardThread } from "./lofi-chat-thread";
 import { LofiComposer } from "./lofi-composer";
-import { LofiLupiIntro, type LoopyToneId } from "./lofi-lupi-intro";
+import {
+  LofiLupiIntro,
+  type LofiLearnerTrackId,
+  type LoopyToneId,
+} from "./lofi-lupi-intro";
 import {
   createInitialLessonState,
   LOFI_LESSONS,
@@ -18,6 +22,8 @@ import { LofiStickyMiniBar, LofiVideoRail } from "./lofi-video-rail";
 
 const INTRO_STORAGE_KEY = "shish-lofi-intro-seen";
 const NAME_STORAGE_KEY = "shish-lofi-user-name";
+const AGE_STORAGE_KEY = "shish-lofi-user-age";
+const TRACK_STORAGE_KEY = "shish-lofi-learner-track";
 const GOAL_STORAGE_KEY = "shish-lofi-daily-goal";
 
 function buildInitialStates(): Record<number, LofiLessonState> {
@@ -33,6 +39,9 @@ function buildInitialStates(): Record<number, LofiLessonState> {
 export function LofiShell() {
   const [showIntro, setShowIntro] = useState(true);
   const [userName, setUserName] = useState("");
+  const [userAge, setUserAge] = useState("");
+  const [learnerTrack, setLearnerTrack] =
+    useState<LofiLearnerTrackId>("beginner");
   const [dailyGoalId, setDailyGoalId] = useState<string | null>(null);
   const [loopyTone, setLoopyTone] = useState<LoopyToneId>("friendly");
   const [activeLessonNumber, setActiveLessonNumber] = useState(1);
@@ -57,9 +66,15 @@ export function LofiShell() {
   useEffect(() => {
     try {
       const savedName = window.sessionStorage.getItem(NAME_STORAGE_KEY);
+      const savedAge = window.sessionStorage.getItem(AGE_STORAGE_KEY);
+      const savedTrack = window.sessionStorage.getItem(TRACK_STORAGE_KEY);
       const savedGoal = window.sessionStorage.getItem(GOAL_STORAGE_KEY);
 
       if (savedName) setUserName(savedName);
+      if (savedAge) setUserAge(savedAge);
+      if (savedTrack === "beginner" || savedTrack === "review") {
+        setLearnerTrack(savedTrack);
+      }
       if (savedGoal) setDailyGoalId(savedGoal);
     } catch {
       // Ignore storage access errors in restricted environments.
@@ -71,6 +86,26 @@ export function LofiShell() {
 
     try {
       window.sessionStorage.setItem(NAME_STORAGE_KEY, name);
+    } catch {
+      // Ignore storage errors.
+    }
+  }, []);
+
+  const handleSaveUserAge = useCallback((age: string) => {
+    setUserAge(age);
+
+    try {
+      window.sessionStorage.setItem(AGE_STORAGE_KEY, age);
+    } catch {
+      // Ignore storage errors.
+    }
+  }, []);
+
+  const handleSelectLearnerTrack = useCallback((track: LofiLearnerTrackId) => {
+    setLearnerTrack(track);
+
+    try {
+      window.sessionStorage.setItem(TRACK_STORAGE_KEY, track);
     } catch {
       // Ignore storage errors.
     }
@@ -470,10 +505,14 @@ export function LofiShell() {
           {showIntro ? (
             <LofiLupiIntro
               dailyGoalId={dailyGoalId}
+              learnerTrack={learnerTrack}
               loopyTone={loopyTone}
+              userAge={userAge}
               userName={userName}
+              onSaveUserAge={handleSaveUserAge}
               onSaveUserName={handleSaveUserName}
               onSelectDailyGoal={handleSelectDailyGoal}
+              onSelectLearnerTrack={handleSelectLearnerTrack}
               onSelectTone={setLoopyTone}
               onStart={handleStartFromIntro}
             />

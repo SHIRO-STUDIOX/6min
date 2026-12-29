@@ -1,150 +1,234 @@
 "use client";
 
+import { Avatar, Chip } from "@heroui/react";
+import { Sparkles } from "lucide-react";
+import { m, useReducedMotion } from "motion/react";
 import { useState } from "react";
 
 import {
-  MadLibsActionToken,
   MadLibsBurstSticker,
   MadLibsCanvas,
   MadLibsPickerToken,
   MadLibsTextSlot,
   type MadLibsOption,
 } from "./lofi-madlibs";
-import { LoopyMascot } from "./loopy-mascot";
-import { LOFI_DAILY_GOALS, padLessonNumber } from "./lofi-mock-data";
 
 export type LoopyToneId = "friendly" | "serious" | "funny";
+export type LofiLearnerTrackId = "beginner" | "review";
 
-const GOAL_OPTIONS: MadLibsOption[] = LOFI_DAILY_GOALS.map((g) => ({
-  id: g.id,
-  label: g.label,
-}));
-
-const TONE_OPTIONS: MadLibsOption[] = [
-  { id: "friendly", label: "رفاقتی 😎" },
-  { id: "funny", label: "شوخ و فان 🤪" },
-  { id: "serious", label: "سریع و جمع‌وجور ⚡" },
+const TRACK_OPTIONS: MadLibsOption[] = [
+  { id: "beginner", label: "مبتدی هستم" },
+  { id: "review", label: "می‌خوام دوره و یادآوری کنم" },
 ];
 
-const START_LESSONS = [1, 12, 25] as const;
+function normalizeDigits(input: string): string {
+  return input
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+}
 
 export interface LofiLupiIntroProps {
   userName: string;
-  dailyGoalId: string | null;
-  loopyTone: LoopyToneId;
+  userAge?: string;
+  learnerTrack?: LofiLearnerTrackId;
+  dailyGoalId?: string | null;
+  loopyTone?: LoopyToneId;
   onSaveUserName: (name: string) => void;
-  onSelectDailyGoal: (goalId: string) => void;
-  onSelectTone: (tone: LoopyToneId) => void;
+  onSaveUserAge?: (age: string) => void;
+  onSelectLearnerTrack?: (track: LofiLearnerTrackId) => void;
+  onSelectDailyGoal?: (goalId: string) => void;
+  onSelectTone?: (tone: LoopyToneId) => void;
   onStart: (lessonNumber: number) => void;
 }
 
 export function LofiLupiIntro({
   userName,
-  dailyGoalId,
-  loopyTone,
+  userAge = "",
+  learnerTrack = "beginner",
   onSaveUserName,
-  onSelectDailyGoal,
-  onSelectTone,
+  onSaveUserAge,
+  onSelectLearnerTrack,
   onStart,
 }: LofiLupiIntroProps) {
+  const prefersReduced = useReducedMotion();
   const [nameDraft, setNameDraft] = useState(userName);
-  const [startLesson, setStartLesson] = useState<number>(1);
+  const [ageDraft, setAgeDraft] = useState(userAge);
+  const [trackDraft, setTrackDraft] =
+    useState<LofiLearnerTrackId>(learnerTrack);
+  const [validationError, setValidationError] = useState<string | null>(null);
   const [partyHint, setPartyHint] = useState(false);
 
-  const activeGoal = dailyGoalId ?? "5m";
-
-  const cycleStartLesson = () => {
-    const idx = START_LESSONS.indexOf(
-      startLesson as (typeof START_LESSONS)[number],
-    );
-    const next = START_LESSONS[(idx + 1) % START_LESSONS.length]!;
-
-    setStartLesson(next);
-  };
-
   const handleConfirm = () => {
-    const clean = nameDraft.trim();
+    const cleanName = nameDraft.trim();
 
-    if (clean) onSaveUserName(clean);
-    onSelectDailyGoal(activeGoal);
-    onStart(startLesson);
+    if (!cleanName) {
+      setValidationError("لطفاً اسمت رو بنویس تا شروع کنیم.");
+
+      return;
+    }
+
+    const normalizedAge = normalizeDigits(ageDraft.trim());
+    const parsedAge = Number(normalizedAge);
+
+    if (
+      !normalizedAge ||
+      !Number.isInteger(parsedAge) ||
+      parsedAge < 5 ||
+      parsedAge > 120
+    ) {
+      setValidationError("لطفاً یک سن معتبر (بین ۵ تا ۱۲۰) وارد کن.");
+
+      return;
+    }
+
+    setValidationError(null);
+    onSaveUserName(cleanName);
+    onSaveUserAge?.(String(parsedAge));
+    onSelectLearnerTrack?.(trackDraft);
+    onStart(1);
   };
+
+  const fadeLine = (delay: number) =>
+    prefersReduced
+      ? {}
+      : {
+          animate: { filter: "blur(0px)", opacity: 1, y: 0 },
+          initial: { filter: "blur(8px)", opacity: 0, y: 8 },
+          transition: {
+            delay,
+            duration: 0.55,
+            ease: [0.22, 1, 0.36, 1] as const,
+          },
+        };
 
   return (
     <section
+      data-lofi-intro
       aria-label="خوش‌آمد تعاملی لوپی"
       className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 pt-3 pb-12"
-      data-lofi-intro
       dir="rtl"
     >
-      <div className="flex w-full max-w-md flex-col items-center gap-3">
-        {/* Loopy greets & asks the question before the user fills in their own sentence */}
-        <div className="flex w-full flex-col items-center">
-          <div className="relative z-10 -mb-3">
-            <LoopyMascot
-              loop
-              alt="لوپی در حال دست تکان دادن"
-              size={124}
-              state="wave"
-            />
-          </div>
-          <p className="text-center text-sm font-semibold text-white [text-shadow:0_1px_3px_oklch(0_0_0/0.6)]">
-            سلام! 👋 من لوپی‌ام — این جمله‌رو دربارهٔ خودت پر کن تا شروع کنیم!
-          </p>
-        </div>
-
-        <MadLibsCanvas
-          confirmAriaLabel="شروع یادگیری"
-          footerHint={
-            partyHint
-              ? "هووررا! بزن رو تیک آبی بریم تو درس 🎉"
-              : "اسمت رو بنویس و روی چیپ‌ها بزن تا انتخاب‌هات عوض شن"
-          }
-          title="پاسخ تو ✨"
-          onConfirm={handleConfirm}
+      <div className="flex w-full max-w-md flex-col items-center">
+        <div
+          className="ios-squircle-card flex w-full flex-col items-center gap-4 border-0 bg-surface/65 p-6 text-foreground shadow-none backdrop-blur-xl"
+          data-lofi-intro-glass=""
         >
-          من
-          <MadLibsTextSlot
-            ariaLabel="نام شما"
-            placeholder="اسمت"
-            value={nameDraft}
-            onChange={(val) => {
-              setNameDraft(val);
-              if (val.trim()) onSaveUserName(val.trim());
-            }}
-          />
-          هستم. می‌خوام روزی
-          <MadLibsPickerToken
-            ariaLabel="هدف روزانه"
-            color="accent"
-            options={GOAL_OPTIONS}
-            selectedId={activeGoal}
-            variant="soft"
-            onSelect={onSelectDailyGoal}
-          />
-          آلمانی بخونم، با لحن
-          <MadLibsPickerToken
-            ariaLabel="لحن لوپی"
-            color="warning"
-            options={TONE_OPTIONS}
-            selectedId={loopyTone}
-            variant="soft"
-            onSelect={(id) => onSelectTone(id as LoopyToneId)}
-          />
-          حال می‌کنم و دوست دارم از
-          <MadLibsActionToken
-            ariaLabel="تغییر درس شروع"
-            label={`درس ${padLessonNumber(startLesson)}`}
-            onPress={cycleStartLesson}
-          />
-          شروع کنم. یه کم
-          <MadLibsBurstSticker
-            ariaLabel="انیمیشن جشن"
-            emoji="🎉"
-            onBurst={() => setPartyHint(true)}
-          />
-          هم بذار تنگش!
-        </MadLibsCanvas>
+          <m.div
+            className="flex flex-col items-center gap-1.5"
+            {...fadeLine(0)}
+          >
+            <Avatar
+              className="size-11 shrink-0 rounded-full border-0 bg-surface-secondary shadow-none"
+              data-loopy-profile-avatar=""
+              style={{ height: 44, width: 44 }}
+            >
+              <Avatar.Image
+                alt="تصویر پروفایل لوپی"
+                className="object-cover"
+                draggable={false}
+                src="/images/loopy/profile.jpg"
+              />
+              <Avatar.Fallback className="bg-transparent text-accent">
+                <Sparkles aria-hidden="true" className="size-5" />
+              </Avatar.Fallback>
+            </Avatar>
+
+            <Chip
+              className="border-0 bg-surface-secondary/80 px-2.5 text-[11px] font-semibold text-foreground shadow-none"
+              size="sm"
+              variant="soft"
+            >
+              لوپی
+            </Chip>
+          </m.div>
+
+          <div className="flex flex-col items-center gap-1 text-center">
+            <m.p
+              className="text-sm font-semibold text-foreground"
+              {...fadeLine(0.12)}
+            >
+              سلام! من لوپی‌ام
+            </m.p>
+            <m.p
+              className="text-xs leading-relaxed text-muted"
+              {...fadeLine(0.24)}
+            >
+              اسم، سن و سطحت رو بگو تا بریم سراغ درس!
+            </m.p>
+          </div>
+
+          <m.div className="w-full" {...fadeLine(0.36)}>
+            <MadLibsCanvas
+              bare
+              confirmAriaLabel="شروع یادگیری"
+              confirmState={validationError ? "error" : "idle"}
+              footerHint={
+                validationError ? (
+                  <span className="font-medium text-danger" role="alert">
+                    {validationError}
+                  </span>
+                ) : partyHint ? (
+                  "هووررا! بزن رو تیک آبی بریم تو درس 🎉"
+                ) : (
+                  "فقط اسم، سن و انتخاب بین مبتدی یا دوره و یادآوری"
+                )
+              }
+              onConfirm={handleConfirm}
+            >
+              من
+              <MadLibsTextSlot
+                ariaLabel="نام شما"
+                placeholder="اسمت"
+                status={validationError && !nameDraft.trim() ? "wrong" : "idle"}
+                value={nameDraft}
+                onChange={(val) => {
+                  setNameDraft(val);
+                  setValidationError(null);
+                  if (val.trim()) onSaveUserName(val.trim());
+                }}
+                onEnter={handleConfirm}
+              />
+              هستم،
+              <MadLibsTextSlot
+                ariaLabel="سن شما"
+                maxLength={3}
+                placeholder="سنت"
+                status={
+                  validationError && Boolean(nameDraft.trim())
+                    ? "wrong"
+                    : "idle"
+                }
+                value={ageDraft}
+                onChange={(val) => {
+                  setAgeDraft(val);
+                  setValidationError(null);
+                  onSaveUserAge?.(val.trim());
+                }}
+                onEnter={handleConfirm}
+              />
+              سالمه و
+              <MadLibsPickerToken
+                ariaLabel="سطح یادگیری"
+                color="accent"
+                options={TRACK_OPTIONS}
+                selectedId={trackDraft}
+                variant="soft"
+                onSelect={(id) => {
+                  const next = id as LofiLearnerTrackId;
+
+                  setTrackDraft(next);
+                  onSelectLearnerTrack?.(next);
+                }}
+              />
+              .
+              <MadLibsBurstSticker
+                ariaLabel="انیمیشن جشن"
+                emoji="🎉"
+                onBurst={() => setPartyHint(true)}
+              />
+            </MadLibsCanvas>
+          </m.div>
+        </div>
       </div>
     </section>
   );
