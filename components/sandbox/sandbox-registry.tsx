@@ -28,6 +28,7 @@ import {
 import { addDaysToKey, tehranDateKey } from "@/lib/domain/learning/activity-calendar";
 import { LiquidButtonPreview, type LiquidPreviewProps } from "./liquid-button-preview";
 import { ExerciseV2Preview, type ExerciseV2PreviewProps } from "./exercise-v2-preview";
+import { ChatUiKitPreview, type ChatUiKitPreviewProps } from "./chat-ui-kit-preview";
 
 export const sandboxRegistry: SandboxComponent[] = [
   {
@@ -1491,6 +1492,58 @@ export const sandboxRegistry: SandboxComponent[] = [
       <ExerciseV2Preview {...(props as ExerciseV2PreviewProps)} />
     ),
     tags: ["Exercise", "v2", "QuestionRenderer", "German", "Slots"],
+  },
+  {
+    id: "chat-ui-kit",
+    name: "ChatUIKit",
+    persianName: "کتابخانهٔ چت (React Aria + HeroUI)",
+    category: "organisms",
+    description:
+      "پیش‌نمایش جامع کامپوننت‌های چت مبتنی بر React Aria و HeroUI v3 با پشتیبانی از RTL/LTR، پیوست، پرسشنامهٔ تعاملی، Shimmer و کامپوزر IME-safe.",
+    filePath: "components/chat/index.ts",
+    dependencies: ["@heroui/react", "react-aria-components", "lucide-react"],
+    defaultViewport: "desktop",
+    defaultProps: {
+      previewState: "default",
+      questionnaireState: "ready",
+      mobileWidth: false,
+    },
+    propDefinitions: [
+      {
+        name: "previewState",
+        label: "وضعیت گفتگو",
+        type: "select",
+        defaultValue: "default",
+        options: [
+          { label: "پیش‌فرض", value: "default" },
+          { label: "در حال فکر کردن", value: "thinking" },
+          { label: "قفل‌شده", value: "locked" },
+          { label: "خالی", value: "empty" },
+        ],
+      },
+      {
+        name: "questionnaireState",
+        label: "وضعیت پرسشنامه",
+        type: "select",
+        defaultValue: "ready",
+        options: [
+          { label: "آماده پاسخ", value: "ready" },
+          { label: "پاسخ درست", value: "graded-success" },
+          { label: "پاسخ غلط", value: "graded-error" },
+          { label: "جمع‌شده (خلاصه)", value: "collapsed" },
+        ],
+      },
+      {
+        name: "mobileWidth",
+        label: "عرض موبایل (390px)",
+        type: "boolean",
+        defaultValue: false,
+      },
+    ],
+    render: (props) => (
+      <ChatUiKitPreview {...(props as ChatUiKitPreviewProps)} />
+    ),
+    tags: ["Chat", "React Aria", "HeroUI", "AI Elements", "RTL", "LTR"],
   },
 ];
 
