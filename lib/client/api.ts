@@ -2,6 +2,7 @@ import { invalidateLearnerCache, setIdentityHint } from "./learner-cache";
 
 const NON_INVALIDATING_MUTATION_PREFIXES = [
   "/drafts",
+  "/attempts/check",
   "/support/reports",
   "/guest/bootstrap",
 ];
@@ -13,9 +14,7 @@ function shouldInvalidateLearnerCache(
 ): boolean {
   if (method === "GET") return false;
   if (
-    NON_INVALIDATING_MUTATION_PREFIXES.some((prefix) =>
-      path.startsWith(prefix),
-    )
+    NON_INVALIDATING_MUTATION_PREFIXES.some((prefix) => path.startsWith(prefix))
   ) {
     return false;
   }

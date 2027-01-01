@@ -247,7 +247,7 @@ export function SandboxHeader() {
 
           {/* دراپ‌داون پالت رنگی */}
           {isBrandOpen && (
-            <div className="absolute left-0 mt-1.5 w-48 p-1.5 rounded-2xl bg-background border border-separator shadow-2xl z-50 flex flex-col gap-1 animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute start-0 mt-1.5 w-48 p-1.5 rounded-2xl bg-background border border-separator shadow-2xl z-50 flex flex-col gap-1 animate-in fade-in zoom-in-95 duration-150">
               <span className="text-[10px] text-muted px-2 py-1 font-bold">پالت رنگی برند HeroUI:</span>
               {brandColors.map((brand) => (
                 <button
@@ -306,7 +306,7 @@ export function SandboxHeader() {
           title="تغییر تم"
           aria-label="تغییر تم"
         >
-          {mounted && isDark ? <Sun className="size-4 text-amber-400" /> : <Moon className="size-4" />}
+          {mounted && isDark ? <Sun className="size-4 text-warning" /> : <Moon className="size-4" />}
         </button>
 
         {/* دکمه بازرسی زنده ماوس فیکما (Figma-like Live Inspect) */}
@@ -315,7 +315,7 @@ export function SandboxHeader() {
           onClick={toggleInteractiveInspect}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
             isInteractiveInspectActive
-              ? "bg-cyan-500 text-white border-cyan-500 shadow-md shadow-cyan-500/30 animate-pulse"
+              ? "bg-accent text-accent-foreground border-accent shadow-md shadow-accent/30 motion-safe:animate-pulse"
               : "bg-surface-secondary text-foreground hover:bg-surface-tertiary border-separator"
           }`}
           title="فعال/غیرفعال‌سازی بازرسی زنده ماوس (اندازه‌گیری و افکت‌ها مانند فیگما)"

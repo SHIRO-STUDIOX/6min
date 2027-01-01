@@ -299,21 +299,21 @@ export function GrammarCardView({
                 }
 
                 return (
-                  <button
+                  <Button
                     key={`selected-${token.id}-${index}`}
-                    type="button"
-                    disabled={effectiveLocked || cardState === "CHECKING"}
-                    onClick={() => {
+                    aria-label={deferred ? `حذف ${token.text}` : undefined}
+                    className={`flex h-9 min-h-9 cursor-pointer items-center gap-1 rounded-xl border px-3 text-xs font-medium shadow-none outline-none transition-all duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-accent sm:text-[13px] ${tokenColorClass}`}
+                    isDisabled={effectiveLocked || cardState === "CHECKING"}
+                    size="sm"
+                    variant="ghost"
+                    onPress={() => {
                       onInteract?.();
                       deselectSentenceToken(token);
                     }}
-                    aria-label={deferred ? `حذف ${token.text}` : undefined}
-                    title="لمس برای بازگشت به مخزن"
-                    className={`h-8 px-3 rounded-xl border text-xs sm:text-[13px] font-medium transition-all duration-150 active:scale-95 flex items-center gap-1 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent ${tokenColorClass}`}
                   >
                     <span>{token.text}</span>
                     {isSuccess && <Check className="size-3" />}
-                  </button>
+                  </Button>
                 );
               })
             )}
@@ -347,18 +347,19 @@ export function GrammarCardView({
               }
 
               return (
-                <button
+                <Button
                   key={`bank-${token.id}`}
-                  type="button"
-                  disabled={effectiveLocked || answersComplete}
-                  onClick={() => {
+                  className="h-9 min-h-9 cursor-pointer rounded-xl border border-separator/80 bg-surface px-3 text-xs font-medium text-foreground shadow-none outline-none transition-all duration-150 hover:bg-surface-secondary active:scale-95 focus-visible:ring-2 focus-visible:ring-accent sm:text-[13px]"
+                  isDisabled={effectiveLocked || answersComplete}
+                  size="sm"
+                  variant="secondary"
+                  onPress={() => {
                     onInteract?.();
                     selectBankToken(token);
                   }}
-                  className="h-8 px-3 rounded-xl border border-separator/80 bg-surface hover:bg-surface-secondary active:scale-95 text-foreground text-xs sm:text-[13px] font-medium shadow-xs transition-all duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   {token.text}
-                </button>
+                </Button>
               );
             })}
           </div>

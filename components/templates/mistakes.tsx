@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@heroui/react";
-import { AppFrame } from "./app-frame";
 import { useLearner } from "@/hooks/use-learner";
 import { scopedApi } from "@/lib/client/api";
 import { errorMessage } from "@/lib/client/messages";
@@ -46,7 +45,8 @@ export function Mistakes({
   const key = useRef<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const fetchSeq = useRef(0);
-  const back = safeReturn(returnTo);
+  const rawBack = safeReturn(returnTo, "/lofi");
+  const back = rawBack.startsWith("/lofi") ? rawBack : "/lofi";
   const fetchList = async (append = false) => {
     const seq = ++fetchSeq.current;
     setLoading(true);
@@ -143,8 +143,17 @@ export function Mistakes({
     }
   };
   return (
-    <AppFrame model={model}>
-      <main className="max-w-xl mx-auto w-full p-4 flex flex-col gap-3 min-h-0 h-full">
+    <div
+      className="h-dvh w-full flex flex-col overflow-hidden bg-background text-foreground"
+      dir="rtl"
+    >
+      <header className="shrink-0 flex items-center justify-between gap-3 px-4 py-3 border-b border-separator max-w-xl mx-auto w-full">
+        <span className="font-bold text-base">شیش · مرور اشتباهات</span>
+        <Button size="sm" variant="secondary" onPress={() => router.push(back)}>
+          بازگشت به درس
+        </Button>
+      </header>
+      <main className="max-w-xl mx-auto w-full p-4 flex flex-col gap-3 min-h-0 flex-1 overflow-hidden">
         <h1 className="font-bold text-xl">اشتباهات من</h1>
         {error && (
           <p role="alert">
@@ -203,13 +212,9 @@ export function Mistakes({
             )}
             <Button
               variant="tertiary"
-              onPress={() =>
-                router.push(
-                  `/classroom/${active.lessonId}?stage=${active.stageId}&returnTo=${encodeURIComponent(`/mistakes?returnTo=${encodeURIComponent(back)}`)}`,
-                )
-              }
+              onPress={() => router.push("/lofi")}
             >
-              رفتن به تمرین اصلی
+              رفتن به درس در لوفای
             </Button>
             <Button
               variant="tertiary"
@@ -272,13 +277,9 @@ export function Mistakes({
                   )}
                   <Button
                     variant="secondary"
-                    onPress={() =>
-                      router.push(
-                        `/classroom/${item.lessonId}?stage=${item.stageId}&returnTo=${encodeURIComponent(`/mistakes?returnTo=${encodeURIComponent(back)}`)}`,
-                      )
-                    }
+                    onPress={() => router.push("/lofi")}
                   >
-                    رفتن به تمرین اصلی
+                    رفتن به درس در لوفای
                   </Button>
                 </article>
               ))}
@@ -292,11 +293,11 @@ export function Mistakes({
               )}
             </div>
             <Button variant="tertiary" onPress={() => router.push(back)}>
-              بازگشت به محل قبلی
+              بازگشت به لوفای
             </Button>
           </>
         )}
       </main>
-    </AppFrame>
+    </div>
   );
 }

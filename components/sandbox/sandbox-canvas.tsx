@@ -267,7 +267,7 @@ export function SandboxCanvas() {
             aria-valuenow={customWidth}
             onKeyDown={(event) => { if (event.key === "ArrowLeft" || event.key === "ArrowRight") { event.preventDefault(); setCustomWidth(Math.min(1920, Math.max(320, customWidth + (event.key === "ArrowRight" ? 10 : -10)))); setViewportMode("custom"); } }}
             onMouseDown={() => setIsResizing(true)}
-            className="absolute -left-3.5 top-1/2 -translate-y-1/2 w-7 h-16 rounded-full bg-background/90 border border-separator hover:border-accent shadow-lg flex items-center justify-center cursor-ew-resize opacity-0 hover:opacity-100 transition-opacity z-30 group"
+            className="absolute -start-3.5 top-1/2 -translate-y-1/2 w-7 h-16 rounded-full bg-background/90 border border-separator hover:border-accent shadow-lg flex items-center justify-center cursor-ew-resize opacity-0 hover:opacity-100 transition-opacity z-30 group"
             title="درگ جهت تغییر عرض بوم"
           >
             <MoveHorizontal className="size-3.5 text-muted group-hover:text-accent" />
@@ -328,7 +328,7 @@ export function SandboxCanvas() {
             aria-valuenow={customWidth}
             onKeyDown={(event) => { if (event.key === "ArrowLeft" || event.key === "ArrowRight") { event.preventDefault(); setCustomWidth(Math.min(1920, Math.max(320, customWidth + (event.key === "ArrowRight" ? 10 : -10)))); setViewportMode("custom"); } }}
             onMouseDown={() => setIsResizing(true)}
-            className="absolute -right-3.5 top-1/2 -translate-y-1/2 w-7 h-16 rounded-full bg-background/90 border border-separator hover:border-accent shadow-lg flex items-center justify-center cursor-ew-resize opacity-0 hover:opacity-100 transition-opacity z-30 group"
+            className="absolute -end-3.5 top-1/2 -translate-y-1/2 w-7 h-16 rounded-full bg-background/90 border border-separator hover:border-accent shadow-lg flex items-center justify-center cursor-ew-resize opacity-0 hover:opacity-100 transition-opacity z-30 group"
             title="درگ جهت تغییر عرض بوم"
           >
             <MoveHorizontal className="size-3.5 text-muted group-hover:text-accent" />

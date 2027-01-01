@@ -32,7 +32,7 @@ export interface ChatThinkingProps extends ComponentPropsWithRef<"div"> {
 }
 
 export function ChatThinking({
-  label = "لوپی در حال نوشتن...",
+  label = "کلوخ در حال نوشتن...",
   className,
   ...props
 }: ChatThinkingProps) {

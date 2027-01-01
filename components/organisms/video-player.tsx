@@ -345,11 +345,11 @@ export function VideoPlayer({
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/40 mix-blend-multiply pointer-events-none" />
 
         {/* افکت نوری فلوئید گلس (Fluid Glass Blobs) */}
-        <div className="absolute -top-10 -right-10 size-80 rounded-full bg-accent/25 blur-3xl mix-blend-screen pointer-events-none animate-pulse" />
-        <div className="absolute -bottom-10 -left-10 size-80 rounded-full bg-purple-500/25 blur-3xl mix-blend-screen pointer-events-none" />
+        <div className="absolute -top-10 -end-10 size-80 rounded-full bg-accent/25 blur-3xl mix-blend-screen pointer-events-none motion-safe:animate-pulse" />
+        <div className="absolute -bottom-10 -start-10 size-80 rounded-full bg-accent/15 blur-3xl mix-blend-screen pointer-events-none" />
 
         {/* پترن شبکه خطی مدرن */}
-        <div className="absolute inset-0 bg-[radial-gradient(#ffffff15_1px,transparent_1px)] [background-size:20px_20px] opacity-40 pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(color-mix(in_oklch,var(--white)_8%,transparent)_1px,transparent_1px)] [background-size:20px_20px] opacity-40 pointer-events-none" />
 
         {/* دکمه Play مرکزی شیشه‌ای با افکت Specular Glass Rim در زمان توقف */}
         {!isPlaying && !isBufferingState && !isLocked && !isEnded && !isFocusPenaltyActive && (
@@ -609,7 +609,7 @@ export function VideoPlayer({
                 {/* هایلایت محدوده مجاز تماشا در حالت Strict */}
                 {isStrict && (
                   <div
-                    className="absolute start-0 left-0 top-0 bottom-0 bg-white/20 rounded-full pointer-events-none transition-all duration-150"
+                    className="absolute start-0 top-0 bottom-0 bg-white/20 rounded-full pointer-events-none transition-all duration-150"
                     style={{ width: `${maxWatchedPercentage}%` }}
                   />
                 )}

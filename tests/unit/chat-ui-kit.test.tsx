@@ -35,7 +35,7 @@ describe("Chat UI Kit (React Aria + HeroUI v3)", () => {
         </Message>
         <Message align="end">
           <Bubble align="end" variant="user">
-            <MessageContent>سلام لوپی</MessageContent>
+            <MessageContent>سلام کلوخ</MessageContent>
           </Bubble>
         </Message>
       </div>,

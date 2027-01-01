@@ -340,15 +340,15 @@ export function VocabularyCardView({
 
               return (
                 <div key={item.id} className="relative w-full">
-                  <button
-                    type="button"
-                    disabled={isItemLocked}
-                    onClick={() => {
+                  <Button
+                    aria-pressed={selectedSourceId === item.id}
+                    className={`group relative flex h-[54px] w-full items-center justify-between rounded-2xl border px-3 py-1.5 text-start shadow-none outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-accent ${showAudio ? "pe-9" : ""} ${visual.containerClass}`}
+                    isDisabled={isItemLocked}
+                    variant="ghost"
+                    onPress={() => {
                       onInteract?.();
                       selectItem("source", item.id);
                     }}
-                    aria-pressed={selectedSourceId === item.id}
-                    className={`group relative w-full h-[54px] px-3 py-1.5 ${showAudio ? "pe-9" : ""} rounded-2xl border transition-all duration-200 flex items-center justify-between text-start outline-none focus-visible:ring-2 focus-visible:ring-accent ${visual.containerClass}`}
                   >
                     <div className="flex flex-col justify-center min-w-0 flex-1">
                       <span
@@ -373,21 +373,19 @@ export function VocabularyCardView({
                         <CheckCircleIcon className="size-4 text-success" />
                       </div>
                     )}
-                  </button>
+                  </Button>
                   {showAudio && (
-                    <button
-                      type="button"
-                      disabled={isItemLocked}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        playAudio(item.audioSrc, item);
-                      }}
+                    <Button
+                      isIconOnly
                       aria-label={`پخش تلفظ ${item.text}`}
-                      className="absolute end-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-muted hover:text-accent transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50"
-                      title="پخش تلفظ صوتی"
+                      className="absolute end-1.5 top-1/2 size-8 min-h-8 min-w-8 -translate-y-1/2 cursor-pointer rounded-full p-1 text-muted shadow-none outline-none transition-colors hover:text-accent focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50"
+                      isDisabled={isItemLocked}
+                      size="sm"
+                      variant="ghost"
+                      onPress={() => playAudio(item.audioSrc, item)}
                     >
                       <Volume2 className="size-3.5" />
-                    </button>
+                    </Button>
                   )}
                 </div>
               );
@@ -401,16 +399,16 @@ export function VocabularyCardView({
               const isItemLocked = effectiveLocked || visual.isDone;
 
               return (
-                <button
+                <Button
                   key={item.id}
-                  type="button"
-                  disabled={isItemLocked}
-                  onClick={() => {
+                  aria-pressed={selectedTargetId === item.id}
+                  className={`group relative flex h-[54px] w-full items-center justify-between rounded-2xl border px-3 py-1.5 text-start shadow-none outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-accent ${visual.containerClass}`}
+                  isDisabled={isItemLocked}
+                  variant="ghost"
+                  onPress={() => {
                     onInteract?.();
                     selectItem("target", item.id);
                   }}
-                  aria-pressed={selectedTargetId === item.id}
-                  className={`group relative w-full h-[54px] px-3 py-1.5 rounded-2xl border transition-all duration-200 flex items-center justify-between text-start outline-none focus-visible:ring-2 focus-visible:ring-accent ${visual.containerClass}`}
                 >
                   <div className="flex flex-col justify-center min-w-0 flex-1 text-start">
                     <span className="font-semibold text-xs sm:text-[13px] tracking-tight truncate leading-tight">
@@ -429,7 +427,7 @@ export function VocabularyCardView({
                       <CheckCircleIcon className="size-4 text-success" />
                     )}
                   </div>
-                </button>
+                </Button>
               );
             })}
           </div>

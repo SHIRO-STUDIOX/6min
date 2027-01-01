@@ -173,7 +173,7 @@ export function SandboxSidebarCatalog() {
                       }}
                       className={`p-1 rounded-lg transition-colors cursor-pointer ${
                         isFav
-                          ? "text-amber-500 hover:text-amber-600"
+                          ? "text-warning hover:text-warning/80"
                           : "text-muted/40 hover:text-muted opacity-0 group-hover:opacity-100"
                       }`}
                       title={isFav ? "حذف از نشان‌شده‌ها" : "نشان کردن کامپوننت"}

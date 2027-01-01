@@ -2,6 +2,8 @@
 @import "@heroui/styles";
 @import "./liquid-glass.css";
 @import "./morph.css";
+@import "./capsule-button.css";
+@import "./motion.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -46,7 +48,7 @@
   :root,
   body {
     font-family: var(--font-sans);
-    letter-spacing: normal !important;
+    letter-spacing: normal;
     line-height: 1.7;
     font-feature-settings: "ss02"; /* اعداد فارسی به صورت سراسری */
   }
@@ -144,6 +146,14 @@
     --accent-foreground: oklch(0.15 0.05 210);
     --focus: var(--accent);
   }
+
+  :root {
+    --sky-glow: oklch(0.74 0.14 232);
+  }
+
+  .dark {
+    --sky-glow: oklch(0.50 0.14 234);
+  }
 }
 
 /* ==========================================================================
@@ -163,9 +173,9 @@
     padding: 1px;
     background: linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.9) 0%,
-      rgba(255, 255, 255, 0.3) 35%,
-      rgba(255, 255, 255, 0.05) 80%,
+      color-mix(in oklch, var(--white) 90%, transparent) 0%,
+      color-mix(in oklch, var(--white) 30%, transparent) 35%,
+      color-mix(in oklch, var(--white) 5%, transparent) 80%,
       transparent 100%
     );
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -178,9 +188,9 @@
   .dark .glass-rim::before {
     background: linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.22) 0%,
-      rgba(255, 255, 255, 0.08) 40%,
-      rgba(255, 255, 255, 0.02) 80%,
+      color-mix(in oklch, var(--white) 22%, transparent) 0%,
+      color-mix(in oklch, var(--white) 8%, transparent) 40%,
+      color-mix(in oklch, var(--white) 2%, transparent) 80%,
       transparent 100%
     );
   }

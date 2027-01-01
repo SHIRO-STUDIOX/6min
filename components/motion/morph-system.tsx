@@ -3,7 +3,6 @@
 import React, {
   createContext,
   useCallback,
-  useContext,
   useEffect,
   useId,
   useRef,
@@ -11,77 +10,26 @@ import React, {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import {
-  LayoutGroup,
-  LazyMotion,
-  MotionConfig,
-  domMax,
-  m,
-  type Transition,
-} from "motion/react";
 
 /**
- * Reusable spring & transition presets for the SHISH morph animation system.
- * Tuned for GPU-composited layout morphing at 60/120fps.
+ * Native CSS easing & stagger presets replacing the runtime motion library.
  */
 export const MORPH_SPRINGS = {
-  /** Primary pill-to-card morph spring: smooth, organic settle without jitter. */
-  fluid: {
-    type: "spring",
-    stiffness: 350,
-    damping: 31,
-    mass: 0.85,
-  } satisfies Transition,
-  /** Close/collapse spring: slightly tighter return into the trigger button. */
-  collapse: {
-    type: "spring",
-    stiffness: 420,
-    damping: 35,
-    mass: 0.8,
-  } satisfies Transition,
-  /** Snappy micro-spring for badges, day circles, and icon handoffs. */
-  snappy: {
-    type: "spring",
-    stiffness: 460,
-    damping: 34,
-    mass: 0.7,
-  } satisfies Transition,
+  fluid: { easing: "cubic-bezier(0.22, 1, 0.36, 1)", duration: 240 },
+  collapse: { easing: "cubic-bezier(0.22, 1, 0.36, 1)", duration: 180 },
+  snappy: { easing: "cubic-bezier(0.34, 1.56, 0.64, 1)", duration: 260 },
 } as const;
 
 export const MORPH_TRANSITIONS = {
   container: MORPH_SPRINGS.fluid,
   collapse: MORPH_SPRINGS.collapse,
-  contentEnter: {
-    duration: 0.2,
-    delay: 0.05,
-    ease: [0.22, 1, 0.36, 1],
-  } satisfies Transition,
-  contentExit: {
-    duration: 0.1,
-    ease: [0.4, 0, 1, 1],
-  } satisfies Transition,
   staggerStep: 0.028,
 } as const;
 
-export const MotionProvidedContext = createContext(false);
+export const MotionProvidedContext = createContext(true);
 
-/**
- * Local Motion boundary so morph components also work cleanly inside isolated
- * tests or Sandbox stories without needing root Providers, while avoiding
- * nested LazyMotion providers under app root.
- */
 export function MorphBoundary({ children }: { children: ReactNode }) {
-  const hasMotion = useContext(MotionProvidedContext);
-  if (hasMotion) return <>{children}</>;
-  return (
-    <LazyMotion features={domMax}>
-      <MotionConfig reducedMotion="user">
-        <MotionProvidedContext.Provider value={true}>
-          {children}
-        </MotionProvidedContext.Provider>
-      </MotionConfig>
-    </LazyMotion>
-  );
+  return <>{children}</>;
 }
 
 export interface MorphPopoverProps {
@@ -92,7 +40,6 @@ export interface MorphPopoverProps {
   cardWidth?: number;
   triggerRadius?: number;
   cardRadius?: number;
-  spring?: Transition;
   cardClassName?: string;
   dialogAriaLabel?: string;
   renderTrigger: (state: {
@@ -107,9 +54,8 @@ export interface MorphPopoverProps {
 }
 
 /**
- * Reusable in-place shared-element Morph container.
- * Uses motion's LayoutGroup + layoutId to morph directly from the compact trigger
- * button's exact coordinates into a shadowless card and smoothly back into the button.
+ * Lightweight zero-dependency MorphPopover using native CSS keyframes and
+ * fixed anchor positioning with outside-click and Escape handling.
  */
 export function MorphPopover({
   morphId,
@@ -119,7 +65,6 @@ export function MorphPopover({
   cardWidth = 332,
   triggerRadius = 999,
   cardRadius = 22,
-  spring = MORPH_SPRINGS.fluid,
   cardClassName = "",
   dialogAriaLabel,
   renderTrigger,
@@ -163,7 +108,6 @@ export function MorphPopover({
       if (nextOpen) {
         setAnchor(computeAnchor());
       } else {
-        // Restore keyboard focus to the trigger button when closing.
         requestAnimationFrame(() => {
           const btn = triggerSlotRef.current?.querySelector("button");
           btn?.focus({ preventScroll: true });
@@ -231,85 +175,61 @@ export function MorphPopover({
         maxWidth: "calc(100vw - 24px)",
       }}
     >
-      <m.div
+      <div
         ref={cardRef}
-        layoutId={id}
-        transition={spring}
         role="dialog"
         aria-label={dialogAriaLabel}
         data-morph-card={id}
-        className={`morph-card-surface bg-surface-secondary/90 backdrop-blur-xl border border-border overflow-hidden shadow-none ${cardClassName}`}
+        className={`shish-morph-enter morph-card-surface bg-surface-secondary/90 backdrop-blur-xl border border-border overflow-hidden shadow-none ${cardClassName}`}
         style={{ borderRadius: cardRadius }}
       >
-        <m.div
-          initial={{ opacity: 0, y: 4 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={MORPH_TRANSITIONS.contentEnter}
-        >
-          {typeof children === "function"
-            ? children({ close, iconLayoutId })
-            : children}
-        </m.div>
-      </m.div>
+        {typeof children === "function"
+          ? children({ close, iconLayoutId })
+          : children}
+      </div>
     </div>
   ) : null;
 
   return (
-    <MorphBoundary>
-      <LayoutGroup id={id}>
-        <div ref={triggerSlotRef} className="relative inline-flex">
-          {!isOpen && (
-            <m.div
-              layoutId={id}
-              transition={MORPH_SPRINGS.collapse}
-              className="absolute inset-0 pointer-events-none bg-surface-secondary"
-              style={{ borderRadius: triggerRadius }}
-              aria-hidden="true"
-            />
-          )}
-          <div
-            className={`relative z-10 inline-flex transition-opacity duration-100 ${
-              isOpen ? "opacity-0 pointer-events-none" : "opacity-100"
-            }`}
-          >
-            {triggerNode}
-          </div>
-        </div>
+    <div ref={triggerSlotRef} className="relative inline-flex">
+      {!isOpen && (
+        <div
+          className="absolute inset-0 pointer-events-none bg-surface-secondary"
+          style={{ borderRadius: triggerRadius }}
+          aria-hidden="true"
+        />
+      )}
+      <div
+        className={`relative z-10 inline-flex transition-opacity duration-100 ${
+          isOpen ? "opacity-0 pointer-events-none" : "opacity-100"
+        }`}
+      >
+        {triggerNode}
+      </div>
 
-        {mounted && typeof document !== "undefined"
-          ? createPortal(expandedCard, document.body)
-          : expandedCard}
-      </LayoutGroup>
-    </MorphBoundary>
+      {mounted && typeof document !== "undefined"
+        ? createPortal(expandedCard, document.body)
+        : expandedCard}
+    </div>
   );
 }
 
-/**
- * Reusable in-flow shared-element morph container for non-portal UI surfaces
- * (e.g. expandable cards, segmented pills, bottom dock indicators).
- */
 export function MorphSurface({
-  layoutId,
   className = "",
   borderRadius,
-  transition = MORPH_SPRINGS.fluid,
   children,
 }: {
-  layoutId: string;
+  layoutId?: string;
   className?: string;
   borderRadius?: number;
-  transition?: Transition;
   children: ReactNode;
 }) {
   return (
-    <m.div
-      layout
-      layoutId={layoutId}
-      transition={transition}
+    <div
       className={className}
       style={borderRadius !== undefined ? { borderRadius } : undefined}
     >
       {children}
-    </m.div>
+    </div>
   );
 }

@@ -46,21 +46,17 @@ describe("Exercise Engine v2 Slice 3 full server cycle (SQLite)", () => {
 
     const { db, pool } = await import("../../lib/server/db");
     activePool = pool;
-    const { importLessonRevision } = await import(
-      "../../lib/server/content-importer"
-    );
+    const { importLessonRevision } =
+      await import("../../lib/server/content-importer");
     const { lessonPublic } = await import("../../lib/server/content");
-    const { submitAttempt } = await import("../../lib/server/attempts");
-    const { mistakes, reviewQuestions } = await import(
-      "../../lib/server/mistakes"
-    );
-    const { saveDraft, readDraft } = await import(
-      "../../lib/server/navigation"
-    );
+    const { submitAttempt, checkPracticeAnswer } =
+      await import("../../lib/server/attempts");
+    const { mistakes, reviewQuestions } =
+      await import("../../lib/server/mistakes");
+    const { saveDraft, readDraft } =
+      await import("../../lib/server/navigation");
     const { importGuest } = await import("../../lib/server/guest-import");
-    const { subjectProgress } = await import(
-      "../../lib/server/progress-query"
-    );
+    const { subjectProgress } = await import("../../lib/server/progress-query");
     const { requestOtp, verifyOtp } = await import("../../lib/server/auth");
     const { authenticatedSession } = await import("../../lib/server/sessions");
     const { startWatch, updateWatch } = await import("../../lib/server/watch");
@@ -139,9 +135,7 @@ describe("Exercise Engine v2 Slice 3 full server cycle (SQLite)", () => {
     ]);
     expect(pub.stages[2]!.questions[0]!.gradingType).toBe("slots");
     expect(pub.stages[3]!.questions[0]!.gradingType).toBe("text");
-    expect(pub.stages[3]!.questions[0]!.conceptId).toBe(
-      "de.a1.umlaut.schoen",
-    );
+    expect(pub.stages[3]!.questions[0]!.conceptId).toBe("de.a1.umlaut.schoen");
     expect(JSON.stringify(pub)).not.toMatch(/answer_key|answerKey|feedback/);
 
     // 2. Submit all 4 response shapes across the 3 exercise stages
@@ -152,6 +146,45 @@ describe("Exercise Engine v2 Slice 3 full server cycle (SQLite)", () => {
     const qOrder = `${revId}:q-order-1`;
     const qSlots = `${revId}:q-slots-1`;
     const qText = `${revId}:q-text-1`;
+
+    const check = {
+      lessonId: "de-01",
+      revisionId: revId,
+      stageId: stage1Id,
+      answer: {
+        questionId: qChoice,
+        revision: 1,
+        response: { choiceId: "opt-b" },
+      },
+    };
+    expect(await checkPracticeAnswer(guest, check)).toEqual({
+      correct: false,
+      hint: expect.any(String),
+    });
+    expect(
+      await checkPracticeAnswer(guest, {
+        ...check,
+        answer: { ...check.answer, response: { choiceId: "opt-a" } },
+      }),
+    ).toEqual({ correct: true });
+    await expect(
+      checkPracticeAnswer(guest, {
+        ...check,
+        stageId: stage2Id,
+        answer: { ...check.answer, questionId: qSlots },
+      }),
+    ).rejects.toMatchObject({ code: "STAGE_PREREQUISITE_REQUIRED" });
+    await expect(
+      checkPracticeAnswer(guest, {
+        ...check,
+        answer: { ...check.answer, revision: 2 },
+      }),
+    ).rejects.toMatchObject({ code: "STALE_CONTENT" });
+    const attempts = await pool.query(
+      "SELECT id FROM learning_attempts WHERE subject_id=$1",
+      [guest.id],
+    );
+    expect(attempts.rows).toHaveLength(0);
 
     const res1 = await submitAttempt(
       guest,
@@ -180,7 +213,9 @@ describe("Exercise Engine v2 Slice 3 full server cycle (SQLite)", () => {
       randomUUID(),
     );
     expect(res1.exerciseScore).toBe(0.5);
-    const choiceResult = res1.gradedResults.find((r) => r.questionId === qChoice);
+    const choiceResult = res1.gradedResults.find(
+      (r) => r.questionId === qChoice,
+    );
     expect(choiceResult?.correct).toBe(false);
     expect(choiceResult?.feedback?.explanationFa).toContain("Guten Morgen");
     expect(

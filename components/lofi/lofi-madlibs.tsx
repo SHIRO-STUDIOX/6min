@@ -1,13 +1,10 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { useState } from "react";
 import { Button, Chip, Input, Popover } from "@heroui/react";
 import { ArrowUpRight, Check, ChevronDown } from "lucide-react";
-import { m, useReducedMotion } from "motion/react";
-
-import { LoopyAvatar } from "./loopy-mascot";
 
 export interface MadLibsOption {
   id: string;
@@ -128,7 +125,7 @@ export function MadLibsTextSlot({
       <Input
         aria-label={ariaLabel}
         autoComplete="off"
-        className={`h-7 min-h-7 rounded-2xl border-0 px-3 py-1 text-center text-sm font-medium leading-5 shadow-none transition-colors placeholder:opacity-70 ${toneClass}`}
+        className={`h-11 min-h-11 rounded-2xl border-0 px-3 py-1 text-center text-sm font-medium leading-5 shadow-none transition-colors placeholder:opacity-70 sm:h-9 sm:min-h-9 ${toneClass}`}
         data-madlibs-text-slot
         dir={dir}
         lang={lang}
@@ -327,7 +324,6 @@ export function MadLibsBurstSticker({
   ariaLabel = "جشن و انیمیشن",
   onBurst,
 }: MadLibsBurstStickerProps) {
-  const prefersReduced = useReducedMotion();
   const [burstId, setBurstId] = useState(0);
 
   return (
@@ -351,22 +347,25 @@ export function MadLibsBurstSticker({
         </Chip>
       </Button>
 
-      {!prefersReduced && burstId > 0 && (
+      {burstId > 0 && (
         <span
           key={burstId}
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 flex items-center justify-center"
         >
           {BURST_PARTICLES.map((p, idx) => (
-            <m.span
+            <span
               key={idx}
-              animate={{ opacity: 0, scale: 1.15, x: p.x, y: p.y }}
-              className="absolute text-sm select-none"
-              initial={{ opacity: 1, scale: 0.4, x: 0, y: 0 }}
-              transition={{ duration: 0.72, ease: "easeOut" }}
+              className="shish-burst-particle absolute text-sm select-none"
+              style={
+                {
+                  "--bx": `${p.x}px`,
+                  "--by": `${p.y}px`,
+                } as CSSProperties
+              }
             >
               {p.emoji}
-            </m.span>
+            </span>
           ))}
         </span>
       )}
@@ -414,12 +413,9 @@ export function InlineExerciseMadLibsSample({
   return (
     <div className="flex flex-col gap-2.5" data-madlibs-exercise-demo>
       <div className="flex items-end justify-between gap-2">
-        <div className="flex items-end gap-[6px]">
-          <LoopyAvatar loop={allOk} size={36} state="wave" />
-          <p className="ios-squircle-bubble-sm inline-flex min-h-[36px] items-center border-0 bg-surface px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-none">
-            تست جمله‌ساز با Chip رسمی HeroUI ✨
-          </p>
-        </div>
+        <p className="ios-squircle-bubble-sm inline-flex min-h-[36px] items-center border-0 bg-surface px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-none">
+          تست جمله‌ساز با Chip رسمی HeroUI ✨
+        </p>
         {onClose && (
           <Button
             className="h-auto min-h-0 rounded-2xl border-0 bg-transparent p-0 shadow-none"
@@ -483,7 +479,6 @@ export function InlineExerciseMadLibsSample({
           className="text-start"
           dir="ltr"
           lang="de"
-          style={{ fontFeatureSettings: "normal" }}
         >
           Ich
           <MadLibsPickerToken

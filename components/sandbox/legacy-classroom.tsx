@@ -54,7 +54,7 @@ export default function ClassroomPage() {
     <main className="w-full h-full min-h-screen bg-background text-foreground flex flex-col items-center justify-center relative overflow-hidden select-none p-3 sm:p-6">
       {/* پس‌زمینه نوری ملایم و اتمسفریک کلاس درس */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden select-none -z-10">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 size-[650px] rounded-full bg-accent/5 blur-3xl pointer-events-none" />
+        <div className="absolute top-1/2 start-1/2 -translate-x-1/2 -translate-y-1/2 size-[650px] rounded-full bg-accent/5 blur-3xl pointer-events-none" />
       </div>
 
       {/* ناحیه اسکرول کلاس درس (Classroom Scroll Stage) */}
@@ -165,7 +165,7 @@ export default function ClassroomPage() {
 
         {/* ۲. افکت Progressive Blur روی لبه سمت راست ناحیه اسکرول */}
         <div
-          className="absolute top-0 bottom-0 right-0 w-24 sm:w-32 md:w-40 pointer-events-none z-30 select-none overflow-hidden"
+          className="absolute top-0 bottom-0 end-0 w-24 sm:w-32 md:w-40 pointer-events-none z-30 select-none overflow-hidden"
           aria-hidden="true"
         >
           {/* بلور تدریجی مبتنی بر ماسک گرادیانت */}

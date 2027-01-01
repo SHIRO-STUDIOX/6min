@@ -189,7 +189,7 @@ export function VideoCard({
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/30 pointer-events-none" />
 
         {/* پترن مدرن ذرات */}
-        <div className="absolute inset-0 bg-[radial-gradient(#ffffff12_1px,transparent_1px)] [background-size:16px_16px] opacity-40 pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(color-mix(in_oklch,var(--white)_7%,transparent)_1px,transparent_1px)] [background-size:16px_16px] opacity-40 pointer-events-none" />
 
         {/* وضعیت قفل بودن */}
         {isLocked ? (

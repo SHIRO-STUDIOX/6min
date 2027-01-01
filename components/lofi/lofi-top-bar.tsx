@@ -49,14 +49,14 @@ export function LofiTopBar({
       dir="rtl"
     >
       {/* RTL Start (Right): Brand wordmark matching app-frame.tsx */}
-      <span className="text-xl font-black text-white">شیش</span>
+      <span className="text-xl font-black text-foreground">شیش</span>
 
       {/* RTL End (Left): Streak, Mistakes, More — matching app-frame.tsx */}
       <div className="flex items-center gap-2">
         <Popover>
           <Button
             aria-label="استریک ۵ روزه"
-            className="font-tabular h-10 min-h-10 rounded-full border-0 bg-surface px-3 text-xs font-semibold text-foreground shadow-none hover:bg-surface-secondary"
+            className="font-tabular h-11 min-h-11 rounded-full border-0 bg-surface px-3 text-xs font-semibold text-foreground shadow-none hover:bg-surface-secondary"
             size="sm"
             variant="secondary"
           >
@@ -92,7 +92,7 @@ export function LofiTopBar({
         <Popover>
           <Button
             aria-label="اشتباهات"
-            className="h-10 min-h-10 rounded-full border-0 bg-surface px-3 text-xs font-medium text-foreground shadow-none hover:bg-surface-secondary"
+            className="h-11 min-h-11 rounded-full border-0 bg-surface px-3 text-xs font-medium text-foreground shadow-none hover:bg-surface-secondary"
             size="sm"
             variant="secondary"
           >
@@ -114,7 +114,7 @@ export function LofiTopBar({
         <Popover isOpen={moreOpen} onOpenChange={setMoreOpen}>
           <Button
             aria-label="بیشتر و کنترل‌های تست"
-            className="h-10 min-h-10 min-w-10 rounded-full border-0 bg-surface px-2.5 text-foreground shadow-none hover:bg-surface-secondary"
+            className="h-11 min-h-11 min-w-11 rounded-full border-0 bg-surface px-2.5 text-foreground shadow-none hover:bg-surface-secondary"
             size="sm"
             variant="secondary"
           >
@@ -127,7 +127,7 @@ export function LofiTopBar({
               </Popover.Heading>
 
               <div className="flex flex-col gap-1.5">
-                <span className="text-[11px] font-medium text-muted">
+                <span className="text-xs font-medium text-muted">
                   پرش سریع به درس
                 </span>
                 <div className="grid grid-cols-3 gap-1.5">
@@ -138,7 +138,7 @@ export function LofiTopBar({
                       <Button
                         key={num}
                         aria-current={isActive ? "true" : undefined}
-                        className={`font-tabular h-9 min-h-9 rounded-xl border-0 text-xs font-semibold shadow-none ${
+                        className={`font-tabular h-11 min-h-11 rounded-xl border-0 text-xs font-semibold shadow-none ${
                           isActive
                             ? "bg-foreground text-background"
                             : "bg-surface-secondary text-foreground hover:bg-surface-tertiary"
@@ -159,7 +159,7 @@ export function LofiTopBar({
 
               <div className="flex flex-col gap-1.5">
                 <Button
-                  className="h-10 min-h-10 w-full justify-start rounded-xl border-0 bg-surface-secondary px-3 text-xs font-medium text-foreground shadow-none"
+                  className="h-11 min-h-11 w-full justify-start rounded-xl border-0 bg-surface-secondary px-3 text-xs font-medium text-foreground shadow-none"
                   size="sm"
                   variant="secondary"
                   onPress={() => {
@@ -171,7 +171,7 @@ export function LofiTopBar({
 
                 <Button
                   aria-pressed={stickyMiniBar}
-                  className={`h-10 min-h-10 w-full justify-between rounded-xl border-0 px-3 text-xs font-medium shadow-none ${
+                  className={`h-11 min-h-11 w-full justify-between rounded-xl border-0 px-3 text-xs font-medium shadow-none ${
                     stickyMiniBar
                       ? "bg-foreground text-background"
                       : "bg-surface-secondary text-foreground"
@@ -185,7 +185,7 @@ export function LofiTopBar({
                 </Button>
 
                 <Button
-                  className="h-10 min-h-10 w-full justify-start rounded-xl border-0 bg-surface-secondary px-3 text-xs font-medium text-foreground shadow-none"
+                  className="h-11 min-h-11 w-full justify-start rounded-xl border-0 bg-surface-secondary px-3 text-xs font-medium text-foreground shadow-none"
                   size="sm"
                   variant="secondary"
                   onPress={() => {
@@ -193,12 +193,12 @@ export function LofiTopBar({
                     setMoreOpen(false);
                   }}
                 >
-                  بازپخش ورود لوپی
+                  بازپخش ورود کلوخ
                 </Button>
 
                 <Button
                   aria-pressed={mobileFrame}
-                  className={`font-tabular hidden h-10 min-h-10 w-full justify-between rounded-xl border-0 px-3 text-xs font-medium shadow-none md:inline-flex ${
+                  className={`font-tabular hidden h-11 min-h-11 w-full justify-between rounded-xl border-0 px-3 text-xs font-medium shadow-none md:inline-flex ${
                     mobileFrame
                       ? "bg-foreground text-background"
                       : "bg-surface-secondary text-foreground"

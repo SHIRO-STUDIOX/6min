@@ -1,8 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  allowedDevOrigins: ["10.111.101.52"],
   experimental: {
-    optimizePackageImports: ["@heroui/react", "lucide-react", "motion"],
+    optimizePackageImports: ["@heroui/react", "lucide-react"],
   },
   async headers() {
     return [

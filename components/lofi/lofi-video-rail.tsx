@@ -3,46 +3,215 @@
 import type { CSSProperties } from "react";
 
 import { memo, useCallback, useEffect, useRef } from "react";
-import { Button, ProgressBar } from "@heroui/react";
+import { Button, Card, Chip, CloseButton, Modal } from "@heroui/react";
 import {
-  Check,
   ChevronLeft,
   ChevronRight,
   Maximize2,
   Pause,
   Play,
 } from "lucide-react";
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
 
 import {
-  formatMmSs,
   padLessonNumber,
   type LofiLesson,
   type LofiLessonState,
 } from "./lofi-mock-data";
+import { LessonVideo } from "@/components/organisms/lesson-video";
+import type { RealVideoBridge } from "./lofi-guided-lesson";
+
+export type VideoCardStatus = "expanded" | "collapsing" | "docked" | "overlay";
 
 export interface LofiVideoRailProps {
   lessons: LofiLesson[];
   activeLessonNumber: number;
   lessonStates: Record<number, LofiLessonState>;
   mobileFrame: boolean;
+  /** Optional real backend watch-session bridge for de-01. */
+  realVideoBridge?: RealVideoBridge | null;
   /** 0 = fully expanded in view, 1 = scrolled up and docked into sticky mini card. */
   scrollCollapse?: number;
   onSelectLesson: (lessonNumber: number) => void;
   onTogglePlay: (lessonNumber: number) => void;
-  onSimulate80: (lessonNumber: number) => void;
 }
 
 export interface LofiStickyMiniBarProps {
   visible: boolean;
+  overlayOpen: boolean;
   lesson: LofiLesson;
   progress: number;
   isPlaying: boolean;
-  videoCompleted: boolean;
   mobileFrame: boolean;
   onSelectLesson: (lessonNumber: number) => void;
   onTogglePlay: (lessonNumber: number) => void;
-  onScrollToCard: () => void;
+  onOpenOverlay: () => void;
+  onCloseOverlay: () => void;
+}
+
+interface LofiVideoCardSurfaceProps {
+  lesson: LofiLesson;
+  isActive: boolean;
+  progress: number;
+  isPlaying: boolean;
+  status: VideoCardStatus;
+  realVideoBridge?: RealVideoBridge | null;
+  onSelect?: (lessonNumber: number) => void;
+  onTogglePlay: (lessonNumber: number) => void;
+  onCloseOverlay?: () => void;
+}
+
+/**
+ * Modular Y2K HeroUI v3 video card:
+ * 1) Detached floating title/meta Chip bubbles on top
+ * 2) Clean dedicated thumbnail Card below (no extra counts, status clutter, or progress bar)
+ */
+function LofiVideoCardSurface({
+  lesson,
+  isActive,
+  isPlaying,
+  status,
+  realVideoBridge,
+  onSelect,
+  onTogglePlay,
+  onCloseOverlay,
+}: LofiVideoCardSurfaceProps) {
+  const isComingSoon = lesson.status === "coming-soon";
+
+  const handleVideoPress = () => {
+    if (isComingSoon) {
+      if (!isActive && onSelect) onSelect(lesson.number);
+
+      return;
+    }
+
+    if (isActive || status === "overlay") {
+      onTogglePlay(lesson.number);
+    } else if (onSelect) {
+      onSelect(lesson.number);
+    }
+  };
+
+  return (
+    <div
+      className="flex w-full flex-col gap-2"
+      data-video-card-status={status}
+      dir="rtl"
+    >
+      {/* Top detached Y2K HeroUI Chip bubbles */}
+      <div className="flex items-center justify-between gap-2 px-0.5">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+          <Chip
+            className="ios-squircle-bubble-sm max-w-full bg-surface px-3.5 py-1.5 text-sm font-semibold text-foreground shadow-none"
+            color="default"
+            size="lg"
+            variant="secondary"
+          >
+            <Chip.Label className="truncate">{lesson.titleFa}</Chip.Label>
+          </Chip>
+
+          {isComingSoon ? (
+            <Chip
+              className="bg-surface/90 text-xs text-muted shadow-none"
+              color="default"
+              size="lg"
+              variant="secondary"
+            >
+              <Chip.Label>به‌زودی</Chip.Label>
+            </Chip>
+          ) : isPlaying ? (
+            <Chip
+              className="shadow-none"
+              color="accent"
+              size="lg"
+              variant="primary"
+            >
+              <Chip.Label>در حال پخش</Chip.Label>
+            </Chip>
+          ) : (
+            lesson.subtitleDe && (
+              <Chip
+                className="max-w-full bg-surface/90 text-xs text-muted shadow-none"
+                color="default"
+                size="lg"
+                variant="secondary"
+              >
+                <Chip.Label className="truncate" dir="ltr" lang="de">
+                  {lesson.subtitleDe}
+                </Chip.Label>
+              </Chip>
+            )
+          )}
+        </div>
+
+        {onCloseOverlay && (
+          <CloseButton
+            aria-label="بستن کارت ویدیو"
+            className="shrink-0 bg-surface shadow-none"
+            onPress={onCloseOverlay}
+          />
+        )}
+      </div>
+
+      {/* Frameless dedicated 16:9 video surface (no surrounding card border or letterbox gap) */}
+      <div className="ios-squircle-card relative aspect-video w-full shrink-0 overflow-hidden bg-surface-secondary p-0">
+        {lesson.number === 1 && isActive && status !== "overlay" ? (
+          <div
+            className="flex h-full w-full items-center justify-center bg-surface-secondary"
+            data-video-frame="1"
+            data-no-drag
+          >
+            {realVideoBridge ? (
+              <LessonVideo
+                {...realVideoBridge.player}
+                hideStatus
+                inline
+                persist
+              />
+            ) : (
+              <span
+                aria-label="در حال آماده‌سازی ویدیو"
+                className="inline-flex size-14 items-center justify-center rounded-full bg-foreground/10 text-muted"
+              >
+                <Play aria-hidden="true" className="size-6 fill-current" />
+              </span>
+            )}
+          </div>
+        ) : (
+          <Button
+            aria-label={
+              isComingSoon
+                ? `درس ${padLessonNumber(lesson.number)} به‌زودی`
+                : isActive || status === "overlay"
+                  ? isPlaying
+                    ? "توقف ویدیو"
+                    : "پخش ویدیو"
+                  : `انتخاب ${lesson.titleFa}`
+            }
+            className="ios-squircle-card relative flex h-full w-full flex-col items-center justify-center border-0 bg-surface-secondary p-0 text-foreground shadow-none hover:bg-surface-tertiary"
+            data-video-frame={lesson.number}
+            variant="ghost"
+            onPress={handleVideoPress}
+          >
+            {!isComingSoon && (
+              <span className="inline-flex size-14 items-center justify-center rounded-full bg-foreground text-background transition-transform active:scale-95 motion-reduce:transition-none">
+                {isPlaying ? (
+                  <Pause
+                    aria-hidden="true"
+                    className="size-6 fill-current"
+                  />
+                ) : (
+                  <Play
+                    aria-hidden="true"
+                    className="size-6 translate-x-[1px] fill-current"
+                  />
+                )}
+              </span>
+            )}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
 }
 
 interface LofiVideoCardProps {
@@ -50,12 +219,11 @@ interface LofiVideoCardProps {
   isActive: boolean;
   progress: number;
   isPlaying: boolean;
-  videoCompleted: boolean;
-  mobileFrame: boolean;
+  status: VideoCardStatus;
+  realVideoBridge?: RealVideoBridge | null;
   registerRef: (lessonNumber: number, el: HTMLDivElement | null) => void;
   onSelect: (lessonNumber: number) => void;
   onTogglePlay: (lessonNumber: number) => void;
-  onSimulate80: (lessonNumber: number) => void;
 }
 
 const LofiVideoCard = memo(function LofiVideoCard({
@@ -63,16 +231,12 @@ const LofiVideoCard = memo(function LofiVideoCard({
   isActive,
   progress,
   isPlaying,
-  videoCompleted,
-  mobileFrame,
+  status,
+  realVideoBridge,
   registerRef,
   onSelect,
   onTogglePlay,
-  onSimulate80,
 }: LofiVideoCardProps) {
-  const isComingSoon = lesson.status === "coming-soon";
-  const currentSec = Math.round((progress / 100) * lesson.durationSec);
-
   return (
     <div
       ref={(el) => registerRef(lesson.number, el)}
@@ -82,216 +246,80 @@ const LofiVideoCard = memo(function LofiVideoCard({
       dir="rtl"
       style={{
         filter: isActive ? undefined : "blur(3px)",
-        height: "var(--card-width)",
         width: "var(--card-width)",
       }}
     >
-      <article
-        className={`ios-squircle-card flex h-full w-full flex-col justify-between bg-surface ${
-          mobileFrame ? "p-4" : "p-4 sm:p-6"
-        }`}
-      >
-        {/* Top metadata + heading */}
-        <div className="flex flex-col gap-0.5 text-start">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-tabular text-[11px] font-medium text-muted">
-              {padLessonNumber(lesson.number)} / 60
-            </span>
-            <span className="text-[11px] text-muted">
-              {isComingSoon
-                ? "به‌زودی"
-                : lesson.status === "locked"
-                  ? "قفل"
-                  : isActive
-                    ? "فعال"
-                    : ""}
-            </span>
-          </div>
-          <h2
-            className={`font-semibold leading-snug text-foreground ${
-              mobileFrame ? "text-base" : "text-lg sm:text-xl"
-            }`}
-          >
-            {lesson.titleFa}
-          </h2>
-          <p
-            className="text-xs text-muted"
-            dir="ltr"
-            lang="de"
-            style={{ fontFeatureSettings: "normal" }}
-          >
-            {lesson.subtitleDe}
-          </p>
-        </div>
-
-        {/* Centered 16:9 pure video surface */}
-        <button
-          aria-label={
-            isComingSoon
-              ? `درس ${padLessonNumber(lesson.number)} به‌زودی`
-              : isActive
-                ? isPlaying
-                  ? "توقف ویدیوی تستی"
-                  : "پخش ویدیوی تستی"
-                : `رفتن به درس ${padLessonNumber(lesson.number)}`
-          }
-          className={`ios-squircle-surface my-auto flex aspect-video w-full flex-col items-center justify-center gap-1 border-0 transition-colors motion-reduce:transition-none ${
-            isComingSoon
-              ? "bg-surface-secondary text-muted"
-              : "bg-surface-secondary text-foreground hover:bg-surface-tertiary"
-          }`}
-          data-video-frame={lesson.number}
-          type="button"
-          onClick={() => {
-            if (isComingSoon) {
-              if (!isActive) onSelect(lesson.number);
-
-              return;
-            }
-
-            if (isActive) {
-              onTogglePlay(lesson.number);
-            } else {
-              onSelect(lesson.number);
-            }
-          }}
-        >
-          {isComingSoon ? (
-            <span className="text-xs text-muted">به‌زودی</span>
-          ) : (
-            <>
-              <span className="text-xs font-medium text-foreground">
-                {isPlaying ? "در حال پخش" : "ویدیو"}
-              </span>
-              <span className="font-tabular text-[11px] text-muted" dir="ltr">
-                {formatMmSs(currentSec)} / {formatMmSs(lesson.durationSec)}
-              </span>
-            </>
-          )}
-        </button>
-
-        {/* Bottom progress + action matching BaseCard footer rhythm */}
-        <div className="flex flex-col gap-2">
-          {!isComingSoon && (
-            <>
-              <div className="flex items-center justify-between text-[11px] text-muted">
-                <span>پیشرفت ویدیو</span>
-                <span className="font-tabular font-semibold text-foreground">
-                  {Math.round(progress)}%
-                </span>
-              </div>
-              <ProgressBar
-                aria-label={`پیشرفت ویدیوی درس ${padLessonNumber(lesson.number)}`}
-                className="w-full"
-                color="default"
-                dir="ltr"
-                maxValue={100}
-                minValue={0}
-                value={progress}
-              >
-                <ProgressBar.Track className="h-1.5 w-full overflow-hidden rounded-full bg-surface-tertiary">
-                  <ProgressBar.Fill className="bg-foreground" />
-                </ProgressBar.Track>
-              </ProgressBar>
-              {isActive && (
-                <div className="flex justify-end pt-1">
-                  <Button
-                    aria-disabled={videoCompleted}
-                    className="font-tabular h-9 min-h-9 rounded-full border-0 bg-surface-secondary px-4 text-xs font-medium text-foreground shadow-none hover:bg-surface-tertiary"
-                    size="sm"
-                    variant="secondary"
-                    onPress={() => onSimulate80(lesson.number)}
-                  >
-                    {videoCompleted
-                      ? "تکمیل شد (80%+)"
-                      : "شبیه‌سازی پایان (80%)"}
-                  </Button>
-                </div>
-              )}
-            </>
-          )}
-        </div>
-      </article>
+      <LofiVideoCardSurface
+        isActive={isActive}
+        isPlaying={isPlaying}
+        lesson={lesson}
+        progress={progress}
+        realVideoBridge={realVideoBridge}
+        status={status}
+        onSelect={onSelect}
+        onTogglePlay={onTogglePlay}
+      />
     </div>
   );
 });
 
-/** Compact sticky mini video card docked at the top when scrolling past the full card (zero scroll bounce). */
+/**
+ * Sticky docked mini video card + chat-overlay expanded video card.
+ * Clicking/tapping the docked card opens the full video card directly OVER the chat
+ * without scrolling the user away from their current chat/exercise position.
+ */
 export function LofiStickyMiniBar({
   visible,
+  overlayOpen,
   lesson,
   progress,
   isPlaying,
-  videoCompleted,
   mobileFrame,
   onSelectLesson,
   onTogglePlay,
-  onScrollToCard,
+  onOpenOverlay,
+  onCloseOverlay,
 }: LofiStickyMiniBarProps) {
-  const prefersReduced = useReducedMotion();
   const isComingSoon = lesson.status === "coming-soon";
-  const currentSec = Math.round((progress / 100) * lesson.durationSec);
-  const clampedProgress = Math.max(0, Math.min(100, Math.round(progress)));
 
-  const statusBadge = isComingSoon
-    ? { label: "به‌زودی", className: "bg-surface-secondary text-muted" }
-    : videoCompleted
-      ? {
-          label: "تکمیل شد",
-          className: "bg-success-soft text-success-soft-foreground",
-        }
-      : isPlaying
-        ? {
-            label: "در حال پخش",
-            className: "bg-accent-soft text-accent-soft-foreground",
-          }
-        : {
-            label: `${clampedProgress}%`,
-            className: "bg-surface-secondary text-muted",
-          };
+  useEffect(() => {
+    if (!overlayOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onCloseOverlay();
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [overlayOpen, onCloseOverlay]);
+
+  if (!visible) return null;
 
   return (
-    <AnimatePresence>
-      {visible && (
-        <m.div
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          className="pointer-events-none absolute inset-x-0 top-2 z-30 px-3"
+    <>
+      {/* State: docked (compact fixed header bar at top while scrolling chat) */}
+      {!overlayOpen && (
+        <div
+          className="shish-mini-bar-enter pointer-events-none absolute inset-x-0 top-2 z-30 px-3"
           data-lofi-mini-bar
-          data-mini-video-state={
-            isComingSoon
-              ? "coming-soon"
-              : videoCompleted
-                ? "completed"
-                : isPlaying
-                  ? "playing"
-                  : "paused"
-          }
+          data-video-card-status="docked"
           dir="rtl"
-          exit={
-            prefersReduced
-              ? { opacity: 0 }
-              : { opacity: 0, scale: 0.96, y: -14 }
-          }
-          initial={
-            prefersReduced
-              ? { opacity: 0 }
-              : { opacity: 0, scale: 0.96, y: -14 }
-          }
-          transition={
-            prefersReduced
-              ? { duration: 0.12 }
-              : { damping: 28, stiffness: 360, type: "spring" }
-          }
         >
-          <div
-            className="ios-squircle-card pointer-events-auto mx-auto flex w-full flex-col gap-2 border-0 bg-surface p-2 shadow-none"
+          <Card
+            className="ios-squircle-card pointer-events-auto mx-auto w-full border-0 bg-surface p-2 shadow-none"
             style={{
-              maxWidth: mobileFrame ? "366px" : "min(500px, calc(100vw - 24px))",
+              maxWidth: mobileFrame
+                ? "366px"
+                : "min(500px, calc(100vw - 24px))",
             }}
+            variant="default"
           >
-            <div className="flex items-center gap-2.5">
-              {/* Miniaturized 16:9 interactive video preview */}
-              <button
+            <Card.Content className="flex flex-row items-center gap-2 p-0">
+              {/* Compact thumbnail trigger for direct play/pause */}
+              <Button
+                isIconOnly
                 aria-label={
                   isComingSoon
                     ? `درس ${padLessonNumber(lesson.number)} به‌زودی`
@@ -299,84 +327,62 @@ export function LofiStickyMiniBar({
                       ? "توقف ویدیو"
                       : "پخش ویدیو"
                 }
-                className="ios-squircle-surface relative flex aspect-video w-[88px] shrink-0 flex-col items-center justify-center overflow-hidden border-0 bg-surface-secondary text-foreground transition-colors hover:bg-surface-tertiary disabled:opacity-60"
-                disabled={isComingSoon}
-                type="button"
-                onClick={() => {
+                className="ios-squircle-surface h-12 min-h-12 w-[76px] min-w-[76px] shrink-0 border-0 bg-surface-secondary text-foreground shadow-none hover:bg-surface-tertiary"
+                isDisabled={isComingSoon}
+                variant="secondary"
+                onPress={() => {
                   if (!isComingSoon) onTogglePlay(lesson.number);
                 }}
               >
-                {isComingSoon ? (
-                  <span className="text-[10px] font-medium text-muted">
-                    به‌زودی
-                  </span>
-                ) : (
-                  <>
-                    <span className="inline-flex size-7 items-center justify-center rounded-full bg-foreground text-background">
-                      {isPlaying ? (
-                        <Pause aria-hidden="true" className="size-3.5 fill-current" />
-                      ) : (
-                        <Play
-                          aria-hidden="true"
-                          className="size-3.5 translate-x-[0.5px] fill-current"
-                        />
-                      )}
-                    </span>
-                    <span
-                      className="font-tabular mt-0.5 text-[9.5px] font-medium text-muted"
-                      dir="ltr"
-                    >
-                      {formatMmSs(currentSec)}
-                    </span>
-                    <span className="absolute inset-x-0 bottom-0 h-1 bg-surface-tertiary">
-                      <span
-                        className="block h-full bg-foreground transition-[width] duration-300"
-                        style={{ width: `${clampedProgress}%` }}
+                {!isComingSoon && (
+                  <span className="inline-flex size-7 items-center justify-center rounded-full bg-foreground text-background">
+                    {isPlaying ? (
+                      <Pause
+                        aria-hidden="true"
+                        className="size-3.5 fill-current"
                       />
-                    </span>
-                  </>
-                )}
-              </button>
-
-              {/* Lesson metadata + click to expand back to full video card */}
-              <button
-                aria-label="بازگشت به کارت کامل ویدیو"
-                className="flex min-w-0 flex-1 flex-col items-start gap-1 rounded-xl bg-transparent py-0.5 text-start transition-colors hover:opacity-80"
-                type="button"
-                onClick={onScrollToCard}
-              >
-                <div className="flex w-full items-center gap-1.5">
-                  <span className="font-tabular shrink-0 text-[11px] font-medium text-muted">
-                    {padLessonNumber(lesson.number)} / 60
-                  </span>
-                  <span
-                    className={`font-tabular inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${statusBadge.className}`}
-                  >
-                    {videoCompleted && !isComingSoon && (
-                      <Check aria-hidden="true" className="size-2.5 stroke-[3]" />
+                    ) : (
+                      <Play
+                        aria-hidden="true"
+                        className="size-3.5 translate-x-[0.5px] fill-current"
+                      />
                     )}
-                    {statusBadge.label}
+                  </span>
+                )}
+              </Button>
+
+              {/* Tapping the title bubble opens the video card OVER the chat (no scroll jump) */}
+              <Button
+                aria-label="باز کردن کارت ویدیو روی چت"
+                className="h-12 min-h-12 min-w-0 flex-1 justify-start rounded-2xl border-0 bg-transparent px-1.5 shadow-none hover:bg-surface-secondary/70"
+                variant="ghost"
+                onPress={onOpenOverlay}
+              >
+                <div className="flex min-w-0 flex-col items-start gap-0.5 text-start">
+                  <Chip
+                    className="max-w-full bg-surface-secondary text-xs font-semibold text-foreground shadow-none"
+                    color="default"
+                    size="sm"
+                    variant="secondary"
+                  >
+                    <Chip.Label className="truncate">
+                      {lesson.titleFa}
+                    </Chip.Label>
+                  </Chip>
+                  <span className="px-1 text-[10.5px] text-muted">
+                    {isPlaying
+                      ? "در حال پخش · لمس برای باز کردن"
+                      : "لمس برای باز کردن ویدیو"}
                   </span>
                 </div>
-                <span className="w-full truncate text-xs font-semibold text-foreground">
-                  {lesson.titleFa}
-                </span>
-                {!isComingSoon && (
-                  <span
-                    className="font-tabular text-[10.5px] text-muted"
-                    dir="ltr"
-                  >
-                    {formatMmSs(currentSec)} / {formatMmSs(lesson.durationSec)}
-                  </span>
-                )}
-              </button>
+              </Button>
 
-              {/* Compact lesson switcher + expand controls */}
+              {/* Compact lesson switcher + overlay expand button */}
               <div className="flex shrink-0 items-center gap-1">
                 <Button
                   isIconOnly
                   aria-label="درس قبلی"
-                  className="size-8 min-h-8 min-w-8 rounded-full border-0 bg-surface-secondary text-foreground shadow-none hover:bg-surface-tertiary"
+                  className="size-11 min-h-11 min-w-11 rounded-full border-0 bg-surface-secondary text-foreground shadow-none hover:bg-surface-tertiary"
                   isDisabled={lesson.number <= 1}
                   size="sm"
                   variant="secondary"
@@ -388,7 +394,7 @@ export function LofiStickyMiniBar({
                 <Button
                   isIconOnly
                   aria-label="درس بعدی"
-                  className="size-8 min-h-8 min-w-8 rounded-full border-0 bg-surface-secondary text-foreground shadow-none hover:bg-surface-tertiary"
+                  className="size-11 min-h-11 min-w-11 rounded-full border-0 bg-surface-secondary text-foreground shadow-none hover:bg-surface-tertiary"
                   isDisabled={lesson.number >= 60}
                   size="sm"
                   variant="secondary"
@@ -399,20 +405,55 @@ export function LofiStickyMiniBar({
 
                 <Button
                   isIconOnly
-                  aria-label="بزرگ‌نمایی کارت ویدیو"
-                  className="size-8 min-h-8 min-w-8 rounded-full border-0 bg-surface-secondary text-foreground shadow-none hover:bg-surface-tertiary"
+                  aria-label="باز کردن کارت ویدیو روی چت"
+                  className="size-11 min-h-11 min-w-11 rounded-full border-0 bg-surface-secondary text-foreground shadow-none hover:bg-surface-tertiary"
                   size="sm"
                   variant="secondary"
-                  onPress={onScrollToCard}
+                  onPress={onOpenOverlay}
                 >
                   <Maximize2 aria-hidden="true" className="size-3.5" />
                 </Button>
               </div>
-            </div>
-          </div>
-        </m.div>
+            </Card.Content>
+          </Card>
+        </div>
       )}
-    </AnimatePresence>
+
+      {/* State: overlay (full modular video card floating over the chat via HeroUI Modal) */}
+      <Modal
+        isOpen={overlayOpen}
+        onOpenChange={(next) => !next && onCloseOverlay()}
+      >
+        <Modal.Backdrop className="bg-background/55 backdrop-blur-md">
+          <Modal.Container placement="top">
+            <Modal.Dialog
+              aria-label="پخش‌کننده ویدیو روی چت"
+              className="mt-4 w-full border-0 bg-transparent p-0 shadow-none"
+              data-lofi-video-overlay
+              data-video-card-status="overlay"
+              dir="rtl"
+              style={{
+                maxWidth: mobileFrame
+                  ? "350px"
+                  : "min(500px, calc(100vw - 32px))",
+              }}
+            >
+              <Modal.Body className="p-0">
+                <LofiVideoCardSurface
+                  isActive
+                  isPlaying={isPlaying}
+                  lesson={lesson}
+                  progress={progress}
+                  status="overlay"
+                  onCloseOverlay={onCloseOverlay}
+                  onTogglePlay={onTogglePlay}
+                />
+              </Modal.Body>
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
+      </Modal>
+    </>
   );
 }
 
@@ -421,10 +462,10 @@ export function LofiVideoRail({
   activeLessonNumber,
   lessonStates,
   mobileFrame,
+  realVideoBridge,
   scrollCollapse = 0,
   onSelectLesson,
   onTogglePlay,
-  onSimulate80,
 }: LofiVideoRailProps) {
   const railRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<Map<number, HTMLDivElement>>(new Map());
@@ -517,7 +558,14 @@ export function LofiVideoRail({
       const target = event.target as HTMLElement | null;
       const tag = target?.tagName.toLowerCase();
 
-      if (tag === "input" || tag === "textarea" || target?.isContentEditable) {
+      if (
+        tag === "input" ||
+        tag === "textarea" ||
+        tag === "video" ||
+        tag === "audio" ||
+        target?.closest("[data-lofi-guided-thread], [role=dialog]") ||
+        target?.isContentEditable
+      ) {
         return;
       }
 
@@ -539,7 +587,6 @@ export function LofiVideoRail({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [activeLessonNumber, onSelectLesson]);
 
-  // Exact classroom.tsx dimensions & progressive fade blur formula
   const stageVars = {
     "--card-width": mobileFrame ? "350px" : "min(500px, calc(100vw - 40px))",
     "--stage-width": mobileFrame ? "366px" : "min(812px, calc(100vw - 24px))",
@@ -547,28 +594,27 @@ export function LofiVideoRail({
     maxWidth: "var(--stage-width)",
   } as CSSProperties;
 
-  const edgeMask = mobileFrame
-    ? activeLessonNumber > 1
-      ? "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 3%, black 7%, black 93%, rgba(0,0,0,0.45) 97%, transparent 100%)"
-      : "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 3%, black 7%, black 100%)"
-    : activeLessonNumber > 1
-      ? "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.12) 5%, rgba(0,0,0,0.48) 12%, black 19%, black 81%, rgba(0,0,0,0.48) 88%, rgba(0,0,0,0.12) 95%, transparent 100%)"
-      : "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.12) 5%, rgba(0,0,0,0.48) 12%, black 19%, black 100%)";
+  const edgeMask =
+    activeLessonNumber === 1
+      ? "linear-gradient(to right, transparent, black var(--stage-pad))"
+      : mobileFrame
+        ? "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 3%, black 7%, black 93%, rgba(0,0,0,0.45) 97%, transparent 100%)"
+        : "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.12) 5%, rgba(0,0,0,0.48) 12%, black 19%, black 81%, rgba(0,0,0,0.48) 88%, rgba(0,0,0,0.12) 95%, transparent 100%)";
 
   const clampedCollapse = Math.max(0, Math.min(1, scrollCollapse));
+  const railStatus: VideoCardStatus =
+    clampedCollapse >= 0.85
+      ? "docked"
+      : clampedCollapse > 0.05
+        ? "collapsing"
+        : "expanded";
 
   return (
     <section
-      data-lofi-video-rail
       aria-label="ریل افقی ۶۰ کارت ویدیو"
       className="w-full shrink-0 bg-transparent py-2 transition-[opacity,transform] duration-150 will-change-transform motion-reduce:transition-none"
-      data-video-rail-state={
-        clampedCollapse >= 0.85
-          ? "docked"
-          : clampedCollapse > 0.05
-            ? "collapsing"
-            : "expanded"
-      }
+      data-lofi-video-rail
+      data-video-rail-state={railStatus}
       dir="rtl"
       style={{
         opacity: 1 - clampedCollapse * 0.75,
@@ -579,7 +625,7 @@ export function LofiVideoRail({
       <div className="relative mx-auto w-full" style={stageVars}>
         <div
           ref={railRef}
-          className="flex snap-x snap-mandatory items-stretch gap-1.5 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory items-end gap-1.5 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           style={{
             WebkitMaskImage: edgeMask,
             maskImage: edgeMask,
@@ -598,12 +644,17 @@ export function LofiVideoRail({
                 isActive={lesson.number === activeLessonNumber}
                 isPlaying={Boolean(state?.isPlaying)}
                 lesson={lesson}
-                mobileFrame={mobileFrame}
-                progress={state?.videoProgress ?? 0}
+                progress={
+                  lesson.number === 1 && realVideoBridge
+                    ? realVideoBridge.videoCredited
+                      ? 100
+                      : 0
+                    : (state?.videoProgress ?? 0)
+                }
+                realVideoBridge={lesson.number === 1 ? realVideoBridge : null}
                 registerRef={registerRef}
-                videoCompleted={Boolean(state?.videoCompleted)}
+                status={railStatus}
                 onSelect={onSelectLesson}
-                onSimulate80={onSimulate80}
                 onTogglePlay={onTogglePlay}
               />
             );

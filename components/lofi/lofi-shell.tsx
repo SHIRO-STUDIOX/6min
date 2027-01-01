@@ -1,9 +1,13 @@
 "use client";
 
+import { Button } from "@heroui/react";
+import { Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import type { KloochState } from "./klooch-clips";
 import { LofiPostCardThread } from "./lofi-chat-thread";
 import { LofiComposer } from "./lofi-composer";
+import { LofiGuidedLesson, type RealVideoBridge } from "./lofi-guided-lesson";
 import {
   LofiLupiIntro,
   type LofiLearnerTrackId,
@@ -18,13 +22,22 @@ import {
   type LofiLessonState,
 } from "./lofi-mock-data";
 import { LofiTopBar } from "./lofi-top-bar";
-import { LofiStickyMiniBar, LofiVideoRail } from "./lofi-video-rail";
+import {
+  LofiDockedSurfaceBar,
+  LofiHorizontalLessonSwipe,
+  LofiLoopySurface,
+  LofiVideoSurfaceSlot,
+} from "./lofi-surface-stage";
+import { LofiVideoOverlay } from "./lofi-video-overlay";
+
+import { LessonVideo } from "@/components/organisms/lesson-video";
 
 const INTRO_STORAGE_KEY = "shish-lofi-intro-seen";
 const NAME_STORAGE_KEY = "shish-lofi-user-name";
 const AGE_STORAGE_KEY = "shish-lofi-user-age";
 const TRACK_STORAGE_KEY = "shish-lofi-learner-track";
 const GOAL_STORAGE_KEY = "shish-lofi-daily-goal";
+const BRIEFED_STORAGE_KEY = "shish-lofi-briefed-lessons";
 
 function buildInitialStates(): Record<number, LofiLessonState> {
   const map: Record<number, LofiLessonState> = {};
@@ -37,7 +50,7 @@ function buildInitialStates(): Record<number, LofiLessonState> {
 }
 
 export function LofiShell() {
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useState(false);
   const [userName, setUserName] = useState("");
   const [userAge, setUserAge] = useState("");
   const [learnerTrack, setLearnerTrack] =
@@ -48,12 +61,22 @@ export function LofiShell() {
   const [stickyMiniBar, setStickyMiniBar] = useState(true);
   const [mobileFrame, setMobileFrame] = useState(false);
   const [scrollCollapse, setScrollCollapse] = useState(0);
+  const [videoOverlayOpen, setVideoOverlayOpen] = useState(false);
+  const [realVideoBridge, setRealVideoBridge] =
+    useState<RealVideoBridge | null>(null);
+  const [realVideoCredited, setRealVideoCredited] = useState(false);
+  const [liveMascotState, setLiveMascotState] = useState<KloochState>("idle");
+  const [briefedLessons, setBriefedLessons] = useState<Record<number, boolean>>(
+    {},
+  );
+  const [dockHeight, setDockHeight] = useState(88);
   const [lessonStates, setLessonStates] = useState<
     Record<number, LofiLessonState>
   >(() => buildInitialStates());
 
   const chatScrollRef = useRef<HTMLDivElement | null>(null);
   const railAnchorRef = useRef<HTMLDivElement | null>(null);
+  const chatSurfaceRef = useRef<HTMLDivElement | null>(null);
   const msgCounterRef = useRef(0);
 
   const nextId = useCallback((prefix: string) => {
@@ -62,9 +85,11 @@ export function LofiShell() {
     return `${prefix}-${msgCounterRef.current}`;
   }, []);
 
-  // Restore saved onboarding picks without auto-skipping the intro screen while testing.
+  // Restore saved onboarding picks; open directly on the lesson onboarding card unless ?intro=1.
   useEffect(() => {
     try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("intro") === "1") setShowIntro(true);
       const savedName = window.sessionStorage.getItem(NAME_STORAGE_KEY);
       const savedAge = window.sessionStorage.getItem(AGE_STORAGE_KEY);
       const savedTrack = window.sessionStorage.getItem(TRACK_STORAGE_KEY);
@@ -76,6 +101,11 @@ export function LofiShell() {
         setLearnerTrack(savedTrack);
       }
       if (savedGoal) setDailyGoalId(savedGoal);
+      const savedBriefed = window.sessionStorage.getItem(BRIEFED_STORAGE_KEY);
+      if (savedBriefed) {
+        const parsed = JSON.parse(savedBriefed);
+        if (parsed && typeof parsed === "object") setBriefedLessons(parsed);
+      }
     } catch {
       // Ignore storage access errors in restricted environments.
     }
@@ -158,6 +188,7 @@ export function LofiShell() {
     setShowIntro(false);
     setActiveLessonNumber(Math.max(1, Math.min(60, lessonNumber)));
     setScrollCollapse(0);
+    setVideoOverlayOpen(false);
 
     try {
       window.sessionStorage.setItem(INTRO_STORAGE_KEY, "1");
@@ -169,6 +200,7 @@ export function LofiShell() {
   const handleReplayIntro = () => {
     setShowIntro(true);
     setScrollCollapse(0);
+    setVideoOverlayOpen(false);
     setLessonStates((prev) => {
       const next = { ...prev };
 
@@ -185,9 +217,12 @@ export function LofiShell() {
 
     try {
       window.sessionStorage.removeItem(INTRO_STORAGE_KEY);
+      window.sessionStorage.removeItem(BRIEFED_STORAGE_KEY);
     } catch {
       // Ignore storage errors.
     }
+    setBriefedLessons({});
+    setRealVideoCredited(false);
   };
 
   const handleSelectLesson = useCallback((lessonNumber: number) => {
@@ -443,58 +478,97 @@ export function LofiShell() {
 
   const handleChatScroll = () => {
     const scrollEl = chatScrollRef.current;
-    const railEl = railAnchorRef.current;
 
-    if (!scrollEl || !railEl) return;
-    const scrollRect = scrollEl.getBoundingClientRect();
-    const railRect = railEl.getBoundingClientRect();
-    // Start shrinking smoothly as the card top passes the scroll viewport top,
-    // and dock into the compact sticky video card once ~45% of the card has scrolled past.
-    const passedPx = scrollRect.top + 12 - railRect.top;
-    const thresholdPx = Math.max(120, railRect.height * 0.45);
-    const nextCollapse = Math.max(0, Math.min(1, passedPx / thresholdPx));
+    if (!scrollEl) return;
+    const isScrollUnlocked =
+      activeLessonNumber === 1 ? realVideoCredited : activeState.videoCompleted;
+    if (!isScrollUnlocked) {
+      if (scrollCollapse !== 0) setScrollCollapse(0);
+      return;
+    }
+
+    const thresholdPx = Math.max(
+      180,
+      Math.min(340, Math.round(scrollEl.clientHeight * 0.36)),
+    );
+    const nextCollapse = Math.max(
+      0,
+      Math.min(1, scrollEl.scrollTop / thresholdPx),
+    );
     const rounded = Math.round(nextCollapse * 20) / 20;
 
     if (rounded !== scrollCollapse) {
       setScrollCollapse(rounded);
+      if (rounded < 0.8 && videoOverlayOpen) {
+        setVideoOverlayOpen(false);
+      }
     }
   };
 
-  const handleScrollToCard = () => {
-    const railEl = railAnchorRef.current;
+  const isLessonBriefed = Boolean(briefedLessons[activeLessonNumber]);
 
-    if (!railEl) return;
-    railEl.scrollIntoView({ behavior: "smooth", block: "center" });
-  };
+  const handleConfirmBriefing = useCallback((lessonNumber: number) => {
+    setBriefedLessons((prev) => {
+      const next = { ...prev, [lessonNumber]: true };
+      try {
+        window.sessionStorage.setItem(
+          BRIEFED_STORAGE_KEY,
+          JSON.stringify(next),
+        );
+      } catch {
+        // Ignore storage errors.
+      }
+      return next;
+    });
+  }, []);
 
-  const showMiniBar = stickyMiniBar && scrollCollapse >= 0.85 && !showIntro;
+  const canScrollToChat =
+    activeLessonNumber === 1
+      ? isLessonBriefed && realVideoCredited
+      : isLessonBriefed && activeLesson.status !== "coming-soon";
+  const showDockedBar = stickyMiniBar && scrollCollapse >= 0.8 && !showIntro;
+
+  const handleExpandLoopy = useCallback(() => {
+    setVideoOverlayOpen(false);
+    chatScrollRef.current?.scrollTo({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+      top: 0,
+    });
+  }, []);
+
+  const handleEnterChatSurface = useCallback(() => {
+    const scrollEl = chatScrollRef.current;
+    if (!scrollEl) return;
+    const targetTop = Math.max(240, Math.round(scrollEl.clientHeight * 0.44));
+    scrollEl.scrollTo({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+      top: targetTop,
+    });
+  }, []);
 
   return (
     <div
       data-lofi-root
-      className="relative flex h-dvh w-full flex-col overflow-hidden bg-background text-foreground"
+      className="relative isolate flex h-dvh w-full flex-col overflow-hidden bg-background text-foreground"
       dir="rtl"
     >
-      {/* Full-bleed Hiroshi Nagai coastline background (pure, no scrim overlay) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 bg-cover bg-bottom bg-no-repeat"
-        style={{
-          backgroundImage: 'url("/images/hiroshi-nagai-coastline.webp")',
-          backgroundPosition: "center bottom",
-        }}
-      />
-
-      <div className="relative z-10 flex min-h-0 flex-1 flex-col">
-        <LofiTopBar
-          activeLessonNumber={activeLessonNumber}
-          mobileFrame={mobileFrame}
-          stickyMiniBar={stickyMiniBar}
-          onJumpToLesson={handleSelectLesson}
-          onReplayIntro={handleReplayIntro}
-          onToggleMobileFrame={() => setMobileFrame((prev) => !prev)}
-          onToggleStickyMiniBar={() => setStickyMiniBar((prev) => !prev)}
-        />
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        {/* Top header temporarily disabled while tuning the docked Klooch orb */}
+        {/* {!showIntro && (
+          <LofiTopBar
+            activeLessonNumber={activeLessonNumber}
+            mobileFrame={mobileFrame}
+            stickyMiniBar={stickyMiniBar}
+            onJumpToLesson={handleSelectLesson}
+            onReplayIntro={handleReplayIntro}
+            onToggleMobileFrame={() => setMobileFrame((prev) => !prev)}
+            onToggleStickyMiniBar={() => setStickyMiniBar((prev) => !prev)}
+          />
+        )} */}
 
         <div
           className={`relative flex min-h-0 flex-1 flex-col overflow-hidden transition-all duration-300 motion-reduce:transition-none ${
@@ -518,81 +592,262 @@ export function LofiShell() {
             />
           ) : (
             <>
-              <LofiStickyMiniBar
+              <LofiDockedSurfaceBar
                 isPlaying={activeState.isPlaying}
                 lesson={activeLesson}
+                mascotState={
+                  activeLessonNumber === 1
+                    ? liveMascotState
+                    : activeLesson.status === "coming-soon"
+                      ? "sleeping"
+                      : activeState.lessonFinished
+                        ? "celebrating"
+                        : activeState.videoCompleted
+                          ? "asking"
+                          : "waiting"
+                }
                 mobileFrame={mobileFrame}
-                progress={activeState.videoProgress}
-                videoCompleted={activeState.videoCompleted}
-                visible={showMiniBar}
-                onScrollToCard={handleScrollToCard}
+                visible={showDockedBar}
+                onExpandLoopy={handleExpandLoopy}
+                onOpenVideoOverlay={() => setVideoOverlayOpen(true)}
                 onSelectLesson={handleSelectLesson}
-                onTogglePlay={handleTogglePlay}
+                onTogglePlay={() => handleTogglePlay(activeLesson.number)}
               />
 
               <div
                 ref={chatScrollRef}
                 data-lofi-chat-scroll
-                className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-x-contain"
-                style={{ touchAction: "pan-y" }}
+                className={`min-h-0 flex-1 overflow-x-hidden overscroll-x-contain ${
+                  canScrollToChat
+                    ? "overflow-y-auto"
+                    : "flex flex-col overflow-y-hidden"
+                }`}
+                style={{
+                  maskImage: showDockedBar
+                    ? "linear-gradient(transparent 132px, black 172px)"
+                    : undefined,
+                  paddingBottom: canScrollToChat
+                    ? `${Math.max(88, dockHeight + 24)}px`
+                    : "12px",
+                  touchAction: "pan-y",
+                }}
                 onScroll={handleChatScroll}
               >
-                <div
-                  aria-hidden="true"
-                  className="w-full pt-3"
-                  style={{
-                    minHeight: mobileFrame
-                      ? "max(0px, calc((100% - 350px - 80px) / 2))"
-                      : "max(0px, calc((100% - min(500px, calc(100vw - 40px)) - 80px) / 2))",
-                  }}
-                />
+                <LofiHorizontalLessonSwipe
+                  activeLessonNumber={activeLessonNumber}
+                  disabled={showDockedBar}
+                  fillHeight={!canScrollToChat}
+                  onSelectLesson={handleSelectLesson}
+                >
+                  <div
+                    ref={railAnchorRef}
+                    className={`mx-auto flex w-full flex-col gap-1.5 px-3 pt-1 ${
+                      canScrollToChat ? "" : "min-h-0 flex-1"
+                    }`}
+                    style={{
+                      maxWidth: mobileFrame
+                        ? "374px"
+                        : "min(524px, calc(100vw - 16px))",
+                    }}
+                  >
+                    {/* Surface 1: Fills everything above Video in briefing/watch phase, settles to ~40dvh once chat unlocks */}
+                    <LofiLoopySurface
+                      briefed={isLessonBriefed}
+                      collapseProgress={stickyMiniBar ? scrollCollapse : 0}
+                      credited={
+                        activeLessonNumber === 1
+                          ? realVideoCredited
+                          : activeState.videoCompleted
+                      }
+                      fillAvailable={!canScrollToChat}
+                      isComingSoon={activeLesson.status === "coming-soon"}
+                      lessonNumber={activeLesson.number}
+                      lessonTitleFa={activeLesson.titleFa}
+                      liveMascotState={
+                        activeLessonNumber === 1 ? liveMascotState : undefined
+                      }
+                      userName={userName}
+                      onConfirmBriefing={() =>
+                        handleConfirmBriefing(activeLessonNumber)
+                      }
+                    />
 
-                <div ref={railAnchorRef} className="w-full">
-                  <LofiVideoRail
-                    activeLessonNumber={activeLessonNumber}
-                    lessonStates={lessonStates}
-                    lessons={LOFI_LESSONS}
-                    mobileFrame={mobileFrame}
-                    scrollCollapse={stickyMiniBar ? scrollCollapse : 0}
-                    onSelectLesson={handleSelectLesson}
-                    onSimulate80={handleSimulate80}
-                    onTogglePlay={handleTogglePlay}
-                  />
-                </div>
+                    {/* Surface 2: Frameless 16:9 video surface — hidden during lesson onboarding so only the agent card shows */}
+                    {isLessonBriefed && (
+                      <LofiVideoSurfaceSlot
+                        collapseProgress={stickyMiniBar ? scrollCollapse : 0}
+                      >
+                        <div
+                          className="ios-squircle-card relative aspect-video w-full overflow-hidden bg-surface-secondary"
+                          data-no-drag
+                          data-video-frame={activeLesson.number}
+                        >
+                          {activeLessonNumber === 1 ? (
+                            realVideoBridge ? (
+                              <LessonVideo
+                                {...realVideoBridge.player}
+                                hideStatus
+                                inline
+                                persist
+                              />
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center">
+                                <Play
+                                  aria-hidden="true"
+                                  className="size-8 fill-current text-muted"
+                                />
+                              </div>
+                            )
+                          ) : (
+                            <Button
+                              aria-label={
+                                activeLesson.status === "coming-soon"
+                                  ? `${activeLesson.titleFa} به‌زودی`
+                                  : activeState.isPlaying
+                                    ? "توقف ویدیو"
+                                    : "پخش ویدیو"
+                              }
+                              className="flex h-full w-full items-center justify-center border-0 bg-surface-secondary p-0 shadow-none hover:bg-surface-tertiary"
+                              isDisabled={activeLesson.status === "coming-soon"}
+                              variant="ghost"
+                              onPress={() =>
+                                handleTogglePlay(activeLesson.number)
+                              }
+                            >
+                              {activeLesson.status !== "coming-soon" && (
+                                <span className="inline-flex size-14 items-center justify-center rounded-full bg-foreground text-background">
+                                  {activeState.isPlaying ? (
+                                    <Pause
+                                      aria-hidden="true"
+                                      className="size-6 fill-current"
+                                    />
+                                  ) : (
+                                    <Play
+                                      aria-hidden="true"
+                                      className="size-6 translate-x-[1px] fill-current"
+                                    />
+                                  )}
+                                </span>
+                              )}
+                            </Button>
+                          )}
+                        </div>
+                      </LofiVideoSurfaceSlot>
+                    )}
 
-                <LofiPostCardThread
-                  lesson={activeLesson}
-                  mobileFrame={mobileFrame}
-                  state={activeState}
-                  userName={userName}
-                  onGoNextLesson={() =>
-                    handleSelectLesson(activeLessonNumber + 1)
-                  }
-                  onSkipToNextExercise={handleSkipToNextExercise}
-                  onStartExercises={() => handleSimulate80(activeLessonNumber)}
-                  onSubmitExerciseAnswer={(id, payload) =>
-                    handleSubmitExerciseAnswer(id, payload)
-                  }
-                />
+                    {/* Surface 3: Chat & exercises surface — invisible wrapper until briefing confirmed & video credited (avoids remounting LofiGuidedLesson) */}
+                    {activeLessonNumber === 1 ? (
+                      <section
+                        ref={chatSurfaceRef}
+                        aria-label="سطح چت و تمرین"
+                        className={
+                          canScrollToChat
+                            ? "ios-squircle-card flex min-h-[220px] w-full flex-col gap-3 bg-surface p-4"
+                            : "contents"
+                        }
+                        data-lofi-surface={canScrollToChat ? "chat" : undefined}
+                        data-no-drag
+                      >
+                        <LofiGuidedLesson
+                          briefed={isLessonBriefed}
+                          lessonId="de-01"
+                          mobileFrame={mobileFrame}
+                          userName={userName}
+                          onConfirmBriefing={() =>
+                            handleConfirmBriefing(activeLessonNumber)
+                          }
+                          onDockHeightChange={setDockHeight}
+                          onEnterChat={handleEnterChatSurface}
+                          onGoNextLesson={() => handleSelectLesson(2)}
+                          onScrollToBottom={() => {
+                            const el = chatScrollRef.current;
+
+                            if (el) {
+                              el.scrollTo({
+                                behavior: window.matchMedia(
+                                  "(prefers-reduced-motion: reduce)",
+                                ).matches
+                                  ? "instant"
+                                  : "smooth",
+                                top: el.scrollHeight,
+                              });
+                            }
+                          }}
+                          onVideoBridgeChange={setRealVideoBridge}
+                          onVideoCreditChange={setRealVideoCredited}
+                          onMascotStateChange={setLiveMascotState}
+                        />
+                      </section>
+                    ) : canScrollToChat ? (
+                      <section
+                        ref={chatSurfaceRef}
+                        aria-label="سطح چت و تمرین"
+                        className="ios-squircle-card flex min-h-[220px] w-full flex-col gap-3 bg-surface p-4"
+                        data-lofi-surface="chat"
+                        data-no-drag
+                      >
+                        <LofiPostCardThread
+                          lesson={activeLesson}
+                          mobileFrame={mobileFrame}
+                          state={activeState}
+                          userName={userName}
+                          onGoNextLesson={() =>
+                            handleSelectLesson(activeLessonNumber + 1)
+                          }
+                          onSkipToNextExercise={handleSkipToNextExercise}
+                          onStartExercises={() =>
+                            handleSimulate80(activeLessonNumber)
+                          }
+                          onSubmitExerciseAnswer={(id, payload) =>
+                            handleSubmitExerciseAnswer(id, payload)
+                          }
+                        />
+                      </section>
+                    ) : null}
+                  </div>
+                </LofiHorizontalLessonSwipe>
               </div>
 
-              <LofiComposer
-                contextHintFa={
-                  activeContextExercise ? "پاسخ تمرین مکالمه فعال است" : null
-                }
-                disabled={activeLesson.status === "coming-soon"}
-                germanMode={Boolean(activeContextExercise)}
-                mobileFrame={mobileFrame}
-                placeholder={
-                  activeLesson.status === "coming-soon"
-                    ? "در فاز دوم فعال می‌شود"
-                    : activeContextExercise
+              {videoOverlayOpen && (
+                <LofiVideoOverlay
+                  open
+                  captionsUrl={realVideoBridge?.player.captionsUrl ?? ""}
+                  durationMs={
+                    activeLessonNumber === 1 && realVideoBridge
+                      ? realVideoBridge.player.durationMs
+                      : activeLesson.durationSec * 1000
+                  }
+                  mobileFrame={mobileFrame}
+                  startMs={0}
+                  titleFa={activeLesson.titleFa}
+                  videoUrl={
+                    activeLessonNumber === 1 && realVideoBridge
+                      ? realVideoBridge.player.src
+                      : "/demo/synthetic.mp4"
+                  }
+                  onClose={() => setVideoOverlayOpen(false)}
+                />
+              )}
+
+              {activeLessonNumber !== 1 && canScrollToChat && (
+                <LofiComposer
+                  contextHintFa={
+                    activeContextExercise ? "پاسخ تمرین مکالمه فعال است" : null
+                  }
+                  disabled={activeLesson.status === "coming-soon"}
+                  germanMode={Boolean(activeContextExercise)}
+                  mobileFrame={mobileFrame}
+                  mode="free"
+                  placeholder={
+                    activeContextExercise
                       ? activeContextExercise.placeholderDe
-                      : "پیام تستی به لوپی..."
-                }
-                onSendText={handleComposerText}
-                onSendVoice={handleComposerVoice}
-              />
+                      : "پیام آزاد، ویس یا فایل…"
+                  }
+                  onHeightChange={setDockHeight}
+                  onSendText={handleComposerText}
+                  onSendVoice={handleComposerVoice}
+                />
+              )}
             </>
           )}
         </div>

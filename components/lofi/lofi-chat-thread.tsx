@@ -55,7 +55,7 @@ function StreamEntry({
           tone={entry.tone ?? "default"}
         >
           <div className="flex flex-col gap-1">
-            <p className={`text-[14.5px] leading-[1.75] ${toneClass}`.trim()}>
+            <p className={`text-sm leading-6 ${toneClass}`.trim()}>
               {entry.text}
             </p>
             {entry.ltrText && (
@@ -63,7 +63,6 @@ function StreamEntry({
                 className="text-sm font-medium opacity-90"
                 dir="ltr"
                 lang="de"
-                style={{ fontFeatureSettings: "normal" }}
               >
                 {entry.ltrText}
               </p>
@@ -76,13 +75,13 @@ function StreamEntry({
 
   return (
     <div className="flex justify-start" data-entry="user">
-      <div className="ios-squircle-bubble inline-flex h-auto min-h-[42px] max-w-[85%] flex-col items-start justify-center break-words whitespace-pre-wrap border-0 bg-accent px-4 py-2.5 text-right text-sm leading-[1.7] text-accent-foreground shadow-none">
+      <div className="ios-squircle-bubble inline-flex h-auto min-h-11 max-w-[86%] flex-col items-start justify-center break-words whitespace-pre-wrap border-0 bg-accent px-4 py-2 text-start text-sm leading-6 text-accent-foreground shadow-none">
         {entry.kind === "voice" ? (
           <p className="font-tabular text-xs font-medium text-accent-foreground/85">
             ویس تستی · {formatMmSs(entry.durationSec ?? 3)}
           </p>
         ) : entry.ltrText ? (
-          <p dir="ltr" lang="de" style={{ fontFeatureSettings: "normal" }}>
+          <p dir="ltr" lang="de">
             {entry.ltrText}
           </p>
         ) : (
@@ -222,7 +221,7 @@ export function LofiPostCardThread({
               />
             }
           >
-            <p className="text-[14.5px] leading-[1.75] text-foreground">
+            <p className="text-sm leading-6 text-foreground">
               ویدیو رو دیدی؟ هر وقت اوکی بودی بزن بریم! 🎬
             </p>
           </LoopyInlineRow>
@@ -238,7 +237,7 @@ export function LofiPostCardThread({
               entry={{
                 id: `tip-${lesson.number}`,
                 role: "lupi",
-                text: "راز کوچیک: اگه تو تمرین‌ها اشتباه کردی هیچ ایرادی نداره — لوپی کنارت می‌مونه تا قشنگ جا بیفته! 😉",
+                text: "راز کوچیک: اگه تو تمرین‌ها اشتباه کردی هیچ ایرادی نداره — کلوخ کنارت می‌مونه تا قشنگ جا بیفته!",
               }}
             />
           )}
@@ -280,7 +279,7 @@ export function LofiPostCardThread({
             {!isSolved && failedCount > 0 && (
               <div className="flex justify-end">
                 <Button
-                  className="h-9 min-h-9 rounded-full border-0 bg-surface px-4 text-xs text-muted shadow-none hover:text-foreground"
+                  className="min-h-11 rounded-full border-0 bg-surface px-4 text-xs text-muted shadow-none hover:text-foreground"
                   size="sm"
                   variant="secondary"
                   onPress={() => onSkipToNextExercise(exercise.id)}
@@ -315,7 +314,7 @@ export function LofiPostCardThread({
             footer={
               lesson.number < 60 ? (
                 <Button
-                  className="font-tabular h-10 min-h-10 rounded-full border-0 bg-foreground px-5 text-xs font-semibold text-background shadow-none"
+                  className="font-tabular h-11 min-h-11 rounded-full border-0 bg-accent px-5 text-xs font-semibold text-accent-foreground shadow-none"
                   size="sm"
                   variant="primary"
                   onPress={onGoNextLesson}
@@ -326,7 +325,7 @@ export function LofiPostCardThread({
             }
             tone="success"
           >
-            <p className="text-[14.5px] font-medium leading-[1.75]">
+            <p className="text-sm font-medium leading-6">
               {lesson.closingSummaryFa}
             </p>
           </LoopyInlineRow>

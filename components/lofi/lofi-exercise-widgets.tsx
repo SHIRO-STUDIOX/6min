@@ -71,7 +71,7 @@ function ChoiceWidget({
                   : isWrong
                     ? "bg-danger/15 text-danger"
                     : isSelected
-                      ? "bg-foreground text-background"
+                      ? "bg-accent text-accent-foreground"
                       : "bg-surface-secondary text-foreground hover:bg-surface-tertiary"
               }`}
               isDisabled={isSolved}
@@ -198,7 +198,7 @@ function VocabularyMatchWidget({
                     : isWrong
                       ? "bg-danger/15 text-danger"
                       : isSelected
-                        ? "bg-foreground text-background"
+                        ? "bg-accent text-accent-foreground"
                         : pairedFaId
                           ? "bg-surface-tertiary text-foreground"
                           : "bg-surface-secondary text-foreground"
@@ -219,7 +219,7 @@ function VocabularyMatchWidget({
               >
                 <span>{pair.de}</span>
                 {pairNumber && (
-                  <span className="font-tabular text-[11px] opacity-70">
+                  <span className="font-tabular text-xs opacity-70">
                     {pairNumber}
                   </span>
                 )}
@@ -264,7 +264,7 @@ function VocabularyMatchWidget({
               >
                 <span>{pair.fa}</span>
                 {pairNumber && (
-                  <span className="font-tabular text-[11px] opacity-70">
+                  <span className="font-tabular text-xs opacity-70">
                     {pairNumber}
                   </span>
                 )}
@@ -509,9 +509,9 @@ function FillBlankWidget({
           return (
             <Button
               key={`s-${slotId}`}
-              className={`inline-flex h-9 min-h-9 min-w-[4.25rem] items-center justify-center rounded-xl border-0 px-3 text-sm font-semibold shadow-none ${
+              className={`inline-flex h-11 min-h-11 min-w-[4.25rem] items-center justify-center rounded-xl border-0 px-3 text-sm font-semibold shadow-none ${
                 isActive
-                  ? "bg-foreground text-background"
+                  ? "bg-accent text-accent-foreground"
                   : current
                     ? "bg-surface-tertiary text-foreground"
                     : "bg-surface text-muted"
@@ -549,7 +549,7 @@ function FillBlankWidget({
                       aria-pressed={selected}
                       className={`min-h-11 rounded-2xl border-0 px-4 text-sm font-medium shadow-none ${
                         selected
-                          ? "bg-foreground text-background"
+                          ? "bg-accent text-accent-foreground"
                           : "bg-surface-secondary text-foreground hover:bg-surface-tertiary"
                       }`}
                       isDisabled={isSolved}
@@ -574,7 +574,7 @@ function FillBlankWidget({
               key={slot.id}
               aria-label={slot.label}
               autoComplete="off"
-              className="min-h-11 w-full rounded-2xl border-0 bg-surface-secondary px-4 text-sm text-foreground shadow-none placeholder:text-muted focus:bg-surface-tertiary focus:outline-none"
+              className="min-h-11 w-full rounded-2xl border-0 bg-surface-secondary px-4 text-sm text-foreground shadow-none placeholder:text-muted focus:bg-surface-tertiary"
               dir="ltr"
               disabled={isSolved}
               lang="de"

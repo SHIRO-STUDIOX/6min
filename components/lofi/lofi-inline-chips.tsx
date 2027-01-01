@@ -5,8 +5,6 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { Button, Chip, Input } from "@heroui/react";
 
-import { LoopyAvatar } from "./loopy-mascot";
-
 export interface LoopyInlineRowProps {
   children: ReactNode;
   /** Optional interactive footer (chips or CTA buttons) rendered cleanly below the bubble. */
@@ -29,8 +27,6 @@ export function LoopyInlineRow({
   footer,
   tone = "default",
   avatarSize = 42,
-  avatarState = "wave",
-  avatarLoop = true,
   className = "",
 }: LoopyInlineRowProps) {
   const toneSurfaceClass =
@@ -38,25 +34,18 @@ export function LoopyInlineRow({
       ? "bg-success-soft text-success-soft-foreground"
       : tone === "error"
         ? "bg-danger-soft text-danger-soft-foreground"
-        : "bg-surface text-foreground";
+        : "bg-surface-secondary text-foreground";
 
   return (
     <div
-      className={`flex flex-col gap-2 text-start ${className}`.trim()}
+      className={`flex w-full flex-col items-end gap-2 self-end text-start ${className}`.trim()}
       data-loopy-inline-row
     >
-      <div className="flex items-end gap-[6px]">
-        <LoopyAvatar
-          alt="لوپی"
-          loop={avatarLoop}
-          size={avatarSize}
-          state={avatarState}
-        />
+      <div className="flex w-full items-end justify-end">
         <div
           data-loopy-bubble
-          className={`ios-squircle-bubble inline-flex h-auto w-fit flex-col justify-center break-words whitespace-pre-wrap border-0 px-4 py-2.5 text-[14.5px] leading-[1.75] shadow-none ${toneSurfaceClass}`}
+          className={`ios-squircle-bubble inline-flex h-auto w-fit max-w-[86%] flex-col justify-center break-words whitespace-pre-wrap border-0 px-4 py-2 text-sm leading-6 shadow-none ${toneSurfaceClass}`}
           style={{
-            maxWidth: `calc(100% - ${avatarSize + 6}px)`,
             minHeight: avatarSize,
           }}
         >
@@ -64,10 +53,7 @@ export function LoopyInlineRow({
         </div>
       </div>
       {footer && (
-        <div
-          className="flex flex-wrap items-center gap-2"
-          style={{ paddingInlineStart: avatarSize + 6 }}
-        >
+        <div className="flex w-full flex-wrap items-center justify-end gap-2">
           {footer}
         </div>
       )}
@@ -134,7 +120,7 @@ export function InlineChipInput({
       <Input
         aria-label={ariaLabel}
         autoComplete="off"
-        className="h-7 min-h-7 w-32 rounded-2xl border-0 bg-default-soft px-3 py-1 text-sm font-medium leading-5 text-default-soft-foreground shadow-none placeholder:opacity-70 focus:outline-2 focus:outline-offset-1 focus:outline-accent/60"
+        className="h-11 min-h-11 w-32 rounded-2xl border-0 bg-default-soft px-3 py-1 text-sm font-medium leading-5 text-default-soft-foreground shadow-none placeholder:opacity-70 focus:outline-2 focus:outline-offset-1 focus:outline-accent/60 sm:h-9 sm:min-h-9"
         dir="rtl"
         maxLength={24}
         placeholder={placeholder}

@@ -1,0 +1,148 @@
+/* Native CSS animation primitives replacing heavy runtime motion libraries.
+ * All animations are GPU-composited and automatically respect reduced motion. */
+
+:root {
+  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes shishBlurIn {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.shish-blur-in {
+  animation: shishBlurIn 550ms var(--ease-fluid) var(--delay, 0ms) both;
+}
+
+@keyframes shishPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.shish-pop-in {
+  animation: shishPopIn 300ms var(--ease-spring) var(--delay, 0ms) both;
+}
+
+@keyframes shishMorphEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translate3d(0, -4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.shish-morph-enter {
+  animation: shishMorphEnter 240ms var(--ease-fluid) both;
+}
+
+@keyframes shishMiniBarEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.shish-mini-bar-enter {
+  animation: shishMiniBarEnter 240ms var(--ease-fluid) both;
+}
+
+@keyframes shishBurstParticle {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(var(--bx, 0px), var(--by, 0px), 0) scale(1.15);
+  }
+}
+
+.shish-burst-particle {
+  animation: shishBurstParticle 720ms ease-out forwards;
+}
+
+@keyframes shishLoopyIdle {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+  50% {
+    transform: translate3d(0, -1.5px, 0) scaleY(1.016);
+  }
+}
+
+.shish-loopy-idle {
+  animation: shishLoopyIdle 3.4s ease-in-out infinite;
+}
+
+@keyframes shishLoopyBounce {
+  0% {
+    transform: scale(1, 1);
+  }
+  30% {
+    transform: scale(1.07, 0.92);
+  }
+  65% {
+    transform: scale(0.96, 1.05);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+.shish-loopy-bounce {
+  animation: shishLoopyBounce 420ms ease-out;
+}
+
+@keyframes shishDockLabelIn {
+  from {
+    opacity: 0;
+    transform: translate3d(4px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.shish-dock-label-in {
+  animation: shishDockLabelIn 200ms var(--ease-fluid) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shish-blur-in,
+  .shish-pop-in,
+  .shish-morph-enter,
+  .shish-mini-bar-enter,
+  .shish-burst-particle,
+  .shish-loopy-idle,
+  .shish-loopy-bounce,
+  .shish-dock-label-in {
+    animation: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+}

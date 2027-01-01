@@ -1,0 +1,65 @@
+<!doctype html><html dir="rtl" lang="fa"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>کلوچ | پیش‌نمایش حرکت‌ها</title>
+<style>
+*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;color:#163634;background:#f4f5ee;margin:0;padding:32px 4% 48px}main{max-width:1080px;margin:auto}
+header,.toolbar,.line,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-bottom:20px;border-bottom:1px solid #cdd6cc;margin-bottom:22px}
+h1{margin:0;font-size:28px;letter-spacing:-1px}h2{margin:0;font-size:20px}small{font-size:13px;color:#536965}b[lang]{letter-spacing:3px;font-size:14px}
+section{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:24px}
+article,nav{background:#fff;border:1px solid #dce2da;border-radius:22px;overflow:hidden}
+article{display:flex;flex-direction:column}nav{padding:10px;display:grid;align-content:start;gap:3px}
+button,a{color:inherit;font:inherit;cursor:pointer;border:none;text-decoration:none}button{background:#edf1eb;padding:10px 14px;border-radius:12px}
+button:focus-visible,a:focus-visible{outline:3px solid #ef9849}
+nav button{display:flex;align-items:center;gap:12px;text-align:right;background:transparent;min-height:40px;padding:8px 14px;font-size:15px}
+nav button:hover{background:#eff8f6}nav button[aria-pressed=true],.active{background:#115f55;color:white}
+nav span{direction:ltr;font:12px monospace;opacity:.74}nav em{margin-right:auto;font:12px monospace;direction:ltr;opacity:.75}
+.toolbar,.line{padding:16px 20px}.line{border-top:1px solid #e5ebe6}.toolbar{border-bottom:1px solid #e5ebe6}
+.stage{flex:1;display:grid;position:relative;place-items:center;min-height:320px;background:#fff}
+video{display:block;width:100%;height:100%;object-fit:contain;position:absolute}
+#error{max-width:80%;background:#fff;color:#98452e;position:relative;border-radius:10px;padding:12px;line-height:1.9}
+.group{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.dot{border-radius:50%;width:30px;height:30px;border:3px solid white;padding:0;box-shadow:0 0 0 1px #c8d1d1}
+.dot[aria-pressed=true]{box-shadow:0 0 0 2px #0a7568}
+a{text-decoration:underline;text-underline-offset:5px;font-size:14px}
+input{width:100%;accent-color:#18756a;direction:ltr;margin:0}
+footer{line-height:2;font-size:13px;color:#536965;padding:15px 0}
+@media(max-width:760px){section{grid-template-columns:1fr;gap:14px}body{padding:16px 3%}nav{grid-template-columns:1fr 1fr}.stage{min-height:280px;height:40vh;flex:none}nav button{font-size:13px;padding:8px;gap:6px}h1{font-size:23px}.toolbar,.line{padding:12px}header{margin-bottom:14px}}
+</style>
+<main>
+<header><h1>حرکت‌های کلوچ</h1><b lang="en" dir="ltr">KLOOCH / 15</b></header>
+<section><article>
+<div class="toolbar"><div><h2 id="title"></h2><small id="info"></small></div><div class="group" id="themes">
+<button class="dot" aria-label="سفید، نسخه MP4" style="background:white" data-color="#ffffff"></button>
+<button class="dot" aria-label="نعنایی، نسخه شفاف" style="background:#c5f1e2" data-color="#c5f1e2"></button>
+<button class="dot" aria-label="کرم، نسخه شفاف" style="background:#ffe4b7" data-color="#ffe4b7"></button>
+<button class="dot" aria-label="تیره، نسخه شفاف" style="background:#192438" data-color="#192438"></button>
+</div></div>
+<div class="stage" id="stage"><video id="player" muted autoplay playsinline></video><div id="error" hidden>اگر این ویدیو پخش نمی‌شود، زمینهٔ سفید را انتخاب کن و مطمئن شو پوشه‌های ویدیو در کنار این صفحه هستند.</div></div>
+<div class="line"><input type="range" min="0" max="1" step=".001" value="0" id="position" aria-label="زمان">
+<div class="group"><button class="active" id="toggle">مکث</button><button id="replay">از اول</button><button id="all">پخش همه</button></div>
+<div class="group" dir="ltr"><a download id="mp4">MP4</a> · <a download id="webm">WebM</a></div></div>
+</article><nav id="list" aria-label="فهرست حرکت‌ها"></nav></section>
+<footer>رنگ سفید نسخهٔ MP4 را نمایش می‌دهد. برای بررسی شفافیت WebM یکی از سه رنگ دیگر را انتخاب کن. <span dir="ltr">960 × 960 · 24 fps</span></footer>
+</main>
+<script>
+const clips=[{"id": "welcome", "label": "خوشامدگویی", "duration": 5, "loop": false, "white": "white/01-welcome.mp4", "alpha": "alpha/01-welcome.webm"}, {"id": "idle", "label": "استراحت", "duration": 3, "loop": true, "white": "white/02-idle.mp4", "alpha": "alpha/02-idle.webm"}, {"id": "asking", "label": "پرسش", "duration": 3, "loop": false, "white": "white/03-asking.mp4", "alpha": "alpha/03-asking.webm"}, {"id": "waiting", "label": "انتظار", "duration": 3, "loop": true, "white": "white/04-waiting.mp4", "alpha": "alpha/04-waiting.webm"}, {"id": "thinking", "label": "فکر کردن", "duration": 3, "loop": true, "white": "white/05-thinking.mp4", "alpha": "alpha/05-thinking.webm"}, {"id": "listening", "label": "گوش دادن", "duration": 3, "loop": true, "white": "white/06-listening.mp4", "alpha": "alpha/06-listening.webm"}, {"id": "talking", "label": "صحبت کردن", "duration": 2, "loop": true, "white": "white/07-talking.mp4", "alpha": "alpha/07-talking.webm"}, {"id": "correct", "label": "پاسخ درست", "duration": 2, "loop": false, "white": "white/08-correct.mp4", "alpha": "alpha/08-correct.webm"}, {"id": "incorrect", "label": "پاسخ اشتباه", "duration": 2, "loop": false, "white": "white/09-incorrect.mp4", "alpha": "alpha/09-incorrect.webm"}, {"id": "encouraging", "label": "دلگرمی", "duration": 3, "loop": false, "white": "white/10-encouraging.mp4", "alpha": "alpha/10-encouraging.webm"}, {"id": "celebrating", "label": "جشن", "duration": 2, "loop": false, "white": "white/11-celebrating.mp4", "alpha": "alpha/11-celebrating.webm"}, {"id": "sleeping", "label": "خواب", "duration": 2, "loop": true, "white": "white/12-sleeping.mp4", "alpha": "alpha/12-sleeping.webm"}, {"id": "wake-up", "label": "بیدار شدن", "duration": 2, "loop": false, "white": "white/13-wake-up.mp4", "alpha": "alpha/13-wake-up.webm"}, {"id": "look-down", "label": "نگاه به پایین", "duration": 2, "loop": false, "white": "white/14-look-down.mp4", "alpha": "alpha/14-look-down.webm"}, {"id": "lets-go", "label": "شروع درس", "duration": 2, "loop": false, "white": "white/15-lets-go.mp4", "alpha": "alpha/15-lets-go.webm"}];
+const $=id=>document.getElementById(id),v=$('player'),buttons=[...document.querySelectorAll('.dot')];
+let current=0,theme=0,sequence=false;
+const arr=clips.map((c,i)=>{let b=document.createElement('button');b.innerHTML='<span>'+String(i+1).padStart(2,'0')+'</span>'+c.label+'<em>'+(c.loop?'↻ ':'')+c.duration+'s</em>';b.onclick=()=>select(i);$('list').append(b);return b});
+function select(i,multi=false){
+ current=i;sequence=multi;let item=clips[i];arr.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ $('title').textContent=item.label;$('info').textContent=(item.loop?'تکرارشونده':'تک‌حرکت')+' · '+(theme?'WebM':'MP4');
+ $('error').hidden=true;$('mp4').href=item.white;$('webm').href=item.alpha;
+ $('all').textContent=sequence?'توقف توالی':'پخش همه';v.loop=item.loop&&!sequence;v.src=theme?item.alpha:item.white;v.play().catch(()=>{});
+}
+function change(i){theme=i;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));$('stage').style.background=buttons[i].dataset.color;select(current,sequence)}
+buttons.forEach((b,i)=>b.onclick=()=>change(i));
+v.onended=()=>{if(sequence&&current<clips.length-1)select(current+1,true);else{sequence=false;$('all').textContent='پخش همه'}};
+v.onerror=()=>{$('error').hidden=false};
+$('toggle').onclick=()=>v.paused?v.play():v.pause();
+v.onplay=()=>$('toggle').textContent='مکث';v.onpause=()=>$('toggle').textContent='پخش';
+$('replay').onclick=()=>{v.currentTime=0;v.play()};$('all').onclick=()=>sequence?select(current):select(0,true);
+v.ontimeupdate=()=>$('position').value=v.duration?v.currentTime/v.duration:0;
+$('position').oninput=e=>{if(v.duration)v.currentTime=e.target.value*v.duration};
+change(0);
+</script></html>

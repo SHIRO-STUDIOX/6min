@@ -244,7 +244,7 @@ export function SandboxInspectorOverlay({
       {/* ۱. خطوط راهنمای فاصله فیزیکی تا حاشیه‌ها (Figma Distance Measurement Guides) */}
       {/* خط بالا */}
       <div
-        className="absolute left-0 right-0 border-t border-dashed border-rose-500/70"
+        className="absolute left-0 right-0 border-t border-dashed border-danger/70"
         style={{ top: `${rect.top}px` }}
       >
         <span className="absolute -top-4 right-1/2 translate-x-1/2 px-1.5 py-0.5 rounded bg-rose-500 text-[9px] font-mono font-bold text-white shadow-xs">
@@ -254,7 +254,7 @@ export function SandboxInspectorOverlay({
 
       {/* خط چپ */}
       <div
-        className="absolute top-0 bottom-0 border-s border-dashed border-rose-500/70"
+        className="absolute top-0 bottom-0 border-s border-dashed border-danger/70"
         style={{ left: `${rect.left}px` }}
       >
         <span className="absolute top-1/2 -left-6 -translate-y-1/2 px-1.5 py-0.5 rounded bg-rose-500 text-[9px] font-mono font-bold text-white shadow-xs">
@@ -264,7 +264,7 @@ export function SandboxInspectorOverlay({
 
       {/* خط راست */}
       <div
-        className="absolute top-0 bottom-0 border-e border-dashed border-rose-500/70"
+        className="absolute top-0 bottom-0 border-e border-dashed border-danger/70"
         style={{ left: `${rect.right}px` }}
       />
 
@@ -349,7 +349,7 @@ export function SandboxInspectorOverlay({
 
             <div className="p-2 rounded-xl bg-surface-secondary/60 flex flex-col gap-0.5">
               <span className="text-[9px] text-muted uppercase font-bold flex items-center gap-1">
-                <Layers className="size-3 text-cyan-500" />
+                <Layers className="size-3 text-accent" />
                 ردیوس (Radius)
               </span>
               <span className="font-mono font-medium truncate">
@@ -361,7 +361,7 @@ export function SandboxInspectorOverlay({
           {/* بخش رنگ‌ها (پس‌زمینه و کادر) */}
           <div className="flex flex-col gap-1.5 pt-1 border-t border-separator/50">
             <span className="text-[9px] text-muted uppercase font-bold flex items-center gap-1">
-              <Palette className="size-3 text-pink-500" />
+              <Palette className="size-3 text-accent" />
               رنگ‌ها و سطوح (Colors & Borders)
             </span>
 
@@ -413,7 +413,7 @@ export function SandboxInspectorOverlay({
           {/* بخش تایپوگرافی (اگر متن داشته باشد) */}
           <div className="flex flex-col gap-1 pt-1 border-t border-separator/50">
             <span className="text-[9px] text-muted uppercase font-bold flex items-center gap-1">
-              <Type className="size-3 text-amber-500" />
+              <Type className="size-3 text-warning" />
               تایپوگرافی (Typography)
             </span>
             <div className="flex items-center justify-between text-[10px] font-mono text-muted">
@@ -426,7 +426,7 @@ export function SandboxInspectorOverlay({
           {(styles.backdropFilter !== "none" || styles.boxShadow !== "none") && (
             <div className="flex flex-col gap-1 pt-1 border-t border-separator/50">
               <span className="text-[9px] text-muted uppercase font-bold flex items-center gap-1">
-                <Sparkles className="size-3 text-violet-500" />
+                <Sparkles className="size-3 text-accent" />
                 افکت‌ها و فیلترها (Effects)
               </span>
               <div className="flex flex-col gap-0.5 text-[9px] font-mono text-muted">

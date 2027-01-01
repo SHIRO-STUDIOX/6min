@@ -34,6 +34,8 @@ export type LessonVideoProps = {
   src: string;
   captionsUrl: string;
   durationMs: number;
+  inline?: boolean;
+  hideStatus?: boolean;
   persist?: boolean;
   subjectScope?: string;
   onCredit?: () => void;
@@ -60,6 +62,8 @@ function LessonVideoRuntime({
   src,
   captionsUrl,
   durationMs,
+  inline = false,
+  hideStatus = false,
   persist = false,
   onCredit,
   onInteract,
@@ -79,6 +83,8 @@ function LessonVideoRuntime({
   const sequence = useRef(0);
   const session = useRef<Session | null>(null);
   const lastFlush = useRef(0);
+  const lastAck = useRef(0);
+  const delayedFlush = useRef<number | null>(null);
   const notified = useRef(false);
   const notify = useRef(onCredit);
   notify.current = onCredit;
@@ -93,7 +99,9 @@ function LessonVideoRuntime({
     let cancelled = false;
     void (async () => {
       try {
-        await api("/guest/bootstrap", "POST");
+        if (!inline || !subjectScope) await api("/guest/bootstrap", "POST");
+        else await Promise.resolve(); // Let a discarded development mount cancel before POST.
+        if (cancelled) return;
         const created = await api<Session>("/video/watch-sessions", "POST", {
           lessonId,
           revisionId,
@@ -104,6 +112,7 @@ function LessonVideoRuntime({
         notified.current = created.credited;
         setCoverage(created.coverage);
         setCredited(created.credited);
+        if (created.credited && inline) notify.current?.();
         setReady(true);
         setError("");
         if (media.current && media.current.readyState >= 1)
@@ -117,14 +126,15 @@ function LessonVideoRuntime({
     })();
     return () => {
       cancelled = true;
+      if (delayedFlush.current !== null)
+        window.clearTimeout(delayedFlush.current);
     };
-  }, [lessonId, revisionId, assetId, persist, attempt]);
+  }, [lessonId, revisionId, assetId, persist, attempt, subjectScope, inline]);
 
   const sync = useCallback(
     async (force = false): Promise<void> => {
       if (!persist || !session.current || sending.current) return;
       if (!queued.current && pending.current.length === 0 && !force) return;
-      sending.current = true;
       if (!queued.current) {
         queued.current = {
           sequence: sequence.current + 1,
@@ -138,6 +148,25 @@ function LessonVideoRuntime({
         };
         pending.current = [];
       }
+      // A slow previous PATCH can leave a full batch queued at the instant
+      // the server resets its elapsed clock. Pace that batch from the ACK.
+      if (inline && lastAck.current) {
+        const played = queued.current.playedIntervals.reduce(
+          (total, r) => total + r.toMs - r.fromMs,
+          0,
+        );
+        const wait = played / 2 - (performance.now() - lastAck.current);
+        if (wait > 0) {
+          if (delayedFlush.current !== null)
+            window.clearTimeout(delayedFlush.current);
+          delayedFlush.current = window.setTimeout(
+            () => void sync(),
+            Math.ceil(wait),
+          );
+          return;
+        }
+      }
+      sending.current = true;
       let succeeded = false;
       try {
         const result = await api<{
@@ -150,6 +179,7 @@ function LessonVideoRuntime({
           queued.current,
         );
         succeeded = true;
+        lastAck.current = performance.now();
         sequence.current = result.sequence;
         queued.current = null;
         setCoverage(result.coverage);
@@ -169,7 +199,7 @@ function LessonVideoRuntime({
           });
       }
     },
-    [persist, durationMs],
+    [persist, durationMs, inline],
   );
 
   const sample = useCallback(() => {
@@ -202,6 +232,122 @@ function LessonVideoRuntime({
     }
   }, [durationMs, ready, persist, sync]);
 
+  const player = (
+    <div
+      dir="ltr"
+      data-player
+      className={
+        hideStatus
+          ? "ios-squircle-card relative w-full aspect-video overflow-hidden bg-surface-secondary isolate"
+          : "relative w-full aspect-video rounded-2xl overflow-hidden border border-separator bg-surface-secondary/60 isolate"
+      }
+    >
+      <ReactPlayer
+        ref={media}
+        src={src}
+        controls
+        playsInline
+        width="100%"
+        height={hideStatus ? "100%" : "auto"}
+        style={hideStatus ? { display: "block", objectFit: "cover" } : undefined}
+        muted
+        onLoadedMetadata={() => {
+          if (media.current && session.current)
+            media.current.currentTime = session.current.positionMs / 1000;
+        }}
+        onPlaying={() => {
+          if (!ready) {
+            media.current?.pause();
+            return;
+          }
+          if (!active.current) onInteract?.();
+          active.current = true;
+          previous.current = null;
+          sample();
+        }}
+        onTimeUpdate={sample}
+        onPause={() => {
+          sample();
+          active.current = false;
+          previous.current = null;
+          void sync();
+        }}
+        onWaiting={() => {
+          sample();
+          active.current = false;
+          previous.current = null;
+          void sync();
+        }}
+        onSeeking={() => {
+          active.current = false;
+          previous.current = null;
+        }}
+        onSeeked={() => {
+          active.current = Boolean(media.current && !media.current.paused);
+          previous.current = null;
+          sample();
+          void sync(true);
+        }}
+        onEnded={() => {
+          sample();
+          active.current = false;
+          previous.current = null;
+          void sync();
+        }}
+        onError={() => {
+          active.current = false;
+          previous.current = null;
+          setError("MEDIA_UNAVAILABLE");
+        }}
+      >
+        <track
+          kind="captions"
+          src={captionsUrl}
+          srcLang="de"
+          label="Deutsch"
+          default
+        />
+      </ReactPlayer>
+    </div>
+  );
+  const status = (
+    <div className="flex min-w-0 flex-col items-start gap-1 text-[11px]">
+      <p role="status" data-testid="video-status">
+        {!persist
+          ? "پیش‌نمایش محلی؛ بدون ثبت امتیاز"
+          : credited
+            ? "مشاهده تأیید شد"
+            : ready
+              ? "ثبت مشاهده فعال است"
+              : "در حال اتصال…"}{" "}
+        — {Math.floor(coverage * 100)}٪
+      </p>
+      {error && (
+        <>
+          <p role="alert">
+            {errorMessage(error)} — پیشرفت جدید هنوز تأیید نشده است.
+          </p>
+          <Button
+            size="sm"
+            variant="ghost"
+            onPress={() => {
+              if (session.current) void sync();
+              else setAttempt((value) => value + 1);
+            }}
+          >
+            تلاش دوباره
+          </Button>
+        </>
+      )}
+    </div>
+  );
+  if (inline)
+    return (
+      <div className="flex w-full flex-col gap-2" dir="rtl">
+        {player}
+        {!hideStatus && status}
+      </div>
+    );
   return (
     <BaseCard
       cardLabel={cardLabel}
@@ -217,108 +363,9 @@ function LessonVideoRuntime({
       scrollContent
       hideHeader
       compactPadding
-      footerStart={
-        <div className="flex min-w-0 flex-col items-start gap-1 text-[11px]">
-          <p role="status" data-testid="video-status">
-            {!persist
-              ? "پیش‌نمایش محلی؛ بدون ثبت امتیاز"
-              : credited
-                ? "مشاهده تأیید شد"
-                : ready
-                  ? "ثبت مشاهده فعال است"
-                  : "در حال اتصال…"}{" "}
-            — {Math.floor(coverage * 100)}٪
-          </p>
-          {error && (
-            <>
-              <p role="alert">
-                {errorMessage(error)} — پیشرفت جدید هنوز تأیید نشده است.
-              </p>
-              <Button
-                size="sm"
-                variant="ghost"
-                onPress={() => {
-                  if (session.current) void sync();
-                  else setAttempt((value) => value + 1);
-                }}
-              >
-                تلاش دوباره
-              </Button>
-            </>
-          )}
-        </div>
-      }
+      footerStart={status}
     >
-      <div
-        data-player
-        className="relative w-full aspect-video rounded-2xl overflow-hidden border border-separator bg-surface-secondary/60 isolate"
-      >
-        <ReactPlayer
-          ref={media}
-          src={src}
-          controls
-          playsInline
-          width="100%"
-          height="auto"
-          muted
-          onLoadedMetadata={() => {
-            if (media.current && session.current)
-              media.current.currentTime = session.current.positionMs / 1000;
-          }}
-          onPlaying={() => {
-            if (!ready) {
-              media.current?.pause();
-              return;
-            }
-            if (!active.current) onInteract?.();
-            active.current = true;
-            previous.current = null;
-            sample();
-          }}
-          onTimeUpdate={sample}
-          onPause={() => {
-            sample();
-            active.current = false;
-            previous.current = null;
-            void sync();
-          }}
-          onWaiting={() => {
-            sample();
-            active.current = false;
-            previous.current = null;
-            void sync();
-          }}
-          onSeeking={() => {
-            active.current = false;
-            previous.current = null;
-          }}
-          onSeeked={() => {
-            active.current = Boolean(media.current && !media.current.paused);
-            previous.current = null;
-            sample();
-            void sync(true);
-          }}
-          onEnded={() => {
-            sample();
-            active.current = false;
-            previous.current = null;
-            void sync();
-          }}
-          onError={() => {
-            active.current = false;
-            previous.current = null;
-            setError("MEDIA_UNAVAILABLE");
-          }}
-        >
-          <track
-            kind="captions"
-            src={captionsUrl}
-            srcLang="de"
-            label="Deutsch"
-            default
-          />
-        </ReactPlayer>
-      </div>
+      {player}
     </BaseCard>
   );
 }

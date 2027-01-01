@@ -444,7 +444,7 @@ export function Classroom({
                 </div>
                 <div
                   aria-hidden="true"
-                  className="absolute top-0 bottom-0 right-0 w-24 sm:w-32 md:w-40 pointer-events-none z-30 select-none overflow-hidden"
+                  className="absolute top-0 bottom-0 end-0 w-24 sm:w-32 md:w-40 pointer-events-none z-30 select-none overflow-hidden"
                 >
                   <div
                     className="absolute inset-0"

@@ -177,7 +177,7 @@ export function ChatUiKitPreview({
         {
           id: `assistant-${Date.now()}`,
           align: "start",
-          text: `عالی! عبارت «${trimmed}» ثبت شد. در نسخهٔ بعدی این پیام به پاسخ واقعی لوپی متصل می‌شود.`,
+          text: `عالی! عبارت «${trimmed}» ثبت شد. در نسخهٔ بعدی این پیام به پاسخ واقعی کلوخ متصل می‌شود.`,
           time: "الان",
         },
       ]);
@@ -203,10 +203,10 @@ export function ChatUiKitPreview({
     >
       <header className="flex shrink-0 items-center justify-between gap-2 border-b border-separator/70 bg-surface/90 px-4 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <MessageAvatar alt="لوپی" fallback="لو" size="sm" />
+          <MessageAvatar alt="کلوخ" fallback="لو" size="sm" />
           <div className="flex min-w-0 flex-col">
             <span className="truncate text-sm font-bold text-foreground">
-              لوپی · دستیار ۶دقیقه
+              کلوخ · دستیار ۶دقیقه
             </span>
             <span className="truncate text-[11px] text-muted">
               پیش‌نمایش کتابخانهٔ چت (React Aria + HeroUI v3)
@@ -239,7 +239,7 @@ export function ChatUiKitPreview({
 
           <MessageGroup
             align="start"
-            avatar={<MessageAvatar alt="لوپی" fallback="لو" size="sm" />}
+            avatar={<MessageAvatar alt="کلوخ" fallback="لو" size="sm" />}
             avatarPosition="first"
             footer={
               <MessageFooter>
@@ -250,7 +250,7 @@ export function ChatUiKitPreview({
             }
             header={
               <MessageHeader>
-                <span>لوپی</span>
+                <span>کلوخ</span>
               </MessageHeader>
             }
           >
@@ -334,7 +334,7 @@ export function ChatUiKitPreview({
 
           {(previewState === "thinking" || isSimulatingReply) && (
             <Message align="start">
-              <ChatThinking label="لوپی در حال نوشتن..." />
+              <ChatThinking label="کلوخ در حال نوشتن..." />
             </Message>
           )}
         </MessageScroller>

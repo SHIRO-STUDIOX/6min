@@ -15,7 +15,7 @@ import type {
 } from "react";
 import type { ChatComposerStatus, ChatTextDir } from "./chat-types";
 
-import { Button } from "@heroui/react";
+import { Button, TextArea } from "@heroui/react";
 import { ArrowUp, Loader2, Square } from "lucide-react";
 import { useCallback, useEffect, useRef } from "react";
 
@@ -200,9 +200,9 @@ export function PromptInputTextarea({
   ...props
 }: PromptInputTextareaProps) {
   return (
-    <textarea
+    <TextArea
       className={cn(
-        "min-h-[44px] w-full resize-none overflow-y-auto bg-transparent px-2.5 py-2 text-sm leading-relaxed text-foreground placeholder:text-muted focus:outline-none disabled:cursor-not-allowed",
+        "min-h-[44px] w-full resize-none overflow-y-auto border-0 bg-transparent px-2.5 py-2 text-sm leading-relaxed text-foreground shadow-none placeholder:text-muted focus:outline-none disabled:cursor-not-allowed",
         className,
       )}
       data-chat-prompt-textarea=""

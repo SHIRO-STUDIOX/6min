@@ -202,14 +202,27 @@ export function FillBlankExercise({
                   : currentValue || slot.label || "___";
 
               return (
-                <button
+                <Button
                   key={`slot-${slot.id}`}
-                  type="button"
-                  disabled={isDisabled}
+                  aria-label={
+                    currentValue
+                      ? `${slot.label ?? slot.id}: ${displayLabel}`
+                      : `جای خالی ${slot.label ?? slot.id}`
+                  }
+                  className={`inline-flex h-auto min-h-11 min-w-[4.5rem] items-center justify-center gap-1 rounded-xl border-2 px-3 py-1 text-sm font-semibold shadow-none transition-all motion-reduce:transition-none ${
+                    isActive
+                      ? "border-accent bg-accent/15 text-accent ring-2 ring-accent/25"
+                      : currentValue
+                        ? "border-separator bg-surface text-foreground hover:border-accent/50"
+                        : "border-dashed border-separator bg-surface/70 text-muted hover:border-accent/40"
+                  }`}
+                  data-active={isActive ? "true" : "false"}
                   data-no-drag
                   data-slot-id={slot.id}
-                  data-active={isActive ? "true" : "false"}
-                  onClick={() => {
+                  isDisabled={isDisabled}
+                  size="sm"
+                  variant="ghost"
+                  onPress={() => {
                     if (isActive && currentValue) {
                       clearSlot(slot.id);
                       return;
@@ -219,24 +232,12 @@ export function FillBlankExercise({
                       slotInputRefs.current[slot.id]?.focus();
                     }
                   }}
-                  aria-label={
-                    currentValue
-                      ? `${slot.label ?? slot.id}: ${displayLabel}`
-                      : `جای خالی ${slot.label ?? slot.id}`
-                  }
-                  className={`inline-flex min-h-9 min-w-[4.5rem] items-center justify-center gap-1 rounded-xl border-2 px-3 py-1 text-sm font-semibold transition-all motion-reduce:transition-none ${
-                    isActive
-                      ? "border-accent bg-accent/15 text-accent ring-2 ring-accent/25"
-                      : currentValue
-                        ? "border-separator bg-surface text-foreground hover:border-accent/50"
-                        : "border-dashed border-separator bg-surface/70 text-muted hover:border-accent/40"
-                  }`}
                 >
                   <span>{displayLabel}</span>
                   {currentValue && !isDisabled && (
                     <X className="size-3 shrink-0 opacity-60" aria-hidden="true" />
                   )}
-                </button>
+                </Button>
               );
             })}
           </div>

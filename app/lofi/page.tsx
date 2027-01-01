@@ -4,8 +4,8 @@ import { LofiShell } from "@/components/lofi/lofi-shell";
 
 export const metadata: Metadata = {
   description:
-    "وایرفریم لو-فای محور افقی ۶۰ کارت ویدیو و چت تمرینی لوپی (کاملاً ایزوله و بدون اتصال به بک‌اند).",
-  title: "وایرفریم شیش · Lo-Fi",
+    "تجربهٔ یادگیری آلمانی با کلوخ روی سطوح جابه‌جاشونده، ویدیو و چت هدایت‌شده.",
+  title: "شیش · کلوخ",
 };
 
 export default function LofiPage() {

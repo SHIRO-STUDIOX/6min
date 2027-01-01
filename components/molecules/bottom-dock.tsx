@@ -3,8 +3,6 @@
 import React from "react";
 import { Button } from "@heroui/react";
 import { BookOpen, Map, User } from "lucide-react";
-import { LayoutGroup, m } from "motion/react";
-import { MORPH_SPRINGS, MorphBoundary } from "../motion/morph-system";
 
 export type DockRouteId = "path" | "classroom" | "profile";
 
@@ -20,8 +18,7 @@ export interface BottomDockProps {
 
 /**
  * Floating pill navigation dock with borderless 6px-padded container.
- * Active destination morphs into an expanded capsule (icon + label), while
- * inactive destinations stay compact circular icon buttons.
+ * Uses pure CSS transitions (zero runtime motion library).
  */
 export function BottomDock({
   selected,
@@ -46,78 +43,54 @@ export function BottomDock({
   const suppressed = hidden || keyboard;
 
   return (
-    <MorphBoundary>
-      <nav
-        aria-label="ناوبری اصلی"
-        dir="ltr"
-        className={`fixed bottom-4 inset-x-0 mx-auto w-fit z-40 motion-safe:transition-transform ${
-          suppressed ? "translate-y-32 pointer-events-none" : "translate-y-0"
-        } ${focus ? "opacity-70 focus-within:opacity-100" : ""}`}
-        style={{ marginBottom: "env(safe-area-inset-bottom)" }}
-      >
-        <LayoutGroup id="bottom-dock">
-          <m.div
-            layout
-            transition={MORPH_SPRINGS.fluid}
-            className="flex items-center gap-1.5 p-1.5 rounded-full bg-surface/80 backdrop-blur-xl"
-          >
-            {items.map((item) => {
-              const isActive = selected === item.id;
-              const Icon = item.icon;
+    <nav
+      aria-label="ناوبری اصلی"
+      dir="ltr"
+      className={`fixed bottom-4 inset-x-0 mx-auto w-fit z-40 motion-safe:transition-transform ${
+        suppressed ? "translate-y-32 pointer-events-none" : "translate-y-0"
+      } ${focus ? "opacity-70 focus-within:opacity-100" : ""}`}
+      style={{ marginBottom: "env(safe-area-inset-bottom)" }}
+    >
+      <div className="flex items-center gap-1.5 p-1.5 rounded-full bg-surface/80 backdrop-blur-xl">
+        {items.map((item) => {
+          const isActive = selected === item.id;
+          const Icon = item.icon;
 
-              return (
-                <m.div
-                  key={item.id}
-                  layout
-                  transition={MORPH_SPRINGS.fluid}
-                  title={!isActive ? item.label : undefined}
-                  className="relative inline-flex"
-                >
-                  <Button
-                    aria-current={isActive ? "page" : undefined}
-                    aria-label={item.label}
-                    isIconOnly={!isActive}
-                    isDisabled={isDisabled || suppressed}
-                    variant={isActive ? "primary" : "secondary"}
-                    onPress={() => onNavigate(item.path)}
-                    className={
-                      isActive
-                        ? "relative h-10 md:h-9 px-3.5 rounded-full !bg-transparent shadow-none overflow-hidden"
-                        : "relative size-10 md:size-9 min-w-0 p-0 rounded-full bg-surface-secondary/65 hover:bg-surface-secondary text-muted hover:text-foreground shadow-none"
-                    }
-                  >
-                    {isActive && (
-                      <m.span
-                        layoutId="bottom-dock-active-pill"
-                        transition={MORPH_SPRINGS.fluid}
-                        className="absolute inset-0 rounded-full bg-accent pointer-events-none"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span className="relative z-10 inline-flex items-center justify-center gap-1.5">
-                      <Icon className="size-4 shrink-0" aria-hidden="true" />
-                      {isActive && (
-                        <m.span
-                          dir="rtl"
-                          initial={{ opacity: 0, width: 0 }}
-                          animate={{ opacity: 1, width: "auto" }}
-                          transition={{
-                            duration: 0.2,
-                            ease: [0.22, 1, 0.36, 1],
-                          }}
-                          className="overflow-hidden whitespace-nowrap text-xs font-bold leading-none"
-                        >
-                          {item.label}
-                        </m.span>
-                      )}
+          return (
+            <div
+              key={item.id}
+              title={!isActive ? item.label : undefined}
+              className="relative inline-flex"
+            >
+              <Button
+                aria-current={isActive ? "page" : undefined}
+                aria-label={item.label}
+                isIconOnly={!isActive}
+                isDisabled={isDisabled || suppressed}
+                variant={isActive ? "primary" : "secondary"}
+                onPress={() => onNavigate(item.path)}
+                className={
+                  isActive
+                    ? "relative h-10 md:h-9 px-3.5 rounded-full bg-accent text-accent-foreground shadow-none overflow-hidden transition-all duration-200 ease-out"
+                    : "relative size-10 md:size-9 min-w-0 p-0 rounded-full bg-surface-secondary/65 hover:bg-surface-secondary text-muted hover:text-foreground shadow-none transition-all duration-200 ease-out"
+                }
+              >
+                <span className="relative z-10 inline-flex items-center justify-center gap-1.5">
+                  <Icon className="size-4 shrink-0" aria-hidden="true" />
+                  {isActive && (
+                    <span
+                      dir="rtl"
+                      className="shish-dock-label-in overflow-hidden whitespace-nowrap text-xs font-bold leading-none"
+                    >
+                      {item.label}
                     </span>
-                  </Button>
-                </m.div>
-              );
-            })}
-          </m.div>
-        </LayoutGroup>
-      </nav>
-    </MorphBoundary>
+                  )}
+                </span>
+              </Button>
+            </div>
+          );
+        })}
+      </div>
+    </nav>
   );
 }

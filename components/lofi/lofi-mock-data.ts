@@ -602,7 +602,7 @@ export const LOFI_DAILY_GOALS = [
 export function pickPlayfulLoopyReply(userName?: string, seed = 0): string {
   const who = userName?.trim() ? ` ${userName.trim()}` : " رفیق";
   const pool = [
-    `گرفتمش${who}! 💌 لوپی همیشه گوش به زنگه!`,
+    `گرفتمش${who}! کلوخ همیشه گوش به زنگه!`,
     `هه هه باحال بود${who}! 😄 بزن یه تمرین بترکونیم؟`,
     `دمت گرم${who}! ✨ آماده‌ای ادامه بدیم؟`,
   ];

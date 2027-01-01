@@ -136,23 +136,24 @@ export function PronunciationCard({
           {/* سوئیچر تست و شبیه‌سازی در سندباکس */}
           <div className="hidden sm:flex items-center gap-1 ms-1">
             <Tooltip delay={150}>
-              <button
-                type="button"
-                onClick={() => {
+              <Button
+                className="h-auto min-h-8 cursor-pointer rounded-md border border-separator bg-surface-secondary/70 px-2 py-0.5 font-mono text-[10px] text-muted shadow-none transition-colors hover:text-foreground"
+                size="sm"
+                variant="ghost"
+                onPress={() => {
                   const next =
                     simulationMode === "real"
                       ? "mock-match"
                       : simulationMode === "mock-match"
-                      ? "mock-mismatch"
-                      : "real";
+                        ? "mock-mismatch"
+                        : "real";
                   setSimulationMode(next);
                 }}
-                className="text-[10px] font-mono px-1.5 py-0.5 rounded-md border border-separator bg-surface-secondary/70 text-muted hover:text-foreground transition-colors cursor-pointer"
               >
                 {simulationMode === "real" && "🎙️ Real"}
                 {simulationMode === "mock-match" && "✅ Pass"}
                 {simulationMode === "mock-mismatch" && "❌ Retry"}
-              </button>
+              </Button>
               <Tooltip.Content className="text-[11px] px-2 py-1">
                 تغییر مود ارزیابی صوتی جهت تست در سندباکس
               </Tooltip.Content>

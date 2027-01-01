@@ -1,19 +1,14 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { type CSSProperties, useMemo } from "react";
 import { Button } from "@heroui/react";
 import { Check, Flame } from "lucide-react";
-import { m } from "motion/react";
 import {
   computeActivitySummary,
   type ActivityDayStatus,
   type ActivitySummary,
 } from "../../lib/domain/learning/activity-calendar";
-import {
-  MORPH_SPRINGS,
-  MORPH_TRANSITIONS,
-  MorphPopover,
-} from "../motion/morph-system";
+import { MORPH_TRANSITIONS, MorphPopover } from "../motion/morph-system";
 
 const STATUS_LABEL: Record<ActivityDayStatus, string> = {
   completed: "فعالیت ثبت‌شده",
@@ -95,10 +90,9 @@ export function StreakCalendarCard({
     >
       {/* بخش بالا: اطلاعات بزرگ (آیکون + عدد + متن) */}
       <div className="flex items-center gap-3 min-w-0">
-        <m.div
-          layoutId={iconLayoutId}
-          transition={MORPH_SPRINGS.fluid}
-          className={`size-12 shrink-0 rounded-2xl flex items-center justify-center border ${
+        <div
+          data-icon-layout-id={iconLayoutId}
+          className={`size-12 shrink-0 rounded-2xl flex items-center justify-center border transition-colors ${
             summary.isTodayActive
               ? "bg-warning/15 text-warning border-warning/30"
               : hasStreak
@@ -110,7 +104,7 @@ export function StreakCalendarCard({
             className={`size-6 ${summary.isTodayActive ? "fill-warning/30" : ""}`}
             aria-hidden="true"
           />
-        </m.div>
+        </div>
 
         <div className="flex flex-col min-w-0">
           <div className="flex items-baseline gap-1.5">
@@ -134,18 +128,17 @@ export function StreakCalendarCard({
         aria-label="وضعیت روزهای هفته"
       >
         {summary.weekDays.map((day, index) => (
-          <m.div
+          <div
             key={day.dateKey}
             role="listitem"
             aria-label={`${day.fullLabel} ${day.persianDay}: ${STATUS_LABEL[day.status]}`}
             title={`${day.fullLabel} ${day.persianDay} — ${STATUS_LABEL[day.status]}`}
-            initial={{ opacity: 0, scale: 0.84 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{
-              ...MORPH_SPRINGS.snappy,
-              delay: index * MORPH_TRANSITIONS.staggerStep,
-            }}
-            className="flex flex-col items-center gap-1"
+            style={
+              {
+                "--delay": `${Math.round(index * MORPH_TRANSITIONS.staggerStep * 1000)}ms`,
+              } as CSSProperties
+            }
+            className="shish-pop-in flex flex-col items-center gap-1"
           >
             <span
               className={`text-[10px] leading-none ${
@@ -155,7 +148,7 @@ export function StreakCalendarCard({
               {day.shortLabel}
             </span>
             <DayStatusCircle status={day.status} persianDay={day.persianDay} />
-          </m.div>
+          </div>
         ))}
       </div>
     </div>
@@ -200,9 +193,8 @@ export function StreakCalendarPopover({
           onPress={toggle}
           className="shadow-none"
         >
-          <m.span
-            layoutId={!open ? iconLayoutId : undefined}
-            transition={MORPH_SPRINGS.collapse}
+          <span
+            data-icon-layout-id={!open ? iconLayoutId : undefined}
             className="inline-flex items-center justify-center"
           >
             <Flame
@@ -210,7 +202,7 @@ export function StreakCalendarPopover({
                 summary.isTodayActive ? "text-warning fill-warning/25" : ""
               }`}
             />
-          </m.span>
+          </span>
           {summary.streakCount > 0 && (
             <span className="font-tabular text-xs font-extrabold">
               {summary.streakCount.toLocaleString("fa-IR")}

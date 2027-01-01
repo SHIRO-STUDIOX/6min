@@ -1,11 +1,7 @@
-import { cookies } from "next/headers";
-import { MyPath } from "@/components/templates/my-path";
-import { preloadLearner } from "@/lib/server/ssr-preload";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
-export default async function Page() {
-  const initialModel = await preloadLearner(await cookies());
-
-  return <MyPath initialModel={initialModel} />;
+export default function Page() {
+  redirect("/lofi");
 }

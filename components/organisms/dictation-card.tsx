@@ -378,16 +378,17 @@ export function DictationCard({
             </span>
             <div className="flex flex-wrap items-center gap-1">
               {currentPrompt.specialCharacters.map((char, index) => (
-                <button
+                <Button
                   key={`special-${char}-${index}`}
-                  type="button"
-                  disabled={effectiveLocked || isCompleted}
-                  onClick={() => insertSpecialCharacter(char)}
-                  title={`افزودن کاراکتر ${char}`}
-                  className="h-6 min-w-6 px-1.5 rounded-lg border border-separator/80 bg-surface-secondary hover:bg-surface-tertiary active:scale-95 text-foreground font-mono text-xs font-bold transition-all cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-accent select-none flex items-center justify-center shadow-2xs"
+                  aria-label={`افزودن کاراکتر ${char}`}
+                  className="flex h-8 min-h-8 min-w-8 cursor-pointer select-none items-center justify-center rounded-lg border border-separator/80 bg-surface-secondary px-1.5 font-mono text-xs font-bold text-foreground shadow-none outline-none transition-all hover:bg-surface-tertiary active:scale-95 focus-visible:ring-1 focus-visible:ring-accent"
+                  isDisabled={effectiveLocked || isCompleted}
+                  size="sm"
+                  variant="secondary"
+                  onPress={() => insertSpecialCharacter(char)}
                 >
                   {char}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
